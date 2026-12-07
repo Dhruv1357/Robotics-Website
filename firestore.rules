@@ -1,0 +1,143 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // -------------------------------------------------------------------------
+    // Helper Functions (Defense-in-Depth)
+    // All inventory, request, borrow, and governance writes happen strictly via
+    // Firebase Admin SDK inside authenticated server-side Route Handlers.
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function userRole() {
+      return isSignedIn() && ('role' in request.auth.token)
+        ? request.auth.token.role
+        : 'member';
+    }
+
+    function isCoordinatorOrAdmin() {
+      return isEmailVerified() && (userRole() == 'coordinator' || userRole() == 'admin');
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && userRole() == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    // Users: Members can read their own profile; Coordinators & Admins can read profiles.
+    // All mutations (especially role, status, verified flags, activeBorrowCount)
+    // go through server-side API routes.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isCoordinatorOrAdmin();
+      allow write: if false;
+    }
+
+    // Public-to-verified-members read-only catalog & storage metadata
+    match /categories/{categoryId} {
+      allow read: if isEmailVerified();
+      allow write: if false;
+    }
+
+    match /equipment/{equipmentId} {
+      allow read: if isEmailVerified();
+      allow write: if false;
+    }
+
+    match /storageBoxes/{boxId} {
+      allow read: if isEmailVerified();
+      allow write: if false;
+    }
+
+    match /stockLocations/{locationId} {
+      allow read: if isEmailVerified();
+      allow write: if false;
+    }
+
+    match /assets/{assetId} {
+      allow read: if isEmailVerified();
+      allow write: if false;
+    }
+
+    // Equipment Requests: member reads own; coordinator/admin reads all
+    match /equipmentRequests/{requestId} {
+      allow read: if isEmailVerified() && (
+        resource.data.memberId == request.auth.uid || isCoordinatorOrAdmin()
+      );
+      allow write: if false;
+    }
+
+    // Borrow Records & subcollections: member reads own; coordinator/admin reads all
+    match /borrowRecords/{borrowId} {
+      allow read: if isEmailVerified() && (
+        resource.data.memberId == request.auth.uid || isCoordinatorOrAdmin()
+      );
+      allow write: if false;
+
+      match /returns/{returnId} {
+        allow read: if isEmailVerified() && (
+          get(/databases/$(database)/documents/borrowRecords/$(borrowId)).data.memberId == request.auth.uid
+          || isCoordinatorOrAdmin()
+        );
+        allow write: if false;
+      }
+
+      match /extensions/{extensionId} {
+        allow read: if isEmailVerified() && (
+          get(/databases/$(database)/documents/borrowRecords/$(borrowId)).data.memberId == request.auth.uid
+          || isCoordinatorOrAdmin()
+        );
+        allow write: if false;
+      }
+    }
+
+    // Append-only Inventory Ledger
+    match /inventoryTransactions/{txId} {
+      allow read: if isCoordinatorOrAdmin();
+      allow write: if false;
+    }
+
+    // Notifications: member reads own; coordinator/admin reads all
+    match /notifications/{notificationId} {
+      allow read: if isEmailVerified() && (
+        resource.data.memberId == request.auth.uid || isCoordinatorOrAdmin()
+      );
+      allow write: if false;
+    }
+
+    // Audit Logs: Admin only
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Settings: branding is readable by verified users; sensitive auth/notification
+    // settings readable by Admin (or server-side)
+    match /settings/{settingId} {
+      allow read: if isAdmin() || (isEmailVerified() && settingId == 'branding');
+      allow write: if false;
+    }
+
+    // Server-internal idempotency and rate-limit buckets
+    match /idempotencyKeys/{keyId} {
+      allow read, write: if false;
+    }
+
+    match /rateLimits/{bucketId} {
+      allow read, write: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
