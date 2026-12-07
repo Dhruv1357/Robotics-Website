@@ -6,9 +6,10 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 1 Complete — Project Tracking & Desktop Consolidation Setup (Pre-Phase 2)
+- **Current Phase:** Phase 1 Complete & Verified (Pre-Phase 2)
 - **Next Phase:** Phase 2 — Member Profiles, Categories, Equipment Catalog, Storage Boxes & Admin Settings
-- **Status:** Phase 1 application code and unit tests exist in `/Users/macair/Desktop/Robotics Website/`. Mandatory tracking documents (`PROJECT_TODO.md`, `PROJECT_PROGRESS.md`, expanded `DECISIONS.md`) and `.gitignore` updates were added directly in the Desktop project folder. Local Git initialization/commit and post-move command re-verification are pending because this active session's shell runner is still bound to the removed Downloads workspace path (see Sections 7, 8, and 10).
+- **Project Root:** `/Users/macair/Desktop/Robotics Website/`
+- **Status:** All Phase 1 source code, unit tests, documentation, post-move Desktop verification (`typecheck`, `lint`, `test`, `build`), and local Git initialization (`main` branch, initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`) are complete. Remaining Phase 1 code/tooling tasks: none. External service credentials (`.env.local`, Firebase project keys, allowed college domains) remain unconfigured until deployment/setup. Ready for Phase 2 upon explicit user approval.
 
 ---
 
@@ -32,38 +33,37 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 4. Latest Development Session
-1. Verified that the project was physically moved by the user to `/Users/macair/Desktop/Robotics Website/`.
-2. Did **not** access or modify the old Downloads location.
-3. Inspected and read all existing documentation and configuration inside `/Users/macair/Desktop/Robotics Website/` (`PROJECT_STATE.md`, `README.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `DECISIONS.md`, `CHANGELOG.md`, `package.json`, `.gitignore`), plus verified `.env.local` is absent and Phase 1 source/test files are intact.
-4. Updated `.gitignore` to ensure build artifacts, `.env*`, Firebase service account keys, private keys (`*.pem`, `*.key`, `*.p12`), and logs are excluded while preserving `.env.example`.
-5. Created `PROJECT_TODO.md` covering all 8 phases with Phase 1 verified tasks checked `[x]` and Phases 2–8 pending `[ ]`.
-6. Expanded `DECISIONS.md` preserving `ADR-001` through `ADR-005` and adding `ADR-006`, `ADR-007`, and `ADR-008` (permanent Desktop location & local Git continuity).
-7. Created `PROJECT_PROGRESS.md` aligned with `PROJECT_STATE.md`.
+1. Confirmed workspace root via `pwd` as `/Users/macair/Desktop/Robotics Website` and inspected repository structure, `.gitignore`, and `.env.example` (verified no `.env.local`, secrets, credentials, or `.git` pre-existed).
+2. Ran all Phase 1 verification commands from `/Users/macair/Desktop/Robotics Website/`:
+   - `npm run typecheck` (`tsc --noEmit`): Passed (exit code 0, no errors or warnings).
+   - `npm run lint` (`eslint .`): Passed (exit code 0, no errors or warnings).
+   - `npm run test` (`vitest run`): Passed (4 test files, 16 tests passed).
+   - `npm run build` (`next build`): Passed (exit code 0, 22 routes compiled).
+3. Initialized local Git repository (`git init -b main`), staged all 74 tracked Phase 1 & documentation files after verifying `.gitignore` exclusions (`node_modules/`, `.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`, `.env*` except `.env.example`), and created initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (`chore: initialize phase 1 foundation and project tracking`).
+4. Updated `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` with verified results, Git branch/commit hash, and Phase 1 completion status.
 
 ---
 
 ## 5. Files Created and Modified
-- **Created:** `/Users/macair/Desktop/Robotics Website/PROJECT_TODO.md` — Master 8-phase task checklist.
-- **Created:** `/Users/macair/Desktop/Robotics Website/PROJECT_PROGRESS.md` — Handover and continuity tracking document.
-- **Modified:** `/Users/macair/Desktop/Robotics Website/DECISIONS.md` — Preserved ADR-001..005, added full decision fields and ADR-006..008.
-- **Modified:** `/Users/macair/Desktop/Robotics Website/.gitignore` — Added `*.key`, `*.p12`, `*.log`, `.firebase/`, `/functions/.env*`, `!.env.example` exclusions.
+- **Initialized:** `/Users/macair/Desktop/Robotics Website/.git/` — Local Git repository on branch `main` with initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_PROGRESS.md` — Recorded post-move verification results, Git branch/hash, and Phase 1 completion.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_STATE.md` — Recorded Git branch, initial commit hash, and verified Phase 1 status.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_TODO.md` — Marked Phase 1 verification and Git initialization complete.
 
 ---
 
 ## 6. Testing and Verification
-- **Pre-move Phase 1 Verification (executed prior to physical folder move):**
-  - `npm run typecheck` (`tsc --noEmit`): Passed.
-  - `npm run lint` (`eslint .`): Passed.
-  - `npm run test` (`vitest run`): 4 files / 16 unit tests passed (`auth-domains`, `rbac`, `auth-schemas`, `http-security`).
-  - `npm run build` (`next build`): Passed (22 routes compiled).
-- **Post-move Verification inside `/Users/macair/Desktop/Robotics Website/`:**
-  - **Not yet executed in this session** because the active shell runner's `Command Working Directory` is still bound to the removed `/Users/macair/Downloads/Robotics Website` directory (`no such directory` on process spawn).
-  - Security check verified via file inspection: `.env.local` does not exist and no secrets or service account credentials exist in the repository.
+- **Post-Move Phase 1 Verification inside `/Users/macair/Desktop/Robotics Website/`:**
+  - `npm run typecheck` (`tsc --noEmit`): **Passed** (0 errors).
+  - `npm run lint` (`eslint .`): **Passed** (0 errors, 0 warnings).
+  - `npm run test` (`vitest run`): **Passed** (4 test files / 16 unit tests: `auth-domains.test.ts` [5], `rbac.test.ts` [4], `auth-schemas.test.ts` [4], `http-security.test.ts` [3]).
+  - `npm run build` (`next build` — Next.js 15.5.29): **Passed** (22 routes compiled: 1 static `/_not-found` + 21 dynamic routes).
+- **Security & Secret Hygiene Check:**
+  - Confirmed `.env.local` and `.env` are absent, `.env.example` contains only empty template placeholders (plus `NEXT_PUBLIC_APP_NAME="Robotics Lab"` and `SMS_PROVIDER=none`), and no credentials or private keys are tracked in Git.
 
 ---
 
 ## 7. Known Bugs and Limitations
-- **Workspace Session Binding Blocker:** The current chat session's shell runner failed to spawn commands because its fixed CWD (`/Users/macair/Downloads/Robotics Website`) was moved to `/Users/macair/Desktop/Robotics Website/`. Re-opening Antigravity directly on `/Users/macair/Desktop/Robotics Website/` resolves this immediately.
 - **Unconfigured External Services:** Firebase Web/Admin credentials (`.env.local`), college email domains (`settings/auth`), Resend email API key, and India SMS/DLT provider credentials are not yet configured.
 - **Emulator Integration Tests:** Auth and Firestore Emulator integration tests are not yet wired (only unit tests exist in Phase 1).
 - **Phase 2–8 Features:** All routes beyond `/login`, `/register`, `/verify-email`, and the empty-state `/dashboard` shell currently render RBAC-protected Phase placeholders.
@@ -71,36 +71,26 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 8. Git Information
-- **Current Branch:** Not yet initialized in `/Users/macair/Desktop/Robotics Website/` (no `.git` directory observed prior to setup; `git init` could not execute due to session CWD blocker).
-- **Latest Commit Hash:** None yet (pending initial commit).
-- **Latest Commit Message:** None yet.
-- **Working Tree Status:** Uncommitted files present in `/Users/macair/Desktop/Robotics Website/` (entire Phase 1 + tracking docs awaiting initial commit).
-- **Pending Git Setup Commands (run inside `/Users/macair/Desktop/Robotics Website/`):**
-  ```bash
-  cd "/Users/macair/Desktop/Robotics Website"
-  npm run typecheck && npm run lint && npm run test && npm run build
-  git init -b main
-  git add .
-  git status
-  git commit -m "chore: initialize phase 1 foundation and project tracking"
-  ```
+- **Current Branch:** `main`
+- **Initial Commit Hash:** `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (short: `e4e3e08`)
+- **Initial Commit Message:** `chore: initialize phase 1 foundation and project tracking`
+- **Remote / Push Status:** Local-only repository (not pushed to GitHub).
+- **Working Tree Note:** `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` were updated immediately after the initial commit to record `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`.
 
 ---
 
 ## 9. Next Development Step
-1. **Immediate Pre-Phase 2 Step (in a session opened on `/Users/macair/Desktop/Robotics Website/`):**
-   - Run `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` inside `/Users/macair/Desktop/Robotics Website/`.
-   - Initialize local Git (`git init -b main`), verify `.gitignore` excludes any secrets, commit the Phase 1 + tracking baseline, and record the commit hash in `PROJECT_PROGRESS.md`.
-2. **Next Feature Implementation (Phase 2 — upon user approval):**
+1. **Commit Documentation Update (optional / before or with Phase 2 start):**
+   - Stage and commit the post-init updates to `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` if desired before starting Phase 2 feature work.
+2. **Next Feature Implementation (Phase 2 — upon explicit user approval):**
    - **What to build:** Member profile management (`src/services/user.service.ts`, `GET/PATCH /api/users/me`, `GET /api/users`, `PATCH /api/users/[id]/role|status`, `/members/profile`, `/members`, `/admin/users`), Categories CRUD (`src/services/category.service.ts`, `/api/categories`), Equipment Catalog CRUD with `stockVerified: false` unknown-stock support (`src/services/equipment.service.ts`, `/api/equipment`, `/inventory`), Storage Boxes CRUD (`src/services/storage.service.ts`, `/api/storage-boxes`, `/storage`), and Admin Branding/Domain Settings (`src/services/settings.service.ts`, `/api/admin/settings`, `/admin/settings`).
    - **Verification:** Add unit/integration tests for Zod schemas, unknown-vs-verified stock rules, RBAC role guards, and duplicate category/box prevention; run `typecheck`, `lint`, `test`, and `build`; commit locally.
 
 ---
 
 ## 10. Pending Decisions and Blockers
-1. **Antigravity Workspace Switch:** Open a new Antigravity window/workspace directly on `/Users/macair/Desktop/Robotics Website/` so terminal commands and Git operations execute in the Desktop root.
-2. **Firebase Credentials & Allowed Domains:** Firebase project keys (`.env.local`), initial college email domain(s), and first-admin bootstrap have not been supplied yet.
-3. **Phase 2 Decisions (for user confirmation before Phase 2):**
+1. **Firebase Credentials & Allowed Domains:** Firebase project keys (`.env.local`), initial college email domain(s), and first-admin bootstrap have not been supplied yet.
+2. **Phase 2 Decisions (for user confirmation before Phase 2):**
    - Confirm whether Coordinators may also create/edit Storage Boxes or if Box management stays Admin-only.
    - Confirm whether Equipment/Profile images will use Firebase Storage uploads, external URLs, or both.
 
@@ -109,7 +99,7 @@ A modular monolithic inventory and equipment management platform for a college r
 ## 11. Overall Project Completion
 | Phase | Scope | Status |
 | :--- | :--- | :--- |
-| **Phase 1** | Foundation, Auth, RBAC, Dark-First Shell & Tracking Docs | **Complete** *(awaiting local Git init/commit & Desktop CWD verification)* |
+| **Phase 1** | Foundation, Auth, RBAC, Dark-First Shell & Tracking Docs | **Complete & Verified** *(Git initialized on `main`, initial commit `e4e3e08`)* |
 | **Phase 2** | Member Profiles, Categories, Equipment Catalog, Storage Boxes & Admin Settings | **Not Started (Next)** |
 | **Phase 3** | Hybrid Tracking (`stockLocations`, `assets`), Transfers & Ledger | **Not Started** |
 | **Phase 4** | Equipment Requests, Approve & Issue, Direct Checkout & Dashboards | **Not Started** |

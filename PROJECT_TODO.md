@@ -20,7 +20,8 @@
 - [x] Build dark-first responsive shell (`AppShell`, `ThemeToggle` supporting Dark/Light/System, `EmptyState`, skip link, mobile drawer)
 - [x] Build authentication UI pages (`/login`, `/register`, `/verify-email`) and role-gated placeholder route shells
 - [x] Add Phase 1 unit tests (`auth-domains`, `rbac`, `auth-schemas`, `http-security`)
-- [ ] **Blocked by session workspace binding:** Initialize local Git repository in `/Users/macair/Desktop/Robotics Website/` and create initial local commit (see `PROJECT_PROGRESS.md`)
+- [x] Run Phase 1 verification inside `/Users/macair/Desktop/Robotics Website/` (`typecheck`, `lint`, `test` — 4 files / 16 tests, `build` — 22 routes)
+- [x] Initialize local Git repository (`main`) in `/Users/macair/Desktop/Robotics Website/` and create initial commit (`e4e3e08aec7eec64f5c227e1a54dd9598d060e68`)
 
 ---
 
