@@ -22,6 +22,10 @@
 - [x] Add Phase 1 unit tests (`auth-domains`, `rbac`, `auth-schemas`, `http-security`)
 - [x] Run Phase 1 verification inside `/Users/macair/Desktop/Robotics Website/` (`typecheck`, `lint`, `test` — 4 files / 16 tests, `build` — 22 routes)
 - [x] Initialize local Git repository (`main`) in `/Users/macair/Desktop/Robotics Website/` and create initial commit (`e4e3e08aec7eec64f5c227e1a54dd9598d060e68`)
+- [x] Create centralized `/Users/macair/Desktop/Robotics Website/handoff/` folder tracked in Git and synchronize the five core tracking documents (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) with SHA-256 / `cmp` parity verification (`4acaa54f101c775f73c4425d76af6dd790f428ac`)
+
+### Ongoing Documentation Maintenance (Every Session)
+- [x] Keep root-level tracking docs (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) as the authoritative source of truth and synchronize `handoff/` copies after every session's updates (see `ADR-009`)
 
 ---
 

@@ -81,3 +81,13 @@
 - **Reason:** Establishes a single source of truth across sessions and external progress reviews.
 - **Alternatives Considered:** Continuing development in the Downloads folder.
 - **Consequences:** The Downloads directory must never be referenced, modified, or initialized with Git. Antigravity must operate inside `/Users/macair/Desktop/Robotics Website/`.
+
+---
+
+## ADR-009: Centralized Handoff Folder Synchronization Policy
+- **Date:** 2026-12-08
+- **Context:** External project reviews and cross-session continuity require uploading the five core tracking documents (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) together without searching the project root or risking stale copies.
+- **Chosen Solution:** Maintain a centralized `/Users/macair/Desktop/Robotics Website/handoff/` folder tracked in Git (never added to `.gitignore`) holding synchronized copies of the five core tracking documents. Root-level files remain the single authoritative source of truth; whenever any of those five root files is updated, its corresponding copy inside `handoff/` must be synchronized immediately and verified for exact parity (`cmp` or SHA-256) before concluding the session.
+- **Reason:** Provides a single ready-to-upload directory for continuity and review while preventing split-brain edits between root documents and handoff copies.
+- **Alternatives Considered:** Moving the five files into `handoff/` (breaks root discoverability and tooling conventions) or generating handoff copies manually only when requested (risks stale review bundles).
+- **Consequences:** All edits to tracking docs happen in the project root first, followed by synchronizing `handoff/` at the end of every session or documentation commit.

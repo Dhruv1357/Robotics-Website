@@ -9,12 +9,13 @@ A modular monolithic inventory and equipment management platform for a college r
 - **Current Phase:** Phase 1 Complete & Verified (Pre-Phase 2)
 - **Next Phase:** Phase 2 — Member Profiles, Categories, Equipment Catalog, Storage Boxes & Admin Settings
 - **Project Root:** `/Users/macair/Desktop/Robotics Website/`
-- **Status:** All Phase 1 source code, unit tests, documentation, post-move Desktop verification (`typecheck`, `lint`, `test`, `build`), and local Git initialization (`main` branch, initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`) are complete. Remaining Phase 1 code/tooling tasks: none. External service credentials (`.env.local`, Firebase project keys, allowed college domains) remain unconfigured until deployment/setup. Ready for Phase 2 upon explicit user approval.
+- **Handoff Folder:** `/Users/macair/Desktop/Robotics Website/handoff/` (synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
+- **Status:** All Phase 1 source code, unit tests, documentation, post-move Desktop verification (`typecheck`, `lint`, `test`, `build`), local Git initialization (`main` branch, initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`), and centralized `handoff/` setup (`4acaa54f101c775f73c4425d76af6dd790f428ac`) are complete with a clean working tree. Remaining Phase 1 code/tooling tasks: none. External service credentials (`.env.local`, Firebase project keys, allowed college domains) remain unconfigured until deployment/setup. Ready for Phase 2 upon explicit user approval.
 
 ---
 
 ## 3. Completed Work
-- **Architecture & Documentation:** `README.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `ROADMAP.md`, `PROJECT_STATE.md`, `DECISIONS.md`, `CHANGELOG.md`.
+- **Architecture & Documentation:** `README.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `ROADMAP.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md` (`ADR-001` through `ADR-009`), `CHANGELOG.md`, and centralized `/Users/macair/Desktop/Robotics Website/handoff/` mirror folder.
 - **Project & Firebase Configuration:** `package.json`, `tsconfig.json` (strict mode), `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `vitest.config.ts`, `.env.example`, `.gitignore`, `firebase.json`, `firestore.rules` (default-deny), `firestore.indexes.json`.
 - **Authentication & RBAC Foundation:**
   - `src/types/domain.ts`, `src/schemas/auth.ts`, `src/lib/constants.ts`, `src/lib/errors.ts`, `src/lib/http/csrf.ts`
@@ -40,15 +41,19 @@ A modular monolithic inventory and equipment management platform for a college r
    - `npm run test` (`vitest run`): Passed (4 test files, 16 tests passed).
    - `npm run build` (`next build`): Passed (exit code 0, 22 routes compiled).
 3. Initialized local Git repository (`git init -b main`), staged all 74 tracked Phase 1 & documentation files after verifying `.gitignore` exclusions (`node_modules/`, `.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`, `.env*` except `.env.example`), and created initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (`chore: initialize phase 1 foundation and project tracking`).
-4. Updated `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` with verified results, Git branch/commit hash, and Phase 1 completion status.
+4. Created centralized `/Users/macair/Desktop/Robotics Website/handoff/` folder (not ignored by `.gitignore`), copied the five tracking documents into it, verified byte-for-byte parity via `cmp -s` and `shasum -a 256`, and committed locally as `4acaa54f101c775f73c4425d76af6dd790f428ac` (`docs: add centralized handoff folder and finalize phase 1 tracking`), leaving a clean working tree (`nothing to commit, working tree clean`).
+5. Performed pre-Phase 2 documentation consistency pass: added `ADR-009` to `DECISIONS.md`, updated `ROADMAP.md` (`Phase 1 (Complete)` / `Phase 2 (Next)`), recorded `4acaa54f101c775f73c4425d76af6dd790f428ac` and `handoff/` status in `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md`, re-synchronized `handoff/` with checksum parity verification, and committed locally.
 
 ---
 
 ## 5. Files Created and Modified
-- **Initialized:** `/Users/macair/Desktop/Robotics Website/.git/` — Local Git repository on branch `main` with initial commit `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`.
-- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_PROGRESS.md` — Recorded post-move verification results, Git branch/hash, and Phase 1 completion.
-- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_STATE.md` — Recorded Git branch, initial commit hash, and verified Phase 1 status.
-- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_TODO.md` — Marked Phase 1 verification and Git initialization complete.
+- **Initialized:** `/Users/macair/Desktop/Robotics Website/.git/` — Local Git repository on branch `main` (`e4e3e08` initial commit; `4acaa54` handoff folder commit).
+- **Created:** `/Users/macair/Desktop/Robotics Website/handoff/` — Tracked mirror containing synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, and `ROADMAP.md`.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_PROGRESS.md` — Recorded `handoff/` setup, parity verification, commit `4acaa54f101c775f73c4425d76af6dd790f428ac`, and clean tree status.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_STATE.md` — Recorded Git state, `4acaa54f101c775f73c4425d76af6dd790f428ac`, and `handoff/` location.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/PROJECT_TODO.md` — Added `handoff/` creation and ongoing session-end synchronization maintenance checklist items.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/DECISIONS.md` — Added `ADR-009: Centralized Handoff Folder Synchronization Policy`.
+- **Updated:** `/Users/macair/Desktop/Robotics Website/ROADMAP.md` — Marked Phase 1 as Complete and Phase 2 as Next.
 
 ---
 
@@ -72,19 +77,17 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ## 8. Git Information
 - **Current Branch:** `main`
-- **Initial Commit Hash:** `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (short: `e4e3e08`)
-- **Initial Commit Message:** `chore: initialize phase 1 foundation and project tracking`
+- **Initial Commit Hash:** `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (`chore: initialize phase 1 foundation and project tracking`)
+- **Latest Recorded Commit (Handoff Setup):** `4acaa54f101c775f73c4425d76af6dd790f428ac` (`docs: add centralized handoff folder and finalize phase 1 tracking`)
 - **Remote / Push Status:** Local-only repository (not pushed to GitHub).
-- **Working Tree Note:** `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` were updated immediately after the initial commit to record `e4e3e08aec7eec64f5c227e1a54dd9598d060e68`.
+- **Working Tree Status:** Clean (`nothing to commit, working tree clean`) after each committed documentation sync, with `handoff/` tracked directly in Git.
 
 ---
 
 ## 9. Next Development Step
-1. **Commit Documentation Update (optional / before or with Phase 2 start):**
-   - Stage and commit the post-init updates to `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, and `PROJECT_TODO.md` if desired before starting Phase 2 feature work.
-2. **Next Feature Implementation (Phase 2 — upon explicit user approval):**
+1. **Next Feature Implementation (Phase 2 — upon explicit user approval):**
    - **What to build:** Member profile management (`src/services/user.service.ts`, `GET/PATCH /api/users/me`, `GET /api/users`, `PATCH /api/users/[id]/role|status`, `/members/profile`, `/members`, `/admin/users`), Categories CRUD (`src/services/category.service.ts`, `/api/categories`), Equipment Catalog CRUD with `stockVerified: false` unknown-stock support (`src/services/equipment.service.ts`, `/api/equipment`, `/inventory`), Storage Boxes CRUD (`src/services/storage.service.ts`, `/api/storage-boxes`, `/storage`), and Admin Branding/Domain Settings (`src/services/settings.service.ts`, `/api/admin/settings`, `/admin/settings`).
-   - **Verification:** Add unit/integration tests for Zod schemas, unknown-vs-verified stock rules, RBAC role guards, and duplicate category/box prevention; run `typecheck`, `lint`, `test`, and `build`; commit locally.
+   - **Verification:** Add unit/integration tests for Zod schemas, unknown-vs-verified stock rules, RBAC role guards, and duplicate category/box prevention; run `typecheck`, `lint`, `test`, and `build`; synchronize `handoff/` copies; commit locally.
 
 ---
 
@@ -99,7 +102,7 @@ A modular monolithic inventory and equipment management platform for a college r
 ## 11. Overall Project Completion
 | Phase | Scope | Status |
 | :--- | :--- | :--- |
-| **Phase 1** | Foundation, Auth, RBAC, Dark-First Shell & Tracking Docs | **Complete & Verified** *(Git initialized on `main`, initial commit `e4e3e08`)* |
+| **Phase 1** | Foundation, Auth, RBAC, Dark-First Shell & Tracking Docs | **Complete & Verified** *(Git initialized on `main`; `e4e3e08`, `4acaa54`, `handoff/` synced)* |
 | **Phase 2** | Member Profiles, Categories, Equipment Catalog, Storage Boxes & Admin Settings | **Not Started (Next)** |
 | **Phase 3** | Hybrid Tracking (`stockLocations`, `assets`), Transfers & Ledger | **Not Started** |
 | **Phase 4** | Equipment Requests, Approve & Issue, Direct Checkout & Dashboards | **Not Started** |
