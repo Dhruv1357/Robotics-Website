@@ -16,8 +16,10 @@ export interface NavItemConfig {
     | "layout-dashboard"
     | "cpu"
     | "box"
+    | "tags"
     | "clipboard-list"
     | "arrow-left-right"
+    | "history"
     | "users"
     | "bell"
     | "bar-chart-3"
@@ -43,7 +45,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
     minRole: "member",
     section: "workspace",
     iconName: "cpu",
-    badgePhase: "Phase 2",
   },
   {
     id: "storage",
@@ -52,7 +53,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
     minRole: "member",
     section: "workspace",
     iconName: "box",
-    badgePhase: "Phase 2",
   },
   {
     id: "requests",
@@ -73,49 +73,46 @@ export const NAV_ITEMS: NavItemConfig[] = [
     badgePhase: "Phase 4",
   },
   {
-    id: "notifications",
-    label: "Notifications",
-    href: "/notifications",
-    minRole: "member",
-    section: "account",
-    iconName: "bell",
-    badgePhase: "Phase 6",
-  },
-  {
-    id: "profile",
-    label: "My Profile",
-    href: "/members/profile",
-    minRole: "member",
-    section: "account",
-    iconName: "user-circle",
-    badgePhase: "Phase 2",
-  },
-  {
     id: "members",
     label: "Members",
     href: "/members",
     minRole: "coordinator",
     section: "operations",
     iconName: "users",
-    badgePhase: "Phase 2",
+  },
+  {
+    id: "inventory-history",
+    label: "Inventory History",
+    href: "/inventory/history",
+    minRole: "coordinator",
+    section: "operations",
+    iconName: "history",
+    badgePhase: "Phase 3",
   },
   {
     id: "reports",
-    label: "Reports & CSV",
+    label: "Reports & Analytics",
     href: "/reports",
     minRole: "coordinator",
     section: "operations",
     iconName: "bar-chart-3",
-    badgePhase: "Phase 7",
+    badgePhase: "Phase 6",
+  },
+  {
+    id: "admin-categories",
+    label: "Categories",
+    href: "/admin/categories",
+    minRole: "admin",
+    section: "administration",
+    iconName: "tags",
   },
   {
     id: "admin-users",
-    label: "User Roles",
+    label: "Users & Roles",
     href: "/admin/users",
     minRole: "admin",
     section: "administration",
     iconName: "shield-check",
-    badgePhase: "Phase 2",
   },
   {
     id: "admin-settings",
@@ -124,7 +121,23 @@ export const NAV_ITEMS: NavItemConfig[] = [
     minRole: "admin",
     section: "administration",
     iconName: "settings",
-    badgePhase: "Phase 2",
+  },
+  {
+    id: "profile",
+    label: "My Profile",
+    href: "/members/profile",
+    minRole: "member",
+    section: "account",
+    iconName: "user-circle",
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    href: "/notifications",
+    minRole: "member",
+    section: "account",
+    iconName: "bell",
+    badgePhase: "Phase 6",
   },
 ];
 
@@ -145,6 +158,7 @@ export function getNavItemsForRole(role: UserRole): NavItemConfig[] {
 
 const ROUTE_MIN_ROLE_MAP: Array<{ prefix: string; minRole: UserRole }> = [
   { prefix: "/admin", minRole: "admin" },
+  { prefix: "/inventory/history", minRole: "coordinator" },
   { prefix: "/reports", minRole: "coordinator" },
   { prefix: "/members/profile", minRole: "member" },
   { prefix: "/members", minRole: "coordinator" },

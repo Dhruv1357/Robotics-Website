@@ -7,8 +7,8 @@ export default async function ReportsPage() {
   await requirePageSession("coordinator");
   return (
     <PhasePlaceholder
-      title="Reports & CSV"
-      phase="Phase 7"
+      title="Reports & Analytics"
+      phase="Phase 6"
       description="Equipment utilization analytics, CSV bulk import, and operational exports."
     />
   );
