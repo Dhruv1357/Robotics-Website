@@ -1,3 +1,4 @@
+import { bootstrapAdminSchema } from "../src/schemas/auth";
 import { bootstrapFirstAdmin } from "../src/services/auth.service";
 
 function parseArgs(argv: string[]) {
@@ -18,10 +19,10 @@ function parseArgs(argv: string[]) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const email = args.email;
-  if (!email) {
+  const rawEmail = args.email;
+  if (!rawEmail) {
     console.error(
-      "Usage: npm run bootstrap:admin -- --email admin@college.edu [--domain college.edu] [--name 'Admin Name'] [--student-id ADMIN-01]"
+      "Usage: npm run bootstrap:admin -- --email admin@pwioi.com [--domain pwioi.com] [--name 'Admin Name'] [--student-id ADMIN-01]"
     );
     process.exit(1);
   }
@@ -33,13 +34,19 @@ async function main() {
         .filter(Boolean)
     : undefined;
 
-  const outcome = await bootstrapFirstAdmin({
-    email,
+  const parsed = bootstrapAdminSchema.safeParse({
+    email: rawEmail,
     fullName: args.name,
     studentId: args["student-id"],
     allowedDomains,
   });
 
+  if (!parsed.success) {
+    console.error("Invalid bootstrap arguments:", parsed.error.flatten());
+    process.exit(1);
+  }
+
+  const outcome = await bootstrapFirstAdmin(parsed.data);
   console.log("First administrator provisioned successfully:", outcome);
 }
 

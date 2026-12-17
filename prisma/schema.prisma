@@ -1,0 +1,454 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  MEMBER
+  COORDINATOR
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum TrackingType {
+  QUANTITY
+  INDIVIDUAL
+}
+
+enum ReturnPolicy {
+  RETURN_EXPECTED
+  PROJECT_ALLOCATION
+}
+
+enum QuantityVerificationStatus {
+  UNVERIFIED
+  VERIFIED
+}
+
+enum AssetCondition {
+  EXCELLENT
+  GOOD
+  FAIR
+  DAMAGED
+}
+
+enum AssetStatus {
+  UNVERIFIED
+  AVAILABLE
+  ISSUED
+  DAMAGED
+  LOST
+  UNDER_REPAIR
+  RETIRED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  FULFILLED
+  EXPIRED
+}
+
+enum BorrowingStatus {
+  ACTIVE
+  PARTIALLY_RETURNED
+  RETURNED
+  ALLOCATED
+  CLOSED_WITH_ISSUES
+}
+
+enum ReturnSubmissionStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+enum ExtensionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InventoryActionType {
+  EQUIPMENT_CREATED
+  STOCK_VERIFIED
+  STOCK_ADDED
+  STOCK_REMOVED
+  STOCK_TRANSFERRED
+  ASSET_CREATED
+  ASSET_UPDATED
+  EQUIPMENT_ISSUED
+  EQUIPMENT_RETURNED
+  PARTIAL_RETURN
+  DAMAGED_RECORDED
+  LOST_RECORDED
+  INVENTORY_CORRECTION
+}
+
+model User {
+  id            String        @id @default(cuid())
+  oidcSubject   String?       @unique
+  email         String        @unique
+  emailVerified Boolean       @default(false)
+  fullName      String
+  studentId     String?
+  department    String?
+  academicYear  String?
+  phone         String?
+  phoneVerified Boolean       @default(false)
+  photoUrl      String?
+  role          UserRole      @default(MEMBER)
+  status        AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  sessions                Session[]
+  requestsCreated         EquipmentRequest[]     @relation("MemberRequests")
+  requestsReviewed        EquipmentRequest[]     @relation("CoordinatorReviewedRequests")
+  borrowingsHeld          Borrowing[]            @relation("MemberBorrowings")
+  borrowingsIssued        Borrowing[]            @relation("CoordinatorIssuedBorrowings")
+  returnSubmissionsSent   ReturnSubmission[]     @relation("MemberReturnSubmissions")
+  returnSubmissionsVerify ReturnSubmission[]     @relation("CoordinatorVerifiedReturns")
+  extensionsRequested     ExtensionRequest[]     @relation("MemberExtensions")
+  extensionsReviewed      ExtensionRequest[]     @relation("CoordinatorReviewedExtensions")
+  inventoryTransactions   InventoryTransaction[]
+  auditLogs               AuditLog[]
+  settingsUpdated         SystemSetting[]
+
+  @@index([role, status])
+  @@index([studentId])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  equipment Equipment[]
+
+  @@index([isActive])
+}
+
+model StorageBox {
+  id                         String                     @id @default(cuid())
+  code                       String                     @unique
+  name                       String
+  physicalLocation           String
+  description                String?
+  notes                      String?
+  quantityVerificationStatus QuantityVerificationStatus @default(UNVERIFIED)
+  isActive                   Boolean                    @default(true)
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+
+  storageLocations    StorageLocation[]
+  assets              Asset[]
+  borrowingItems      BorrowingItem[]
+  returnItems         ReturnSubmissionItem[]
+  transactionsFromBox InventoryTransaction[] @relation("TransactionFromBox")
+  transactionsToBox   InventoryTransaction[] @relation("TransactionToBox")
+
+  @@index([isActive])
+}
+
+model Equipment {
+  id                  String       @id @default(cuid())
+  name                String
+  normalizedName      String       @unique
+  description         String?
+  categoryId          String
+  imageRef            String?
+  trackingType        TrackingType
+  unit                String       @default("pcs")
+  stockVerified       Boolean      @default(false)
+  totalVerifiedQty    Int          @default(0)
+  availableQty        Int          @default(0)
+  issuedQty           Int          @default(0)
+  projectAllocatedQty Int          @default(0)
+  damagedQty          Int          @default(0)
+  lostQty             Int          @default(0)
+  underRepairQty      Int          @default(0)
+  minStockThreshold   Int          @default(0)
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  category              Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  storageLocations      StorageLocation[]
+  assets                Asset[]
+  equipmentRequests     EquipmentRequest[]
+  borrowingItems        BorrowingItem[]
+  inventoryTransactions InventoryTransaction[]
+
+  @@index([categoryId, isActive])
+  @@index([trackingType, stockVerified])
+  @@index([isActive, availableQty])
+}
+
+model StorageLocation {
+  id                String   @id @default(cuid())
+  equipmentId       String
+  storageBoxId      String
+  quantityAvailable Int      @default(0)
+  stockVerified     Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+
+  equipment  Equipment  @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  storageBox StorageBox @relation(fields: [storageBoxId], references: [id], onDelete: Restrict)
+
+  @@unique([equipmentId, storageBoxId])
+  @@index([storageBoxId])
+}
+
+model Asset {
+  id           String         @id @default(cuid())
+  equipmentId  String
+  storageBoxId String?
+  assetTag     String         @unique
+  serialNumber String?        @unique
+  condition    AssetCondition @default(GOOD)
+  status       AssetStatus    @default(UNVERIFIED)
+  notes        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  equipment             Equipment              @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  storageBox            StorageBox?            @relation(fields: [storageBoxId], references: [id], onDelete: SetNull)
+  borrowingItems        BorrowingItem[]
+  inventoryTransactions InventoryTransaction[]
+
+  @@index([equipmentId, status])
+  @@index([storageBoxId])
+}
+
+model EquipmentRequest {
+  id                 String        @id @default(cuid())
+  memberId           String
+  equipmentId        String
+  requestedQty       Int
+  purpose            String
+  projectName        String?
+  returnPolicy       ReturnPolicy  @default(RETURN_EXPECTED)
+  expectedReturnDate DateTime?
+  remarks            String?
+  status             RequestStatus @default(PENDING)
+  reviewedById       String?
+  reviewedAt         DateTime?
+  rejectionReason    String?
+  idempotencyKey     String        @unique
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  member                User                   @relation("MemberRequests", fields: [memberId], references: [id], onDelete: Restrict)
+  equipment             Equipment              @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  reviewedBy            User?                  @relation("CoordinatorReviewedRequests", fields: [reviewedById], references: [id], onDelete: SetNull)
+  borrowing             Borrowing?
+  inventoryTransactions InventoryTransaction[]
+
+  @@index([memberId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([equipmentId])
+}
+
+model Borrowing {
+  id                 String          @id @default(cuid())
+  requestId          String?         @unique
+  memberId           String
+  issuedById         String
+  returnPolicy       ReturnPolicy
+  status             BorrowingStatus @default(ACTIVE)
+  checkoutDate       DateTime        @default(now())
+  expectedReturnDate DateTime?
+  purpose            String
+  projectName        String?
+  remarks            String?
+  idempotencyKey     String          @unique
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  request               EquipmentRequest?      @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  member                User                   @relation("MemberBorrowings", fields: [memberId], references: [id], onDelete: Restrict)
+  issuedBy              User                   @relation("CoordinatorIssuedBorrowings", fields: [issuedById], references: [id], onDelete: Restrict)
+  items                 BorrowingItem[]
+  returnSubmissions     ReturnSubmission[]
+  extensionRequests     ExtensionRequest[]
+  inventoryTransactions InventoryTransaction[]
+
+  @@index([memberId, status, createdAt])
+  @@index([returnPolicy, status, expectedReturnDate])
+}
+
+model BorrowingItem {
+  id                  String   @id @default(cuid())
+  borrowingId         String
+  equipmentId         String
+  assetId             String?
+  storageBoxId        String?
+  quantityIssued      Int
+  quantityReturned    Int      @default(0)
+  quantityDamaged     Int      @default(0)
+  quantityLost        Int      @default(0)
+  outstandingQuantity Int
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  borrowing             Borrowing              @relation(fields: [borrowingId], references: [id], onDelete: Cascade)
+  equipment             Equipment              @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  asset                 Asset?                 @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  storageBox            StorageBox?            @relation(fields: [storageBoxId], references: [id], onDelete: SetNull)
+  returnSubmissionItems ReturnSubmissionItem[]
+
+  @@index([borrowingId])
+  @@index([equipmentId])
+  @@index([assetId])
+}
+
+model ReturnSubmission {
+  id                String                 @id @default(cuid())
+  borrowingId       String
+  submittedById     String
+  verifiedById      String?
+  status            ReturnSubmissionStatus @default(PENDING_VERIFICATION)
+  notes             String?
+  verificationNotes String?
+  idempotencyKey    String                 @unique
+  createdAt         DateTime               @default(now())
+  verifiedAt        DateTime?
+
+  borrowing   Borrowing              @relation(fields: [borrowingId], references: [id], onDelete: Cascade)
+  submittedBy User                   @relation("MemberReturnSubmissions", fields: [submittedById], references: [id], onDelete: Restrict)
+  verifiedBy  User?                  @relation("CoordinatorVerifiedReturns", fields: [verifiedById], references: [id], onDelete: SetNull)
+  items       ReturnSubmissionItem[]
+
+  @@index([borrowingId, status])
+  @@index([status, createdAt])
+}
+
+model ReturnSubmissionItem {
+  id                 String  @id @default(cuid())
+  returnSubmissionId String
+  borrowingItemId    String
+  quantityReturned   Int     @default(0)
+  quantityDamaged    Int     @default(0)
+  quantityLost       Int     @default(0)
+  storageBoxId       String?
+  notes              String?
+
+  returnSubmission ReturnSubmission @relation(fields: [returnSubmissionId], references: [id], onDelete: Cascade)
+  borrowingItem    BorrowingItem    @relation(fields: [borrowingItemId], references: [id], onDelete: Restrict)
+  storageBox       StorageBox?      @relation(fields: [storageBoxId], references: [id], onDelete: SetNull)
+
+  @@index([returnSubmissionId])
+  @@index([borrowingItemId])
+}
+
+model ExtensionRequest {
+  id               String          @id @default(cuid())
+  borrowingId      String
+  memberId         String
+  requestedDueDate DateTime
+  reason           String
+  status           ExtensionStatus @default(PENDING)
+  reviewedById     String?
+  reviewedAt       DateTime?
+  reviewNote       String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  borrowing  Borrowing @relation(fields: [borrowingId], references: [id], onDelete: Cascade)
+  member     User      @relation("MemberExtensions", fields: [memberId], references: [id], onDelete: Restrict)
+  reviewedBy User?     @relation("CoordinatorReviewedExtensions", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([borrowingId, status])
+  @@index([status, createdAt])
+}
+
+model InventoryTransaction {
+  id             String              @id @default(cuid())
+  action         InventoryActionType
+  equipmentId    String
+  assetId        String?
+  fromBoxId      String?
+  toBoxId        String?
+  quantityDelta  Int
+  beforeSnapshot Json
+  afterSnapshot  Json
+  borrowingId    String?
+  requestId      String?
+  actorId        String
+  reason         String?
+  notes          String?
+  idempotencyKey String              @unique
+  createdAt      DateTime            @default(now())
+
+  equipment Equipment         @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  asset     Asset?            @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  fromBox   StorageBox?       @relation("TransactionFromBox", fields: [fromBoxId], references: [id], onDelete: SetNull)
+  toBox     StorageBox?       @relation("TransactionToBox", fields: [toBoxId], references: [id], onDelete: SetNull)
+  borrowing Borrowing?        @relation(fields: [borrowingId], references: [id], onDelete: SetNull)
+  request   EquipmentRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  actor     User              @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([equipmentId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([borrowingId])
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  actorId     String?
+  actorRole   UserRole?
+  action      String
+  entityType  String
+  entityId    String
+  beforeState Json?
+  afterState  Json?
+  reason      String?
+  createdAt   DateTime  @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}

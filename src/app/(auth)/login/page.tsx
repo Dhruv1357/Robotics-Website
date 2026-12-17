@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { isDevAuthEnabled } from "@/lib/auth/dev-auth";
+import { isOidcConfigured } from "@/lib/auth/oidc";
 import { getServerSession } from "@/lib/auth/session";
+import { getAuthSettings } from "@/services/auth.service";
 import {
   Card,
   CardContent,
@@ -15,8 +18,17 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
-  const session = await getServerSession();
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ authError?: string }>;
+}) {
+  const [session, authSettings, params] = await Promise.all([
+    getServerSession(),
+    getAuthSettings(),
+    searchParams,
+  ]);
+
   if (session) {
     redirect("/dashboard");
   }
@@ -29,11 +41,16 @@ export default async function LoginPage() {
         </h1>
         <CardDescription>
           Access equipment inventory, requests, and borrowing records with your
-          verified college email.
+          verified college account.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <LoginForm />
+        <LoginForm
+          oidcConfigured={isOidcConfigured()}
+          devAuthEnabled={isDevAuthEnabled()}
+          allowedDomains={authSettings.allowedEmailDomains}
+          initialError={params.authError ?? null}
+        />
       </CardContent>
     </Card>
   );

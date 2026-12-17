@@ -102,7 +102,7 @@ export default async function HomePage() {
             </CardHeader>
             <CardContent className="text-sm text-muted">
               Hybrid quantity and individual-asset tracking backed by atomic
-              Firestore transactions and append-only audit logs.
+              PostgreSQL transactions and append-only audit logs.
             </CardContent>
           </Card>
 

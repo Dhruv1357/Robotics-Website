@@ -1,8 +1,5 @@
-import { FieldValue } from "firebase-admin/firestore";
-import {
-  DEFAULT_BRANDING,
-  SESSION_EXPIRY_MS,
-} from "@/lib/constants";
+import { AccountStatus, Prisma, UserRole as PrismaUserRole } from "@prisma/client";
+import { DEFAULT_BRANDING } from "@/lib/constants";
 import {
   extractEmailDomain,
   isEmailDomainAllowed,
@@ -10,132 +7,139 @@ import {
   parseAllowedDomainsEnv,
 } from "@/lib/auth/domains";
 import {
+  createUserSession,
+  mapPrismaRole,
+  mapPrismaStatus,
+  type SessionClientMeta,
+} from "@/lib/auth/session";
+import { getPrisma, isDatabaseConfigured } from "@/lib/db/prisma";
+import {
   ConflictError,
   ForbiddenError,
-  NotFoundError,
   UnauthorizedError,
 } from "@/lib/errors";
-import {
-  getAdminAuth,
-  getAdminDb,
-  isFirebaseAdminConfigured,
-} from "@/lib/firebase/admin";
 import type {
   AuthSettings,
   BrandingSettings,
+  OidcIdentity,
   SessionUser,
-  UserRole,
 } from "@/types/domain";
 
+if (typeof window !== "undefined") {
+  throw new Error("Auth service must never be imported in client code.");
+}
+
 export async function getAuthSettings(): Promise<AuthSettings> {
-  if (!isFirebaseAdminConfigured()) {
+  const envFallback = parseAllowedDomainsEnv(process.env.ALLOWED_EMAIL_DOMAINS);
+  if (!isDatabaseConfigured()) {
     return {
-      allowedEmailDomains: parseAllowedDomainsEnv(process.env.ALLOWED_EMAIL_DOMAINS),
+      allowedEmailDomains: envFallback,
       requireEmailVerification: true,
     };
   }
 
-  const db = getAdminDb();
-  const snap = await db.collection("settings").doc("auth").get();
-  if (!snap.exists) {
+  try {
+    const prisma = getPrisma();
+    const setting = await prisma.systemSetting.findUnique({
+      where: { key: "auth" },
+    });
+
+    if (!setting || typeof setting.value !== "object" || setting.value === null) {
+      return {
+        allowedEmailDomains: envFallback,
+        requireEmailVerification: true,
+      };
+    }
+
+    const raw = setting.value as Record<string, unknown>;
+    const configuredDomains = Array.isArray(raw.allowedEmailDomains)
+      ? raw.allowedEmailDomains
+          .filter((item): item is string => typeof item === "string")
+          .map(normalizeDomain)
+          .filter(Boolean)
+      : [];
+
     return {
-      allowedEmailDomains: parseAllowedDomainsEnv(process.env.ALLOWED_EMAIL_DOMAINS),
+      allowedEmailDomains:
+        configuredDomains.length > 0 ? configuredDomains : envFallback,
+      requireEmailVerification:
+        typeof raw.requireEmailVerification === "boolean"
+          ? raw.requireEmailVerification
+          : true,
+    };
+  } catch {
+    return {
+      allowedEmailDomains: envFallback,
       requireEmailVerification: true,
     };
   }
-
-  const data = snap.data() || {};
-  const configuredDomains = Array.isArray(data.allowedEmailDomains)
-    ? data.allowedEmailDomains
-        .filter((item): item is string => typeof item === "string")
-        .map(normalizeDomain)
-        .filter(Boolean)
-    : [];
-
-  return {
-    allowedEmailDomains:
-      configuredDomains.length > 0
-        ? configuredDomains
-        : parseAllowedDomainsEnv(process.env.ALLOWED_EMAIL_DOMAINS),
-    requireEmailVerification:
-      typeof data.requireEmailVerification === "boolean"
-        ? data.requireEmailVerification
-        : true,
-  };
 }
 
 export async function getBrandingSettings(): Promise<BrandingSettings> {
-  if (!isFirebaseAdminConfigured()) {
+  if (!isDatabaseConfigured()) {
     return DEFAULT_BRANDING;
   }
 
   try {
-    const db = getAdminDb();
-    const snap = await db.collection("settings").doc("branding").get();
-    if (!snap.exists) {
+    const prisma = getPrisma();
+    const setting = await prisma.systemSetting.findUnique({
+      where: { key: "branding" },
+    });
+
+    if (!setting || typeof setting.value !== "object" || setting.value === null) {
       return DEFAULT_BRANDING;
     }
-    const data = snap.data() || {};
+
+    const raw = setting.value as Record<string, unknown>;
     return {
       labName:
-        typeof data.labName === "string" && data.labName.trim().length > 0
-          ? data.labName.trim()
+        typeof raw.labName === "string" && raw.labName.trim().length > 0
+          ? raw.labName.trim()
           : DEFAULT_BRANDING.labName,
       clubName:
-        typeof data.clubName === "string" && data.clubName.trim().length > 0
-          ? data.clubName.trim()
+        typeof raw.clubName === "string" && raw.clubName.trim().length > 0
+          ? raw.clubName.trim()
           : DEFAULT_BRANDING.clubName,
       supportEmail:
-        typeof data.supportEmail === "string" ? data.supportEmail : null,
-      logoUrl: typeof data.logoUrl === "string" ? data.logoUrl : null,
+        typeof raw.supportEmail === "string" ? raw.supportEmail : null,
+      logoUrl: typeof raw.logoUrl === "string" ? raw.logoUrl : null,
     };
   } catch {
     return DEFAULT_BRANDING;
   }
 }
 
-export interface SyncSessionParams {
-  idToken: string;
-  fullName?: string;
-  studentId?: string;
-  department?: string;
-  academicYear?: string;
-}
-
-export async function syncUserAndCreateSession(
-  params: SyncSessionParams
-): Promise<{ sessionCookie: string; user: SessionUser }> {
-  const adminAuth = getAdminAuth();
-  const db = getAdminDb();
-
-  let decoded;
-  try {
-    decoded = await adminAuth.verifyIdToken(params.idToken, true);
-  } catch {
-    throw new UnauthorizedError("Invalid or expired authentication token.");
-  }
-
-  const email = decoded.email?.trim().toLowerCase();
+export async function authenticateVerifiedIdentity(
+  identity: OidcIdentity,
+  meta: SessionClientMeta = {},
+  profileOverrides: {
+    fullName?: string;
+    studentId?: string;
+    department?: string;
+    academicYear?: string;
+  } = {}
+): Promise<{ sessionToken: string; user: SessionUser }> {
+  const prisma = getPrisma();
+  const email = identity.email.trim().toLowerCase();
   if (!email) {
-    throw new UnauthorizedError("Authenticated account is missing an email.");
+    throw new UnauthorizedError("Authenticated identity is missing an email.");
   }
 
   const authSettings = await getAuthSettings();
-  if (authSettings.requireEmailVerification && !decoded.email_verified) {
+  if (authSettings.requireEmailVerification && !identity.emailVerified) {
     throw new ForbiddenError(
       "Please verify your college email address before signing in."
     );
   }
 
-  const userRef = db.collection("users").doc(decoded.uid);
-  const existingSnap = await userRef.get();
+  const existingUser = await prisma.user.findFirst({
+    where: {
+      OR: [{ oidcSubject: identity.subject }, { email }],
+    },
+  });
 
-  // Existing admins retain access even if domains are updated; new/member users must match allowed domains.
-  const existingRole = existingSnap.exists
-    ? (existingSnap.data()?.role as UserRole | undefined)
-    : undefined;
-
-  if (existingRole !== "admin") {
+  // Existing admins retain access even if domains change; non-admin logins enforce allowed college domains.
+  if (existingUser?.role !== PrismaUserRole.ADMIN) {
     if (authSettings.allowedEmailDomains.length === 0) {
       throw new ForbiddenError(
         "College email domains have not been configured yet. An administrator must bootstrap the system first."
@@ -148,76 +152,63 @@ export async function syncUserAndCreateSession(
     }
   }
 
-  let finalRole: UserRole = "member";
-  let finalStatus: "active" | "suspended" = "active";
-  let finalFullName =
-    params.fullName?.trim() || decoded.name?.trim() || email.split("@")[0] || "Member";
-  let finalStudentId = params.studentId?.trim() || "";
-  const finalPhotoUrl = decoded.picture ?? null;
+  if (existingUser && existingUser.status === AccountStatus.SUSPENDED) {
+    throw new ForbiddenError(
+      "Your account has been suspended. Contact a lab administrator."
+    );
+  }
 
-  if (!existingSnap.exists) {
-    await userRef.set({
-      uid: decoded.uid,
-      fullName: finalFullName,
-      email,
-      emailVerified: Boolean(decoded.email_verified),
-      phone: null,
-      phoneVerified: false,
-      studentId: finalStudentId,
-      department: params.department?.trim() || null,
-      academicYear: params.academicYear?.trim() || null,
-      photoUrl: finalPhotoUrl,
-      role: "member",
-      status: "active",
-      notificationPreferences: {
-        emailEnabled: true,
-        smsEnabled: false,
-        smsConsentAt: null,
+  const resolvedName =
+    profileOverrides.fullName?.trim() ||
+    identity.fullName?.trim() ||
+    email.split("@")[0] ||
+    "Member";
+
+  let savedUser;
+  if (!existingUser) {
+    savedUser = await prisma.user.create({
+      data: {
+        oidcSubject: identity.subject,
+        email,
+        emailVerified: identity.emailVerified,
+        fullName: resolvedName,
+        studentId:
+          profileOverrides.studentId?.trim() ||
+          identity.studentId?.trim() ||
+          null,
+        department: profileOverrides.department?.trim() || null,
+        academicYear: profileOverrides.academicYear?.trim() || null,
+        photoUrl: identity.picture ?? null,
+        role: PrismaUserRole.MEMBER,
+        status: AccountStatus.ACTIVE,
       },
-      activeBorrowCount: 0,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
     });
   } else {
-    const existingData = existingSnap.data() || {};
-    finalRole = (existingData.role as UserRole) || "member";
-    finalStatus = (existingData.status as "active" | "suspended") || "active";
-    finalFullName = existingData.fullName || finalFullName;
-    finalStudentId = existingData.studentId || finalStudentId;
-
-    if (finalStatus === "suspended") {
-      throw new ForbiddenError(
-        "Your account has been suspended. Contact a lab administrator."
-      );
-    }
-
-    await userRef.update({
-      emailVerified: Boolean(decoded.email_verified),
-      ...(finalPhotoUrl ? { photoUrl: finalPhotoUrl } : {}),
-      updatedAt: FieldValue.serverTimestamp(),
+    savedUser = await prisma.user.update({
+      where: { id: existingUser.id },
+      data: {
+        oidcSubject: existingUser.oidcSubject ?? identity.subject,
+        emailVerified: existingUser.emailVerified || identity.emailVerified,
+        ...(identity.picture && !existingUser.photoUrl
+          ? { photoUrl: identity.picture }
+          : {}),
+      },
     });
   }
 
-  const currentClaimRole = decoded.role as UserRole | undefined;
-  if (currentClaimRole !== finalRole) {
-    await adminAuth.setCustomUserClaims(decoded.uid, { role: finalRole });
-  }
-
-  const sessionCookie = await adminAuth.createSessionCookie(params.idToken, {
-    expiresIn: SESSION_EXPIRY_MS,
-  });
+  const sessionToken = await createUserSession(savedUser.id, meta);
 
   return {
-    sessionCookie,
+    sessionToken,
     user: {
-      uid: decoded.uid,
-      email,
-      emailVerified: Boolean(decoded.email_verified),
-      role: finalRole,
-      status: finalStatus,
-      fullName: finalFullName,
-      studentId: finalStudentId,
-      photoUrl: finalPhotoUrl,
+      id: savedUser.id,
+      email: savedUser.email,
+      emailVerified: savedUser.emailVerified,
+      role: mapPrismaRole(savedUser.role),
+      status: mapPrismaStatus(savedUser.status),
+      fullName: savedUser.fullName,
+      studentId: savedUser.studentId,
+      photoUrl: savedUser.photoUrl,
     },
   };
 }
@@ -231,29 +222,12 @@ export interface BootstrapAdminParams {
 
 export async function bootstrapFirstAdmin(
   params: BootstrapAdminParams
-): Promise<{ uid: string; email: string; allowedDomains: string[] }> {
-  const adminAuth = getAdminAuth();
-  const db = getAdminDb();
-
+): Promise<{ id: string; email: string; allowedDomains: string[] }> {
+  const prisma = getPrisma();
   const normalizedEmail = params.email.trim().toLowerCase();
   const emailDomain = extractEmailDomain(normalizedEmail);
   if (!emailDomain) {
     throw new ForbiddenError("A valid administrator email address is required.");
-  }
-
-  let authUser;
-  try {
-    authUser = await adminAuth.getUserByEmail(normalizedEmail);
-  } catch {
-    throw new NotFoundError(
-      `No Firebase Auth user found for ${normalizedEmail}. Create and verify the account first.`
-    );
-  }
-
-  if (!authUser.emailVerified) {
-    throw new ForbiddenError(
-      "The administrator email must be verified in Firebase Auth before bootstrapping."
-    );
   }
 
   const domainsToSet =
@@ -261,101 +235,106 @@ export async function bootstrapFirstAdmin(
       ? Array.from(new Set(params.allowedDomains.map(normalizeDomain)))
       : [emailDomain];
 
-  await db.runTransaction(async (tx) => {
-    const existingAdmins = await tx.get(
-      db.collection("users").where("role", "==", "admin").limit(1)
-    );
+  return prisma.$transaction(async (tx) => {
+    const existingAdmin = await tx.user.findFirst({
+      where: { role: PrismaUserRole.ADMIN },
+      select: { id: true },
+    });
 
-    if (!existingAdmins.empty) {
+    if (existingAdmin) {
       throw new ConflictError(
         "System bootstrap is locked because an administrator already exists."
       );
     }
 
-    const userRef = db.collection("users").doc(authUser.uid);
-    const existingUser = await tx.get(userRef);
-
-    if (existingUser.exists) {
-      tx.update(userRef, {
-        role: "admin",
-        status: "active",
-        emailVerified: true,
-        ...(params.fullName ? { fullName: params.fullName.trim() } : {}),
-        ...(params.studentId ? { studentId: params.studentId.trim() } : {}),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    } else {
-      tx.set(userRef, {
-        uid: authUser.uid,
-        fullName:
-          params.fullName?.trim() || authUser.displayName || "Lab Administrator",
-        email: normalizedEmail,
-        emailVerified: true,
-        phone: null,
-        phoneVerified: false,
-        studentId: params.studentId?.trim() || "ADMIN-001",
-        department: null,
-        academicYear: null,
-        photoUrl: authUser.photoURL ?? null,
-        role: "admin",
-        status: "active",
-        notificationPreferences: {
-          emailEnabled: true,
-          smsEnabled: false,
-          smsConsentAt: null,
-        },
-        activeBorrowCount: 0,
-        createdAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp(),
-      });
-    }
-
-    const authSettingsRef = db.collection("settings").doc("auth");
-    tx.set(
-      authSettingsRef,
-      {
-        allowedEmailDomains: domainsToSet,
-        requireEmailVerification: true,
-        updatedAt: FieldValue.serverTimestamp(),
-        updatedBy: authUser.uid,
-      },
-      { merge: true }
-    );
-
-    const brandingRef = db.collection("settings").doc("branding");
-    const brandingSnap = await tx.get(brandingRef);
-    if (!brandingSnap.exists) {
-      tx.set(brandingRef, {
-        labName: DEFAULT_BRANDING.labName,
-        clubName: DEFAULT_BRANDING.clubName,
-        supportEmail: null,
-        logoUrl: null,
-        updatedAt: FieldValue.serverTimestamp(),
-        updatedBy: authUser.uid,
-      });
-    }
-
-    const auditRef = db.collection("auditLogs").doc();
-    tx.set(auditRef, {
-      id: auditRef.id,
-      actorId: authUser.uid,
-      actorEmail: normalizedEmail,
-      actorRole: "admin",
-      action: "admin.bootstrapped",
-      targetCollection: "users",
-      targetId: authUser.uid,
-      beforeState: existingUser.exists ? existingUser.data() : null,
-      afterState: { role: "admin", allowedEmailDomains: domainsToSet },
-      reason: "Initial administrator provisioning",
-      createdAt: FieldValue.serverTimestamp(),
+    const existingUser = await tx.user.findUnique({
+      where: { email: normalizedEmail },
     });
+
+    const adminUser = existingUser
+      ? await tx.user.update({
+          where: { id: existingUser.id },
+          data: {
+            role: PrismaUserRole.ADMIN,
+            status: AccountStatus.ACTIVE,
+            emailVerified: true,
+            ...(params.fullName ? { fullName: params.fullName.trim() } : {}),
+            ...(params.studentId ? { studentId: params.studentId.trim() } : {}),
+          },
+        })
+      : await tx.user.create({
+          data: {
+            email: normalizedEmail,
+            emailVerified: true,
+            fullName: params.fullName?.trim() || "Lab Administrator",
+            studentId: params.studentId?.trim() || "ADMIN-001",
+            role: PrismaUserRole.ADMIN,
+            status: AccountStatus.ACTIVE,
+          },
+        });
+
+    await tx.systemSetting.upsert({
+      where: { key: "auth" },
+      update: {
+        value: {
+          allowedEmailDomains: domainsToSet,
+          requireEmailVerification: true,
+        },
+        updatedById: adminUser.id,
+      },
+      create: {
+        key: "auth",
+        value: {
+          allowedEmailDomains: domainsToSet,
+          requireEmailVerification: true,
+        },
+        updatedById: adminUser.id,
+      },
+    });
+
+    const existingBranding = await tx.systemSetting.findUnique({
+      where: { key: "branding" },
+    });
+    if (!existingBranding) {
+      await tx.systemSetting.create({
+        data: {
+          key: "branding",
+          value: {
+            labName: DEFAULT_BRANDING.labName,
+            clubName: DEFAULT_BRANDING.clubName,
+            supportEmail: DEFAULT_BRANDING.supportEmail,
+            logoUrl: DEFAULT_BRANDING.logoUrl,
+          },
+          updatedById: adminUser.id,
+        },
+      });
+    }
+
+    await tx.auditLog.create({
+      data: {
+        actorId: adminUser.id,
+        actorRole: PrismaUserRole.ADMIN,
+        action: "admin.bootstrapped",
+        entityType: "User",
+        entityId: adminUser.id,
+        beforeState: existingUser
+          ? ({
+              role: existingUser.role,
+              status: existingUser.status,
+            } satisfies Prisma.InputJsonValue)
+          : Prisma.JsonNull,
+        afterState: {
+          role: "ADMIN",
+          allowedEmailDomains: domainsToSet,
+        },
+        reason: "Initial administrator CLI provisioning",
+      },
+    });
+
+    return {
+      id: adminUser.id,
+      email: adminUser.email,
+      allowedDomains: domainsToSet,
+    };
   });
-
-  await adminAuth.setCustomUserClaims(authUser.uid, { role: "admin" });
-
-  return {
-    uid: authUser.uid,
-    email: normalizedEmail,
-    allowedDomains: domainsToSet,
-  };
 }

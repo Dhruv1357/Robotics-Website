@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { isOidcConfigured } from "@/lib/auth/oidc";
 import { getServerSession } from "@/lib/auth/session";
+import { getAuthSettings } from "@/services/auth.service";
 import {
   Card,
   CardContent,
@@ -10,13 +12,17 @@ import {
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const metadata: Metadata = {
-  title: "Register",
+  title: "Member Onboarding",
 };
 
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage() {
-  const session = await getServerSession();
+  const [session, authSettings] = await Promise.all([
+    getServerSession(),
+    getAuthSettings(),
+  ]);
+
   if (session) {
     redirect("/dashboard");
   }
@@ -25,15 +31,18 @@ export default async function RegisterPage() {
     <Card>
       <CardHeader>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Create Member Account
+          Member Onboarding
         </h1>
         <CardDescription>
-          Register with your college email. New accounts start with the Member
-          role after email verification.
+          New verified college accounts start with the Member role. Coordinators
+          and Administrators are assigned by an existing lab administrator.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <RegisterForm />
+        <RegisterForm
+          oidcConfigured={isOidcConfigured()}
+          allowedDomains={authSettings.allowedEmailDomains}
+        />
       </CardContent>
     </Card>
   );

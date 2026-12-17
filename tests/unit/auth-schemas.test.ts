@@ -1,53 +1,30 @@
 import { describe, expect, it } from "vitest";
 import {
   bootstrapAdminSchema,
-  loginFormSchema,
-  registerProfileSchema,
-  signUpFormSchema,
+  devLoginSchema,
+  userRoleSchema,
 } from "@/schemas/auth";
 
 describe("Authentication & Bootstrap Zod Schemas", () => {
-  it("validates login credentials", () => {
+  it("validates devLoginSchema email and optional profile fields", () => {
     expect(
-      loginFormSchema.safeParse({
-        email: "member@college.edu",
-        password: "strongpassword123",
+      devLoginSchema.safeParse({
+        email: "member@pwioi.com",
+        fullName: "Test Student",
+        studentId: "ROBO-001",
       }).success
     ).toBe(true);
 
     expect(
-      loginFormSchema.safeParse({
+      devLoginSchema.safeParse({
         email: "not-an-email",
-        password: "short",
       }).success
     ).toBe(false);
   });
 
-  it("requires matching passwords on sign-up", () => {
-    const mismatch = signUpFormSchema.safeParse({
-      fullName: "Test Student",
-      studentId: "ROBO-001",
-      email: "student@college.edu",
-      password: "password123",
-      confirmPassword: "different123",
-    });
-    expect(mismatch.success).toBe(false);
-
-    const valid = signUpFormSchema.safeParse({
-      fullName: "Test Student",
-      studentId: "ROBO-001",
-      email: "student@college.edu",
-      password: "password123",
-      confirmPassword: "password123",
-    });
-    expect(valid.success).toBe(true);
-  });
-
-  it("does not expose or accept role assignment in registerProfileSchema", () => {
-    const parsed = registerProfileSchema.safeParse({
-      idToken: "x".repeat(32),
-      fullName: "Test Member",
-      studentId: "2026CS101",
+  it("does not expose or accept role assignment in devLoginSchema", () => {
+    const parsed = devLoginSchema.safeParse({
+      email: "member@pwioi.com",
       role: "admin",
     });
     expect(parsed.success).toBe(true);
@@ -59,16 +36,23 @@ describe("Authentication & Bootstrap Zod Schemas", () => {
   it("validates allowedDomains format in bootstrapAdminSchema", () => {
     expect(
       bootstrapAdminSchema.safeParse({
-        email: "lead@college.edu",
-        allowedDomains: ["college.edu", "sub.college.edu"],
+        email: "lead@pwioi.com",
+        allowedDomains: ["pwioi.com", "robotics.pwioi.com"],
       }).success
     ).toBe(true);
 
     expect(
       bootstrapAdminSchema.safeParse({
-        email: "lead@college.edu",
+        email: "lead@pwioi.com",
         allowedDomains: ["invalid domain"],
       }).success
     ).toBe(false);
+  });
+
+  it("restricts userRoleSchema to the three supported roles", () => {
+    expect(userRoleSchema.safeParse("member").success).toBe(true);
+    expect(userRoleSchema.safeParse("coordinator").success).toBe(true);
+    expect(userRoleSchema.safeParse("admin").success).toBe(true);
+    expect(userRoleSchema.safeParse("superadmin").success).toBe(false);
   });
 });

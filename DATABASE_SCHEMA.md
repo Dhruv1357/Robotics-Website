@@ -1,28 +1,32 @@
-# Database Schema (Cloud Firestore)
+# Database Schema (Neon PostgreSQL + Prisma)
 
-All 12 core collections and their invariants are documented below.
+Defined in [`prisma/schema.prisma`](./prisma/schema.prisma) and [`prisma/migrations/0001_init/migration.sql`](./prisma/migrations/0001_init/migration.sql).
 
-## Collections
+## Core Tables
 
-1. **`users/{uid}`** — `uid`, `fullName`, `email`, `emailVerified`, `phone`, `phoneVerified`, `studentId`, `department`, `academicYear`, `photoUrl`, `role` (`member` | `coordinator` | `admin`), `status` (`active` | `suspended`), `notificationPreferences` (`{ emailEnabled, smsEnabled, smsConsentAt }`), `activeBorrowCount`, `createdAt`, `updatedAt`.
-2. **`categories/{categoryId}`** — `id`, `name`, `slug`, `description`, `isActive`, `equipmentCount`, `createdAt`, `updatedAt`.
-3. **`equipment/{equipmentId}`** — `id`, `name`, `normalizedName`, `description`, `categoryId`, `categoryName`, `imageUrl`, `trackingMode` (`quantity` | `individual`), `unit`, `stockVerified` (`boolean`), `totalVerifiedQty`, `availableQty`, `borrowedQty`, `projectAllocatedQty`, `damagedQty`, `lostQty`, `underRepairQty`, `storageBoxIds`, `minStockThreshold`, `isActive`, `createdAt`, `updatedAt`.
-4. **`storageBoxes/{boxId}`** — `id`, `boxNumber`, `shelfLocation`, `compartment`, `description`, `isActive`, `createdAt`, `updatedAt`.
-5. **`stockLocations/{equipmentId}_{boxId}`** — `equipmentId`, `boxId`, `boxNumber`, `quantityAvailable`, `updatedAt`.
-6. **`assets/{assetId}`** — `id`, `assetTag`, `serialNumber`, `equipmentId`, `boxId`, `boxNumber`, `condition`, `status`, `currentBorrowRecordId`, `currentHolderId`, `notes`, `createdAt`, `updatedAt`.
-7. **`equipmentRequests/{requestId}`** — `id`, `memberId`, `memberName`, `memberEmail`, `equipmentId`, `equipmentName`, `trackingMode`, `requestedQty`, `purpose`, `projectName`, `returnPolicy`, `expectedReturnDate`, `remarks`, `status`, `reviewedBy`, `reviewedAt`, `rejectionReason`, `borrowRecordId`, `idempotencyKey`, `createdAt`, `updatedAt`.
-8. **`borrowRecords/{borrowId}`** — `id`, `sourceType`, `requestId`, `memberId`, `memberName`, `equipmentId`, `equipmentName`, `trackingMode`, `assetIds`, `boxBreakdown`, `quantityIssued`, `quantityReturned`, `quantityDamaged`, `quantityLost`, `outstandingQuantity`, `returnPolicy`, `checkoutDate`, `expectedReturnDate`, `status`, `isOverdue`, `hasPendingReturn`, `pendingReturnQty`, `hasPendingExtension`, `reminderScheduleVersion`, `nextReminderAt`, `lastReminderSentAt`, `overdueRemindersSent`, `remindersStopped`, `issuedBy`, `purpose`, `projectName`, `remarks`, `idempotencyKey`, `createdAt`, `updatedAt`.
-   - Subcollections: `returns/{returnId}`, `extensions/{extensionId}`.
-9. **`inventoryTransactions/{txId}`** (Append-Only) — `id`, `type`, `equipmentId`, `equipmentName`, `assetId`, `fromBoxId`, `toBoxId`, `quantityDelta`, `stockSnapshotBefore`, `stockSnapshotAfter`, `borrowRecordId`, `requestId`, `memberId`, `actorId`, `actorRole`, `reason`, `idempotencyKey`, `createdAt`.
-10. **`notifications/{notificationId}`** — `id`, `memberId`, `borrowRecordId`, `requestId`, `notificationType`, `channel`, `recipientMasked`, `subject`, `message`, `scheduleVersion`, `outstandingQtySnapshot`, `scheduledAt`, `sentAt`, `status`, `attemptCount`, `maxAttempts`, `nextRetryAt`, `provider`, `providerMessageId`, `providerResponse`, `failureReason`, `idempotencyKey`, `createdAt`, `updatedAt`.
-11. **`auditLogs/{logId}`** (Append-Only) — `id`, `actorId`, `actorEmail`, `actorRole`, `action`, `targetCollection`, `targetId`, `beforeState`, `afterState`, `reason`, `createdAt`.
-12. **`settings/{settingId}`** — Singleton documents: `branding`, `auth`, `notifications`, `reminders`.
+1. **`User`** — `id`, `oidcSubject` (unique nullable), `email` (unique), `emailVerified`, `fullName`, `studentId`, `department`, `academicYear`, `phone`, `phoneVerified`, `photoUrl`, `role` (`MEMBER` | `COORDINATOR` | `ADMIN`), `status` (`ACTIVE` | `SUSPENDED`), `createdAt`, `updatedAt`.
+2. **`Session`** — `id`, `tokenHash` (unique SHA-256), `userId` (FK -> `User`, cascade), `expiresAt`, `revokedAt`, `ipAddress`, `userAgent`, `createdAt`.
+3. **`Category`** — `id`, `name` (unique), `slug` (unique), `description`, `isActive`, `createdAt`, `updatedAt`.
+4. **`StorageBox`** — `id`, `code` (unique), `name`, `physicalLocation`, `description`, `notes`, `quantityVerificationStatus` (`UNVERIFIED` | `VERIFIED`), `isActive`, `createdAt`, `updatedAt`.
+5. **`Equipment`** — `id`, `name`, `normalizedName` (unique), `description`, `categoryId` (FK -> `Category`), `imageRef`, `trackingType` (`QUANTITY` | `INDIVIDUAL`), `unit`, `stockVerified` (`false` by default), `totalVerifiedQty`, `availableQty`, `issuedQty`, `projectAllocatedQty`, `damagedQty`, `lostQty`, `underRepairQty`, `minStockThreshold`, `isActive`, `createdAt`, `updatedAt`.
+6. **`StorageLocation`** (Quantity-based equipment only) — `id`, `equipmentId` (FK -> `Equipment`), `storageBoxId` (FK -> `StorageBox`), `quantityAvailable`, `stockVerified`, `updatedAt`. Unique `(equipmentId, storageBoxId)`.
+7. **`Asset`** (Individual-tracked equipment only) — `id`, `equipmentId` (FK -> `Equipment`), `storageBoxId` (FK -> `StorageBox` nullable), `assetTag` (unique), `serialNumber` (unique nullable), `condition` (`EXCELLENT` | `GOOD` | `FAIR` | `DAMAGED`), `status` (`UNVERIFIED` | `AVAILABLE` | `ISSUED` | `DAMAGED` | `LOST` | `UNDER_REPAIR` | `RETIRED`), `notes`, `createdAt`, `updatedAt`.
+8. **`EquipmentRequest`** — `id`, `memberId`, `equipmentId`, `requestedQty`, `purpose`, `projectName`, `returnPolicy` (`RETURN_EXPECTED` | `PROJECT_ALLOCATION`), `expectedReturnDate`, `remarks`, `status` (`PENDING` | `APPROVED` | `REJECTED` | `CANCELLED` | `FULFILLED` | `EXPIRED`), `reviewedById`, `reviewedAt`, `rejectionReason`, `idempotencyKey` (unique), `createdAt`, `updatedAt`.
+9. **`Borrowing`** — `id`, `requestId` (unique nullable), `memberId`, `issuedById`, `returnPolicy`, `status` (`ACTIVE` | `PARTIALLY_RETURNED` | `RETURNED` | `ALLOCATED` | `CLOSED_WITH_ISSUES`), `checkoutDate`, `expectedReturnDate`, `purpose`, `projectName`, `remarks`, `idempotencyKey` (unique), `createdAt`, `updatedAt`.
+10. **`BorrowingItem`** — `id`, `borrowingId`, `equipmentId`, `assetId` (nullable), `storageBoxId` (nullable), `quantityIssued`, `quantityReturned`, `quantityDamaged`, `quantityLost`, `outstandingQuantity`, `createdAt`, `updatedAt`.
+11. **`ReturnSubmission`** & **`ReturnSubmissionItem`** — Member-initiated returns (`PENDING_VERIFICATION`) verified physically by Coordinators (`VERIFIED` | `REJECTED`), recording returned, damaged, and lost quantities per `BorrowingItem` with `idempotencyKey` uniqueness.
+12. **`ExtensionRequest`** — `id`, `borrowingId`, `memberId`, `requestedDueDate`, `reason`, `status` (`PENDING` | `APPROVED` | `REJECTED`), `reviewedById`, `reviewedAt`, `reviewNote`, `createdAt`, `updatedAt`.
+13. **`InventoryTransaction`** (Append-Only) — `id`, `action`, `equipmentId`, `assetId`, `fromBoxId`, `toBoxId`, `quantityDelta`, `beforeSnapshot`, `afterSnapshot`, `borrowingId`, `requestId`, `actorId`, `reason`, `notes`, `idempotencyKey` (unique), `createdAt`.
+14. **`AuditLog`** (Append-Only) — `id`, `actorId`, `actorRole`, `action`, `entityType`, `entityId`, `beforeState`, `afterState`, `reason`, `createdAt`.
+15. **`SystemSetting`** — `key` (`"branding"`, `"auth"`, ...), `value` (`Json`), `updatedById`, `updatedAt`.
 
-## Key Invariants
+## Database Constraints & Anti-Duplicate Invariants
 
-- When `equipment.stockVerified === true`:
-  `totalVerifiedQty === availableQty + borrowedQty + projectAllocatedQty + damagedQty + lostQty + underRepairQty`
-- When `equipment.trackingMode === 'quantity'` and `stockVerified === true`:
-  `sum(stockLocations.quantityAvailable for equipmentId) === equipment.availableQty`
-- On `borrowRecords`:
-  `outstandingQuantity === quantityIssued - quantityReturned - quantityDamaged - quantityLost >= 0`
+- **Strict Tracking Separation:** `QUANTITY` equipment tracks counts exclusively in `StorageLocation`; `INDIVIDUAL` equipment tracks physical units exclusively in `Asset` (never duplicated into `StorageLocation`).
+- **`Equipment` SQL `CHECK` Constraints:**
+  - All quantity buckets (`totalVerifiedQty`, `availableQty`, `issuedQty`, `projectAllocatedQty`, `damagedQty`, `lostQty`, `underRepairQty`, `minStockThreshold`) `>= 0`.
+  - When `stockVerified = true`: `totalVerifiedQty = availableQty + issuedQty + projectAllocatedQty + damagedQty + lostQty + underRepairQty`.
+- **`StorageLocation` SQL `CHECK`:** `quantityAvailable >= 0`.
+- **`BorrowingItem` SQL `CHECK` & Partial Unique Index:**
+  - `quantityIssued > 0`, `quantityReturned >= 0`, `quantityDamaged >= 0`, `quantityLost >= 0`, `outstandingQuantity >= 0`, and `outstandingQuantity = quantityIssued - quantityReturned - quantityDamaged - quantityLost`.
+  - Partial unique index `BorrowingItem_active_asset_unique_idx` on `("assetId") WHERE "assetId" IS NOT NULL AND "outstandingQuantity" > 0` prevents duplicate concurrent checkouts of the same serialized asset.

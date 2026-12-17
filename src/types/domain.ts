@@ -21,40 +21,42 @@ export type BorrowStatus =
   | "allocated"
   | "closed_with_issues";
 
-export interface NotificationPreferences {
-  emailEnabled: boolean;
-  smsEnabled: boolean;
-  smsConsentAt: string | null;
-}
-
 export interface UserProfile {
-  uid: string;
+  id: string;
+  oidcSubject: string | null;
   fullName: string;
   email: string;
   emailVerified: boolean;
   phone: string | null;
   phoneVerified: boolean;
-  studentId: string;
+  studentId: string | null;
   department: string | null;
   academicYear: string | null;
   photoUrl: string | null;
   role: UserRole;
   status: AccountStatus;
-  notificationPreferences: NotificationPreferences;
-  activeBorrowCount: number;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface SessionUser {
-  uid: string;
+  id: string;
   email: string;
   emailVerified: boolean;
   role: UserRole;
   status: AccountStatus;
   fullName: string;
-  studentId: string;
+  studentId: string | null;
   photoUrl: string | null;
+}
+
+export interface OidcIdentity {
+  subject: string;
+  email: string;
+  emailVerified: boolean;
+  fullName: string;
+  studentId?: string | null;
+  picture?: string | null;
 }
 
 export interface BrandingSettings {
