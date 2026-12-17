@@ -6,11 +6,11 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 1 Complete & Verified (Neon PostgreSQL + Prisma + Provider-Independent OIDC Foundation)
+- **Current Phase:** Phase 1 Complete & Neon Linked (Pre-Phase 2)
 - **Next Phase:** Phase 2 — Application Shell Polish, Real-DB Dashboards, User Management, Categories, Equipment Catalog & Storage Boxes
 - **Project Root:** `/Users/macair/Desktop/Robotics Website/`
 - **Handoff Folder:** `/Users/macair/Desktop/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
-- **Status:** Firebase dependencies and config files were completely removed and replaced with Neon PostgreSQL + Prisma schema/migration (`0001_init`), server-only Prisma client, provider-independent OIDC PKCE/JWKS module, DB-backed revocable `__session` cookies, strictly isolated dev-only auth, and CLI-only first-admin bootstrap. All code checks (`prisma validate`, `prisma generate`, `typecheck`, `lint`, `test` — 5 files / 21 tests, `build` — 22 routes) passed. Live Neon database migration (`npm run db:migrate:deploy`) is pending `DATABASE_URL` / `DIRECT_URL` configuration. Ready for user review before Phase 2.
+- **Status:** Neon project `curly-hat-22770908` (`org-restless-sky-97821215`, `production` branch) is linked via `neon init` with `.env.local` populated (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, etc.), `neon.ts` created (`auth: false`), Neon MCP server configured for `antigravity`, and Neon skills (`neon`, `neon-postgres`, `postgres-best-practices`) installed in `.agents/skills/`. `prisma/schema.prisma` is aligned to `DATABASE_URL_UNPOOLED` and live Neon connectivity is verified via `prisma migrate status` (`0001_init` pending deployment). Ready for user review before migrating/bootstrapping or starting Phase 2.
 
 ---
 
@@ -32,13 +32,11 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 4. Latest Development Session
-1. Completed Phase 0 audit of the repository, Firebase dependencies, ADRs, `handoff/` parity, and Git state; received user approval with 8 explicit corrections to proceed with Phase 1 only.
-2. Uninstalled `firebase` and `firebase-admin`; installed `@prisma/client@^6.19.3`, `jose@^6.3.1`, and `prisma@^6.19.3`; removed `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `src/lib/firebase/`, `/api/admin/bootstrap`, `/api/auth/session`, and `/api/auth/register`.
-3. Created `prisma/schema.prisma`, validated it (`prisma validate`), generated Prisma Client (`prisma generate`), and generated `prisma/migrations/0001_init/migration.sql` with database-level `CHECK` constraints and partial unique index locking.
-4. Implemented `src/lib/db/prisma.ts`, `src/lib/auth/oidc.ts`, `src/lib/auth/dev-auth.ts`, DB-backed `src/lib/auth/session.ts`, `src/services/auth.service.ts`, updated `scripts/bootstrap-admin.ts`, `/api/health`, `/api/auth/oidc/{login,callback}`, `/api/auth/dev-login`, `/api/auth/logout`, `/login`, `/register`, and `next.config.ts` (`output: "standalone"`).
-5. Updated `tests/unit/auth-schemas.test.ts` and added `tests/unit/auth-isolation.test.ts`; verified zero Firebase references remain in source/tests/config.
-6. Verified `npm run build`, `npm run typecheck`, `npm run lint`, and `npm run test` all pass.
-7. Updated all documentation and ADRs, synchronized `handoff/` with `cmp -s` / `shasum -a 256` parity, and committed Phase 1 locally on `main`.
+1. Installed Neon CLI (`9.19.3`), signed in via `neon login`, and ran `neon init -y --agent antigravity --org-id org-restless-sky-97821215 --project-id curly-hat-22770908`, linking `.neon`, creating `neon.ts` (`auth: false`), installing `@neon/config` & `@neon/env`, configuring Neon MCP globally in `~/.gemini/config/mcp_config.json`, and populating `.env.local` (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX`).
+2. Checked `neon skills status` / `neon skills`: CLI skills installer required Node.js `>= 22.20.0` (current machine: `v22.19.0`), so installed the Neon skills (`neon`, `neon-postgres`, `postgres-best-practices`) directly from `https://neon.com/.well-known/agent-skills/` into `.agents/skills/` and verified exact SHA-256 digests against `index.json`.
+3. Aligned `prisma/schema.prisma`, `.env.example`, `src/lib/db/prisma.ts`, and docs from `DIRECT_URL` to `DATABASE_URL_UNPOOLED` to match `neon init` out of the box.
+4. Verified live Neon connectivity via `npx prisma validate` and `npx prisma migrate status` (`0001_init` detected and pending deployment; `production` branch untouched), plus `typecheck`, `lint`, `test`, and `build`.
+5. Synchronized `handoff/` and committed locally on `main`.
 
 ---
 
@@ -57,36 +55,37 @@ A modular monolithic inventory and equipment management platform for a college r
 - `npm run lint` (`eslint .`): **Passed** (exit code 0, 0 errors, 0 warnings).
 - `npm run test` (`vitest run`): **Passed** (5 test files / 21 tests passed: `auth-domains.test.ts` [5], `rbac.test.ts` [4], `auth-schemas.test.ts` [4], `http-security.test.ts` [3], `auth-isolation.test.ts` [5]).
 - **Firebase Reference Scan:** `grep -rn -i -E "firebase|firestore" src scripts tests package.json .env.example` returned zero matches (`NO_FIREBASE_REFERENCES_FOUND`).
-- **Live Neon Migration:** **Not yet run** (no `.env.local` / `DATABASE_URL` configured yet; offline SQL migration `0001_init` is prepared and ready for `npm run db:migrate:deploy`).
+- **Live Neon Connectivity:** `npx prisma validate` and `npx prisma migrate status` succeeded against Neon project `curly-hat-22770908` (`neondb` on `production` branch `br-fancy-wave-bifhrmjr`), confirming `0001_init` is ready to apply via `npm run db:migrate:deploy`.
 
 ---
 
 ## 7. Known Bugs and Limitations
-- **Unconfigured Live Neon Database:** `.env.local` is not yet configured with `DATABASE_URL` and `DIRECT_URL`, so live PostgreSQL connectivity and `prisma migrate deploy` have not been executed against a live database yet.
-- **Pending College OIDC Provider Details:** `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `SESSION_SECRET` remain unconfigured until the college identity provider is confirmed; local development uses the isolated dev-auth flow when `ENABLE_DEV_AUTH=true` in non-production environments.
+- **Pending Initial Migration & Bootstrap:** `0001_init` has not been applied to Neon `production` (or a `dev` branch) yet, and `SESSION_SECRET` / `ALLOWED_EMAIL_DOMAINS` / first-admin bootstrap have not yet been set in `.env.local`.
+- **Node.js Version for `neon skills` CLI:** `neon skills` requires Node.js `>= 22.20.0` (current environment runs `v22.19.0`), so Neon skills were installed directly into `.agents/skills/` from `https://neon.com/.well-known/agent-skills/` with SHA-256 verification.
+- **Pending College OIDC Provider Details:** `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` remain unconfigured until the college identity provider is confirmed; local development uses the isolated dev-auth flow when `ENABLE_DEV_AUTH=true` in non-production environments.
 - **Phase 2–5 Modules:** Routes beyond `/login`, `/register`, `/verify-email`, and the empty-state `/dashboard` shell remain RBAC-protected placeholders pending Phase 2+ approval.
 
 ---
 
 ## 8. Git Information
 - **Current Branch:** `main`
-- **Previous Commit:** `985bc8f` (`docs: align phase 1 tracking docs and document handoff policy`)
+- **Phase 1 Migration Commit:** `61e62609138c19a35ae03365804ba96f0c4c5af6` (`feat(phase-1): migrate foundation to Neon PostgreSQL, Prisma, and provider-independent OIDC`)
 - **Initial Commit:** `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (`chore: initialize phase 1 foundation and project tracking`)
 - **Remote / Push Status:** Local-only repository (not pushed to GitHub).
-- **Handoff Sync:** `handoff/` copies synchronized and verified before committing Phase 1.
+- **Handoff Sync:** `handoff/` copies synchronized and verified.
 
 ---
 
 ## 9. Next Development Step
-1. **Before or during Phase 2 (when Neon credentials are ready):**
-   - Add `DATABASE_URL`, `DIRECT_URL`, and `SESSION_SECRET` to `.env.local`, run `npm run db:migrate:deploy`, and run `npm run bootstrap:admin -- --email <admin>@pwioi.com --domain pwioi.com`.
+1. **Before or during Phase 2 (Neon Branch / Migration & Bootstrap):**
+   - Optionally create a Neon development branch (`neon checkout dev --create`), run `npm run db:migrate:deploy`, set `SESSION_SECRET` and `ALLOWED_EMAIL_DOMAINS="pwioi.com"` in `.env.local`, and run `npm run bootstrap:admin -- --email <admin>@pwioi.com --domain pwioi.com`.
 2. **Phase 2 — Application Shell and Basic Management (upon explicit user approval):**
    - Align `AppShell` navigation, implement real-DB role dashboards, user/role management (`/members`, `/members/profile`, `/admin/users`), Categories CRUD, Equipment Catalog CRUD (`stockVerified` support), Storage Boxes CRUD, and Admin Settings (`branding`, `auth`).
 
 ---
 
 ## 10. Pending Decisions and Blockers
-1. **Neon PostgreSQL Connection Strings:** Needed in `.env.local` to run live `prisma migrate deploy` and integration tests against PostgreSQL.
+1. **Migration Target Branch:** Confirm whether to run `0001_init` directly on Neon `production` or create a `dev` branch first (`neon checkout dev --create`).
 2. **College OIDC Provider Metadata:** Issuer URL, client credentials, and any custom student-ID claim names remain pending college confirmation.
 
 ---

@@ -16,7 +16,7 @@ export function isDatabaseConfigured(): boolean {
 export function getPrisma(): PrismaClient {
   if (!isDatabaseConfigured()) {
     throw new ConfigurationError(
-      "Database connection is not configured. Set DATABASE_URL and DIRECT_URL in your environment."
+      "Database connection is not configured. Set DATABASE_URL and DATABASE_URL_UNPOOLED in your environment."
     );
   }
 

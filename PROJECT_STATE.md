@@ -1,11 +1,11 @@
 # Project State
 
-- **Active Phase:** Phase 1 Complete (Neon PostgreSQL + Prisma + OIDC Foundation; awaiting user approval to begin Phase 2)
-- **Phase 1 Status:** Complete & Verified (Schema validated, offline SQL migration `0001_init` generated, `typecheck`/`lint`/`test`/`build` passing; live Neon migration pending `DATABASE_URL`)
+- **Active Phase:** Phase 1 Complete (Neon Linked & Foundation Verified; awaiting user approval to begin Phase 2)
+- **Phase 1 Status:** Complete & Verified (Linked to Neon project `curly-hat-22770908` / `org-restless-sky-97821215`; live Neon connectivity verified via `prisma migrate status`; `0001_init` ready to deploy)
 - **Project Root:** `/Users/macair/Desktop/Robotics Website/`
 - **Handoff Folder:** `/Users/macair/Desktop/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
 - **Git Branch:** `main`
-- **Previous Phase Commit:** `985bc8f` (`docs: align phase 1 tracking docs and document handoff policy`)
+- **Previous Phase Commit:** `61e62609138c19a35ae03365804ba96f0c4c5af6` (`feat(phase-1): migrate foundation to Neon PostgreSQL, Prisma, and provider-independent OIDC`)
 - **Branding Placeholder:** `Robotics Lab` (configurable via `SystemSetting: branding`)
 - **Allowed Domain (Intended Default):** `pwioi.com` (configurable via `SystemSetting: auth` / `ALLOWED_EMAIL_DOMAINS`)
 - **Inventory Status:** Intentionally empty (zero fabricated data)
@@ -20,3 +20,4 @@
 - [x] Protected one-time CLI-only first-admin bootstrap (`scripts/bootstrap-admin.ts`; removed public `/api/admin/bootstrap`)
 - [x] Preserved dark-first responsive shell (`AppShell`, `ThemeToggle`, `EmptyState`), RBAC, and unit tests (5 files / 21 tests passing)
 - [x] Updated ADRs (`ADR-010`..`ADR-013`, marking Firebase ADRs superseded) and synchronized `handoff/` documentation
+- [x] Linked Neon project `curly-hat-22770908` (`org-restless-sky-97821215`, `neon.ts`, `.env.local`), configured Neon MCP server (`antigravity`), installed project Neon agent skills (`.agents/skills/`), and aligned `prisma/schema.prisma` to `DATABASE_URL_UNPOOLED`

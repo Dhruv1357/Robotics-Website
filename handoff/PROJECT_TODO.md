@@ -24,7 +24,8 @@
 - [x] Migrate first-admin bootstrap strictly to protected one-time CLI (`scripts/bootstrap-admin.ts`; removed public `/api/admin/bootstrap`)
 - [x] Update `.env.example`, `/api/health`, `/login`, `/register`, unit tests (5 files / 21 tests), ADRs (`ADR-010`..`ADR-013`), and docs
 - [x] Run `typecheck`, `lint`, `test`, and `build` with zero errors
-- [ ] **Pending Neon Credentials:** Configure `DATABASE_URL` / `DIRECT_URL` in `.env.local` and run `npm run db:migrate:deploy` + `npm run bootstrap:admin` against live Neon PostgreSQL
+- [x] Link Neon project `curly-hat-22770908` (`org-restless-sky-97821215`), configure Neon MCP server + `.agents/skills/` (`neon`, `neon-postgres`, `postgres-best-practices`), align `prisma/schema.prisma` to `DATABASE_URL_UNPOOLED`, and verify live Neon connectivity via `prisma migrate status`
+- [ ] **Pending Deployment / Auth Setup:** Review & run `npm run db:migrate:deploy` (on a dev branch or `production`), set `SESSION_SECRET` / `ALLOWED_EMAIL_DOMAINS` in `.env.local`, and run `npm run bootstrap:admin`
 
 ### Ongoing Documentation Maintenance (Every Session)
 - [x] Keep root-level tracking docs (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) authoritative and synchronize `handoff/` copies after every session's updates (`ADR-009`)

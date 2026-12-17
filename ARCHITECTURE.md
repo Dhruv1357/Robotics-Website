@@ -22,7 +22,7 @@ The Robotics Lab Inventory & Equipment Management System is built as a **Modular
 
 ## Security & Inventory Consistency Principles
 
-- **Server-Only Database Access:** Prisma Client is guarded against client imports and configured solely via server environment variables (`DATABASE_URL`, `DIRECT_URL`).
+- **Server-Only Database Access:** Prisma Client is guarded against client imports and configured solely via server environment variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`).
 - **Transactional Integrity & Constraints:** All stock and borrowing mutations execute inside `prisma.$transaction` with `CHECK` constraints (non-negative stock, verified stock conservation, `BorrowingItem` outstanding math), partial unique index locking on active serialized `Asset` loans, idempotency keys, and append-only `InventoryTransaction` / `AuditLog` rows.
 - **Unknown vs. Zero Stock:** Equipment created without verified stock defaults to `stockVerified: false` and cannot be checked out; `QUANTITY` tracking uses `StorageLocation` while `INDIVIDUAL` tracking uses `Asset` to prevent duplicate counting.
 

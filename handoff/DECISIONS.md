@@ -102,7 +102,7 @@
 ## ADR-010: Neon PostgreSQL + Prisma ORM Modular Monolith (Docker-Compatible)
 - **Date:** 2026-12-17
 - **Context:** The project migrated away from Firebase/Firestore to a relational PostgreSQL architecture hosted on Neon, with hosting-agnostic Docker compatibility and strong transactional guarantees.
-- **Chosen Solution:** Use Next.js App Router + TypeScript strict mode + Prisma ORM (`@prisma/client` / `prisma`) backed by Neon PostgreSQL (`DATABASE_URL` pooled runtime + `DIRECT_URL` direct migrations), configured with `output: "standalone"` in `next.config.ts` and zero Firebase or hosting-vendor lock-in.
+- **Chosen Solution:** Use Next.js App Router + TypeScript strict mode + Prisma ORM (`@prisma/client` / `prisma`) backed by Neon PostgreSQL (`DATABASE_URL` pooled runtime + `DATABASE_URL_UNPOOLED` direct migrations), configured with `output: "standalone"` in `next.config.ts` and zero Firebase or hosting-vendor lock-in.
 - **Reason:** Relational foreign keys, SQL `CHECK` constraints, row-level locking, and ACID transactions provide stronger inventory/borrowing invariants than document rules, while Prisma migrations and standard Node standalone output keep deployment portable across Docker, VPS, or serverless platforms.
 - **Alternatives Considered:** Retaining Cloud Firestore (`ADR-001` / `ADR-003`); raw SQL without an ORM.
 - **Consequences:** All Firebase SDK packages (`firebase`, `firebase-admin`) and `firebase.json` / `firestore.rules` / `firestore.indexes.json` were removed. All database access stays strictly server-side (`src/lib/db/prisma.ts`, `src/services/`).

@@ -23,7 +23,7 @@ A modular monolithic web application for managing a college robotics club's equi
    ```bash
    cp .env.example .env.local
    ```
-   Fill in your Neon PostgreSQL `DATABASE_URL` (pooled) and `DIRECT_URL` (direct), `SESSION_SECRET` (32+ random characters), `ALLOWED_EMAIL_DOMAINS` (intended domain: `pwioi.com`), and college OIDC credentials once confirmed. For local development without OIDC, you may explicitly set `ENABLE_DEV_AUTH=true` in `.env.local` (automatically blocked whenever `NODE_ENV=production`). Never commit `.env.local`.
+   Fill in your Neon PostgreSQL `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct — populated automatically by `neon init`), `SESSION_SECRET` (32+ random characters), `ALLOWED_EMAIL_DOMAINS` (intended domain: `pwioi.com`), and college OIDC credentials once confirmed. For local development without OIDC, you may explicitly set `ENABLE_DEV_AUTH=true` in `.env.local` (automatically blocked whenever `NODE_ENV=production`). Never commit `.env.local`.
 
 3. **Apply database migrations & generate Prisma Client**
    ```bash
