@@ -30,3 +30,18 @@ The Robotics Lab Inventory & Equipment Management System is built as a **Modular
 
 - **Equipment Requests:** `PENDING` -> `CANCELLED` | `REJECTED` | `EXPIRED` | `APPROVED` -> `FULFILLED` (via Coordinator **Approve & Issue**, which atomically deducts stock and creates a `Borrowing` + `BorrowingItem` records).
 - **Borrowings:** `ACTIVE` (`RETURN_EXPECTED`) or `ALLOCATED` (`PROJECT_ALLOCATION`) -> `PARTIALLY_RETURNED` -> `RETURNED` | `CLOSED_WITH_ISSUES`. Coordinators can override return policy post-checkout with a mandatory audit reason.
+
+## Future Email Delivery Architecture (Phase 6 — Planned, Not Implemented)
+
+For the deferred Notifications phase, automated email delivery will follow `ADR-014` as a **provider-independent, multi-provider architecture** (no email code is implemented in Phase 2):
+
+- **Abstraction & Adapters:** Notification business logic depends solely on a provider-independent email service interface. Separate adapter modules encapsulate each vendor:
+  - **Primary Provider:** Resend
+  - **Fallback Provider:** Brevo (formerly Sendinblue)
+  - **Extensible:** Additional providers can be added by implementing the interface and registering the adapter without rewriting notification logic.
+- **Configurable Priority, Failover & Quotas:** Provider ordering, enable/disable flags, and free/low-cost tier quotas and restrictions are driven by server-side configuration.
+- **Error Classification Policy:** Responses are normalized before retrying or switching providers:
+  - *Switch/Retry:* Provider authentication/configuration errors (with admin alerting), rate limits (`429`), temporary server errors (`5xx`), timeouts, and outages.
+  - *Do Not Fail Over:* Permanent recipient or content errors (invalid/bounced/suppressed addresses, malformed payloads, policy rejections) stop immediately and are never retried through another provider.
+- **Idempotency & Delivery Tracking:** Deterministic idempotency keys and database-backed delivery state prevent duplicate emails during retries or failover, while per-attempt, provider-specific delivery logs capture provider name, message ID, error classification, sanitized failure details, and timestamps.
+- **Secret Handling:** All provider API keys stay strictly in server-side environment variables and are never exposed to the browser or committed to Git.
