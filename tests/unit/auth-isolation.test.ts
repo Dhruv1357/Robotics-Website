@@ -30,6 +30,8 @@ describe("Development Auth Isolation & OIDC/Session Primitives", () => {
   });
 
   it("requires explicit ENABLE_DEV_AUTH=true in non-production environments", () => {
+    expect(isDevAuthEnabled({ ENABLE_DEV_AUTH: "true" })).toBe(false);
+    expect(isDevAuthEnabled({ NODE_ENV: "test", ENABLE_DEV_AUTH: "true" })).toBe(false);
     expect(
       isDevAuthEnabled({
         NODE_ENV: "development",

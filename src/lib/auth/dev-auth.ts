@@ -18,7 +18,7 @@ export interface DevAuthEnv {
 export function isDevAuthEnabled(
   env: DevAuthEnv = process.env
 ): boolean {
-  if (env.NODE_ENV === "production") {
+  if (env.NODE_ENV !== "development") {
     return false;
   }
   if (env.VERCEL_ENV === "production") {

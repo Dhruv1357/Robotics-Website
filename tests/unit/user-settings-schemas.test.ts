@@ -80,4 +80,11 @@ describe("User Profile, Role & Settings Zod Schemas", () => {
       }).success
     ).toBe(false);
   });
+  it("does not allow administrators to disable verified email", () => {
+    expect(updateSettingsSchema.safeParse({
+      branding: { labName: "Robotics Lab", clubName: "Robotics Club" },
+      auth: { allowedEmailDomains: ["pwioi.com"], requireEmailVerification: false },
+    }).success).toBe(false);
+  });
+
 });

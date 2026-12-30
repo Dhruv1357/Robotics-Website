@@ -55,7 +55,7 @@ export function getOidcConfig(): OidcConfig | null {
   const scopes = process.env.OIDC_SCOPES?.trim() || "openid profile email";
 
   return {
-    issuer: issuer.replace(/\/$/, ""),
+    issuer,
     clientId,
     clientSecret,
     redirectUri,
@@ -146,13 +146,13 @@ export async function verifyOidcTransactionCookie(
 export async function discoverOidcMetadata(
   issuer: string
 ): Promise<OidcDiscoveryMetadata> {
-  const normalizedIssuer = issuer.replace(/\/$/, "");
-  const cached = discoveryCache.get(normalizedIssuer);
+  const discoveryBase = issuer.replace(/\/$/, "");
+  const cached = discoveryCache.get(issuer);
   if (cached && Date.now() - cached.fetchedAt < DISCOVERY_TTL_MS) {
     return cached.metadata;
   }
 
-  const discoveryUrl = `${normalizedIssuer}/.well-known/openid-configuration`;
+  const discoveryUrl = `${discoveryBase}/.well-known/openid-configuration`;
   const response = await fetch(discoveryUrl, {
     headers: { Accept: "application/json" },
     cache: "no-store",
@@ -175,6 +175,10 @@ export async function discoverOidcMetadata(
     );
   }
 
+  if (doc.issuer !== issuer) {
+    throw new ConfigurationError("OIDC discovery issuer does not match the configured issuer.");
+  }
+
   const metadata: OidcDiscoveryMetadata = {
     issuer: doc.issuer,
     authorization_endpoint: doc.authorization_endpoint,
@@ -183,7 +187,7 @@ export async function discoverOidcMetadata(
     userinfo_endpoint: doc.userinfo_endpoint,
   };
 
-  discoveryCache.set(normalizedIssuer, { metadata, fetchedAt: Date.now() });
+  discoveryCache.set(issuer, { metadata, fetchedAt: Date.now() });
   return metadata;
 }
 
@@ -269,8 +273,9 @@ export async function exchangeOidcCodeAndVerify(params: {
   let verifiedClaims: Record<string, unknown>;
   try {
     const { payload } = await jwtVerify(tokenPayload.id_token, jwks, {
-      issuer: metadata.issuer,
+      issuer: config.issuer,
       audience: config.clientId,
+      requiredClaims: ["exp", "sub", "nonce"],
     });
     verifiedClaims = payload as Record<string, unknown>;
   } catch {
@@ -308,10 +313,14 @@ export async function exchangeOidcCodeAndVerify(params: {
     });
     if (userInfoRes.ok) {
       const info = (await userInfoRes.json()) as Record<string, unknown>;
-      if (!email && typeof info.email === "string") {
-        email = info.email.trim().toLowerCase();
+      if (info.sub !== subject) {
+        throw new UnauthorizedError("OIDC userinfo subject does not match the ID token.");
       }
-      if (!emailVerified && info.email_verified === true) {
+      const infoEmail = typeof info.email === "string" ? info.email.trim().toLowerCase() : "";
+      if (!email && infoEmail) {
+        email = infoEmail;
+      }
+      if (!emailVerified && infoEmail && infoEmail === email && info.email_verified === true) {
         emailVerified = true;
       }
       if (!fullName && typeof info.name === "string") {
