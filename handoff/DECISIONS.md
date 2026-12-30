@@ -171,3 +171,14 @@
 - **Reason:** Keeps path documentation accurate while preserving the original `ADR-008` entry intact for auditability.
 - **Alternatives Considered:** Overwriting `ADR-008` in place (rejected per append-only ADR policy).
 - **Consequences:** All future sessions and commands operate solely inside `/Users/macair/Projects/Robotics Website/`.
+
+---
+
+## ADR-016: Mandatory Verified Identity and Serializable First-Admin Provisioning
+- **Status:** Accepted during Phase 2 stabilization; live college OIDC integration still pending provider confirmation.
+- **Date:** 2026-12-30
+- **Context:** The previous Phase 2 verification did not execute authenticated HTTP CRUD via Prisma. The bootstrap read-before-write check used default transaction isolation, OIDC discovery/expiry and userinfo binding needed stricter validation, and the UI exposed a verification toggle even though protected sessions require verified email.
+- **Chosen Solution:** Use a Serializable first-admin transaction (one successful concurrent provisioning; subsequent attempts fail); require exactly `NODE_ENV=development` and `ENABLE_DEV_AUTH=true` with non-production `VERCEL_ENV` for dev login. Require verified email for all sign-ins, reject conflicting OIDC subject/email bindings, bind preprovisioned accounts conditionally, pin discovery issuer to the configured issuer, require ID-token expiry/subject/nonce, and accept userinfo verification only for the same subject/email. A saved empty allowed domain list or a failed database policy read fails closed for non-admin sign-ins. Never disable mandatory email verification via settings. No schema changes or provider-specific credentials introduced.
+- **Reason:** Prevent duplicate first-admin provisioning, accidental development auth exposure, ambiguous identity linking, and fail-open policy behavior while keeping provider independence and the existing architecture.
+- **Verification:** Two concurrent CLI provisioning attempts yielded exactly one Admin; subsequent provisioning was refused. 62 live Phase 2 HTTP/database assertions passed against verified Neon `dev` `br-noisy-glade-bijuncis`; temporary records cleaned. Mock provider regression tests and the built standalone production server's 403 dev-login response passed.
+- **Consequences:** College OIDC issuer/client/credential and identity claims must still be confirmed. Real first-admin setup is deferred until authorized; local env secret and safe defaults remain Git-ignored. Work on `Dhruv` and do not push without explicit approval. This extends ADR-011 and ADR-012 without removing their history.

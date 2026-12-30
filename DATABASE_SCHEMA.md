@@ -30,3 +30,6 @@ Defined in [`prisma/schema.prisma`](./prisma/schema.prisma) and [`prisma/migrati
 - **`BorrowingItem` SQL `CHECK` & Partial Unique Index:**
   - `quantityIssued > 0`, `quantityReturned >= 0`, `quantityDamaged >= 0`, `quantityLost >= 0`, `outstandingQuantity >= 0`, and `outstandingQuantity = quantityIssued - quantityReturned - quantityDamaged - quantityLost`.
   - Partial unique index `BorrowingItem_active_asset_unique_idx` on `("assetId") WHERE "assetId" IS NOT NULL AND "outstandingQuantity" > 0` prevents duplicate concurrent checkouts of the same serialized asset.
+
+## Phase 2 Stabilization Note (2026-12-30)
+The recorded `0001_init` migration remains unchanged and `npm run db:migrate:status` reports the verified development schema is current. First-admin bootstrap now runs in a Serializable Prisma transaction (ADR-016), without a schema or migration change. Temporary application smoke-test rows were cleaned from all application tables. Production was not connected to or modified.

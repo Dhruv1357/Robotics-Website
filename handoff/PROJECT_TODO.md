@@ -25,7 +25,8 @@
 - [x] Update `.env.example`, `/api/health`, `/login`, `/register`, unit tests, ADRs (`ADR-010`..`ADR-013`), and docs
 - [x] Link Neon project `curly-hat-22770908` (`org-restless-sky-97821215`), configure Neon MCP server + `.agents/skills/`, and align `prisma/schema.prisma` to `DATABASE_URL_UNPOOLED`
 - [x] Recreate Neon `dev` branch (`br-noisy-glade-bijuncis`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), update `.env.local`, deploy `0001_init` to `dev` only (`17` tables, `64` indexes, `34` FKs, `6` `CHECK` constraints, `BorrowingItem_active_asset_unique_idx`), confirm `production` untouched (`0` tables), and verify `.env.local` / `.neon` Git exclusions
-- [ ] **Pending App Auth & Admin Bootstrap:** Set `SESSION_SECRET` / `ALLOWED_EMAIL_DOMAINS` (`pwioi.com`) / `ENABLE_DEV_AUTH` in `.env.local`, and run `npm run bootstrap:admin` against `dev` when ready (keep `production` unmigrated until production promotion)
+- [x] **Local authentication readiness:** Configure missing `SESSION_SECRET`, `ALLOWED_EMAIL_DOMAINS=pwioi.com`, and safe `ENABLE_DEV_AUTH=false` in ignored `.env.local`; verify the first-admin CLI on disposable development accounts, one-winner concurrent bootstrap, re-bootstrap lock, and production dev-auth rejection.
+- [ ] **Real College SSO & Administrator:** Confirm issuer/client credentials/redirect URI and provider claims; provision the actual first administrator only when the user identifies the account and confirms the target environment. Production remains unmigrated.
 
 ### Ongoing Documentation Maintenance (Every Session)
 - [x] Keep root-level tracking docs (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) authoritative and synchronize `handoff/` copies after every session's updates (`ADR-009`)
@@ -52,7 +53,11 @@
 - [x] **Admin System Settings** (`d2ba813`)
   - [x] `GET/PATCH /api/admin/settings` for `branding` and `auth` (`allowedEmailDomains`, `pwioi.com`) + `/admin/settings` UI with `AuditLog`
 - [x] Phase 2 verification: `typecheck`, `lint`, `test` (9 files / 35 tests), `prisma validate`, `next build`, RBAC/CSRF audit, and live Neon `dev` SQL CRUD + constraint verification (`0` rows left after cleanup)
-- [ ] Re-verify `prisma migrate status` and authenticated HTTP CRUD via `PrismaClient` from a network where IPv6 TCP `5432` is not timing out (or after configuring IPv4 resolution)
+- [x] **Phase 2 stabilization (2026-12-30):** Confirm active Neon `dev` branch and both endpoint mappings; IPv4/IPv6 SSLRequest, pooled/direct Prisma SELECT 1, `npm run db:migrate:status`, 62 real HTTP/auth/CRUD/RBAC/dashboard/audit checks and complete temporary-data cleanup passed.
+- [x] Harden verified email, OIDC issuer/expiry/userinfo subject and account binding, fail-closed domains, strict development-only auth, and serializable first-admin bootstrap (ADR-016).
+- [x] Final verification: typecheck, lint, 11 test files / 45 tests, `npm run db:validate`, `npm run db:migrate:status`, isolated `npm run build`, and standalone production dev-login 403 with the flag true and no database configured.
+- [x] Commit stabilization locally on `Dhruv` only; synchronize five handoff files. No GitHub push.
+- [ ] Actual college OIDC integration remains blocked on provider details and real administrator identity.
 
 ---
 

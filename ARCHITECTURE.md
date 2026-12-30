@@ -13,12 +13,18 @@ The Robotics Lab Inventory & Equipment Management System is built as a **Modular
 
 1. **Production SSO (Provider-Independent OIDC):**
    - `GET /api/auth/oidc/login` discovers `.well-known/openid-configuration` from `OIDC_ISSUER`, generates PKCE (`S256`), `state`, and `nonce`, signs them in an HTTP-only `__oidc_tx` cookie, and redirects to the college OIDC provider.
-   - `GET /api/auth/oidc/callback` verifies `__oidc_tx`, exchanges the code, validates the ID token signature against the issuer JWKS via `jose`, verifies `nonce`, checks `email_verified` and allowed college email domains (`SystemSetting` `"auth"` / `ALLOWED_EMAIL_DOMAINS`, intended default `pwioi.com`), upserts the `User` (defaulting new accounts to `MEMBER`), and issues an HTTP-only `__session` cookie backed by a SHA-256 hashed `Session` row in PostgreSQL.
+   - `GET /api/auth/oidc/callback` verifies `__oidc_tx`, exchanges the code, validates the ID token signature, exact configured issuer, audience, mandatory expiry, subject and `nonce` against the issuer JWKS via `jose`, requires verified email and matching OIDC subject/email binding, checks allowed college email domains (`SystemSetting` `"auth"` / `ALLOWED_EMAIL_DOMAINS`, intended default `pwioi.com`), upserts the `User` (defaulting new accounts to `MEMBER`), and issues an HTTP-only `__session` cookie backed by a SHA-256 hashed `Session` row in PostgreSQL.
 2. **Development-Only Auth (Strictly Isolated):**
-   - `POST /api/auth/dev-login` is available **only** when `NODE_ENV !== "production"`, `VERCEL_ENV !== "production"`, and `ENABLE_DEV_AUTH === "true"`. It still enforces allowed email domains and assigns `MEMBER` to new accounts.
+   - `POST /api/auth/dev-login` is available **only** when `NODE_ENV === "development"`, `VERCEL_ENV !== "production"`, and `ENABLE_DEV_AUTH === "true"`. Keep it disabled by default and bind a test server to localhost. It still enforces allowed email domains and assigns `MEMBER` to new accounts.
 3. **Session Verification & Revocation:**
    - Protected pages and Route Handlers hash the `__session` cookie and look up the active `Session` + `User` record in PostgreSQL, checking expiry, `revokedAt`, and `User.status === ACTIVE`.
    - `POST /api/auth/logout` revokes the `Session` row immediately and clears the cookie.
+
+## Authentication Readiness (Phase 2 Stabilization — ADR-016)
+- First-admin CLI is not exposed by HTTP and uses Serializable isolation, refusing repeat/concurrent attempts once provisioned. Run only with a verified target database and authorized administrator email.
+- Discovery metadata issuer must exactly match the configured issuer. ID-token expiry is required, and userinfo must match the token subject and the email for which verification is asserted. Accounts with an existing OIDC subject may not be silently rebound.
+- Verified email cannot be disabled. Empty saved allowed-domain lists and database policy-read failures reject non-admin login; initial environment defaults apply only when no saved policy exists.
+- Local Prisma/Neon dev connections and real HTTP CRUD were verified on 2026-12-30; college OIDC provider configuration and real administrator provisioning remain pending.
 
 ## Security & Inventory Consistency Principles
 
