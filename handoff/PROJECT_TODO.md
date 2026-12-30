@@ -61,6 +61,12 @@
 
 ---
 
+## UI polish (presentation only — separate from new phases)
+- [x] **Unit 1:** Premium glass Light/System/Dark switch and smooth theme transitions, redesigned homepage and authentication/onboarding views with original robotics schematic; test desktop, mobile and theme persistence.
+- [ ] Review Unit 1 with Dhruv before pushing or starting another UI unit. Proposed next visual unit: dashboard and sidebar polish; inventory presentation changes remain later.
+
+---
+
 ## Phase 3: Inventory Management (Awaiting Approval — Do Not Start Yet)
 - [ ] **Quantity-Based Stock Locations (`StorageLocation`)**
   - [ ] Initial stock verification and adjustments (`POST /api/equipment/[id]/adjust-stock`) enforcing `sum(StorageLocation.quantityAvailable) === Equipment.availableQty`

@@ -12,6 +12,10 @@
   - `dev` (`br-noisy-glade-bijuncis`, recreated `2026-12-29` from `production` after `br-gentle-unit-bify8t0g` expired `2026-12-24`): `0001_init` applied (`17` tables, `64` indexes, `34` FKs, `6` `CHECK` constraints, `BorrowingItem_active_asset_unique_idx`).
   - `production` (`br-fancy-wave-bifhrmjr`): **Untouched**; previous report recorded zero tables. No production DB connections or writes were made during stabilization.
 
+## Presentation Refresh (2026-12-31 local time)
+- **UI unit 1:** Original liquid-glass three-position Light/System/Dark selector inspired by the supplied day/night interaction; persisted preference, cross-tab synchronization, smooth color transitions, reduced-motion and forced-color support. Reworked the public homepage and authentication/onboarding layout with original SVG robotics schematic, premium glass surfaces, responsive design and student-friendly SSO configuration messaging.
+- No new inventory functionality, authentication rules, schema/data changes, or Phase 3 work. Await the user's review before starting another UI unit or pushing to GitHub.
+
 ## Completed Modules
 ### Phase 1 (Complete)
 - [x] Removed Firebase SDKs/config; implemented normalized Prisma schema & `0001_init` migration

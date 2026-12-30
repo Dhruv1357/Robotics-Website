@@ -28,10 +28,10 @@ export default async function RegisterPage() {
   }
 
   return (
-    <Card>
+    <Card className="rounded-[22px] border-0 bg-transparent shadow-none">
       <CardHeader>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Member Onboarding
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Join the lab.
         </h1>
         <CardDescription>
           New verified college accounts start with the Member role. Coordinators

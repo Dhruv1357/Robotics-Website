@@ -19,8 +19,8 @@
   --border-light: #cbd5e1;
   --text-light: #0f172a;
   --muted-light: #475569;
-  --accent-light: #0284c7;
-  --accent-hover-light: #0369a1;
+  --accent-light: #0369a1;
+  --accent-hover-light: #075985;
   --accent-fg-light: #ffffff;
 
   --bg-canvas: var(--canvas-dark);
@@ -149,4 +149,141 @@ dialog::backdrop {
   border-radius: 0.75rem;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
+}
+
+/* Smoothly interpolate theme tokens instead of forcing a page-wide animation. */
+@property --bg-canvas { syntax: "<color>"; inherits: true; initial-value: #090d16; }
+@property --bg-surface { syntax: "<color>"; inherits: true; initial-value: #101726; }
+@property --bg-elevated { syntax: "<color>"; inherits: true; initial-value: #162033; }
+@property --border-subtle { syntax: "<color>"; inherits: true; initial-value: #28354d; }
+@property --text-primary { syntax: "<color>"; inherits: true; initial-value: #f1f5f9; }
+@property --text-muted { syntax: "<color>"; inherits: true; initial-value: #94a3b8; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #22d3ee; }
+@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #06b6d4; }
+@property --accent-fg { syntax: "<color>"; inherits: true; initial-value: #04131c; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    transition-property: --bg-canvas, --bg-surface, --bg-elevated, --border-subtle, --text-primary, --text-muted, --accent, --accent-hover, --accent-fg;
+    transition-duration: 420ms;
+    transition-timing-function: cubic-bezier(.2, .75, .25, 1);
+  }
+}
+
+/* Glass theme control, inspired by a polished mechanical day/night switch. */
+.theme-switch {
+  --theme-position: 2;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: none;
+  align-items: center;
+  width: 114px;
+  height: 43px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 50%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elevated) 76%, white 24%), var(--bg-canvas) 55%, var(--bg-elevated));
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .19), inset 0 -2px 4px rgb(0 0 0 / .18), 0 5px 15px rgb(0 0 0 / .12);
+}
+@media (min-width: 640px) { .theme-switch { width: 132px; height: 46px; } }
+.theme-switch[data-position="0"] { --theme-position: 0; }
+.theme-switch[data-position="1"] { --theme-position: 1; }
+.theme-switch[data-position="2"] { --theme-position: 2; }
+/* The head's pre-paint theme script already restored the choice; show its thumb
+   before React hydrates so navigation/reloads never flash the wrong position. */
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] { --theme-position: 0; }
+:root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-switch[data-ready="false"] { --theme-position: 1; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-switch[data-ready="false"] { --theme-position: 2; }
+.theme-switch__thumb {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  left: 3px;
+  bottom: 3px;
+  width: calc((100% - 6px) / 3);
+  transform: translateX(calc(var(--theme-position) * 100%));
+  border: 1px solid color-mix(in srgb, var(--text-primary) 58%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 22% 0%, rgb(255 255 255 / .48), transparent 46%), radial-gradient(ellipse at 88% 100%, color-mix(in srgb, var(--accent) 44%, transparent), transparent 53%), linear-gradient(155deg, color-mix(in srgb, var(--bg-elevated) 40%, white 60%), var(--bg-surface) 43%, color-mix(in srgb, var(--bg-elevated) 72%, var(--accent) 28%));
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .6), inset 0 -1px 1px rgb(255 255 255 / .18), 0 0 10px color-mix(in srgb, var(--accent) 23%, transparent), 0 2px 5px rgb(0 0 0 / .35);
+}
+.theme-switch__thumb::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  border-top: 1px solid rgb(255 255 255 / .32);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  pointer-events: none;
+}
+.theme-switch__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  outline-offset: 2px;
+}
+.theme-switch__option:hover { color: var(--text-primary); }
+.theme-switch__option[aria-pressed="true"] { color: var(--text-primary); }
+.theme-switch__icon { width: 17px; height: 17px; }
+.theme-switch__option[aria-pressed="true"] .theme-switch__icon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); }
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch[data-ready="true"] .theme-switch__thumb { transition: transform 440ms cubic-bezier(.22, .92, .3, 1.05), background 360ms ease, box-shadow 360ms ease; }
+  .theme-switch__option { transition: color 200ms ease; }
+  .theme-switch__icon { transition: transform 300ms cubic-bezier(.22, .92, .3, 1.05); }
+  .theme-switch__option[aria-pressed="true"] .theme-switch__icon { transform: scale(1.12); }
+}
+@media (forced-colors: active) {
+  .theme-switch { border: 1px solid ButtonText; background: ButtonFace; box-shadow: none; }
+  .theme-switch__thumb { display: none; }
+  .theme-switch__option[aria-pressed="true"] { color: HighlightText; background: Highlight; }
+}
+
+/* Public-facing identity: deep, atmospheric backgrounds and restrained glass surfaces. */
+.lab-public {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(ellipse at 82% 8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 44%), radial-gradient(ellipse at 5% 90%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 38%);
+}
+.lab-public-header {
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.lab-glass {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elevated) 83%, transparent), color-mix(in srgb, var(--bg-surface) 94%, transparent));
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, var(--accent) 12%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .055), 0 14px 38px rgb(0 0 0 / .09);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.lab-illustration {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border-subtle));
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 52%, color-mix(in srgb, var(--accent) 12%, var(--bg-surface)), var(--bg-canvas) 82%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 20px 60px rgb(0 0 0 / .13);
+}
+.lab-illustration__svg { display: block; width: 100%; height: auto; }
+.lab-title-accent { color: var(--accent); }
+.lab-feature { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.lab-feature:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--border-subtle)); box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 7%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-hero-enter { animation: lab-appear 360ms cubic-bezier(.2,.75,.25,1) both; }
+  .lab-art-enter { animation: lab-appear 440ms 40ms cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes lab-appear { from { opacity: .65; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .lab-primary-action { transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+  .lab-primary-action:hover { transform: translateY(-2px); box-shadow: 0 9px 26px color-mix(in srgb, var(--accent) 22%, transparent); }
 }

@@ -31,7 +31,13 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
-## 4. Latest Development Session (2026-12-30)
+## 4. Latest Presentation Session (2026-12-31 local time)
+- Reviewed the supplied 11-second day/night toggle reference and implemented an original glass segmented control (Light/System/Dark), sliding reflective thumb, animated theme colors, saved preference, cross-tab updates, pre-paint thumb restoration, accessible labels, reduced-motion and forced-color support. Existing theme storage key and auth/security behavior remain unchanged.
+- Redesigned the homepage and login/onboarding/verify-email layout: concise lab-focused copy, responsive split composition, reusable decorative SVG robot arm, subtle glass and cyan accents, premium buttons and feature cards. Pending college sign-in is explained in student-friendly terms; no fake inventory or unimplemented features advertised.
+- Verified the actual localhost homepage in Light/Dark/System, theme persistence across reload and navigation, sign-in and onboarding, and 390px mobile viewport without horizontal overflow. Typecheck, lint and all 45 unit tests passed. No production deployment or GitHub push, no Phase 3 work.
+- Await Dhruv's approval of this UI unit before dashboard, sidebar or catalog changes and before pushing. The user creates PRs themselves.
+
+### Phase 2 stabilization session (2026-12-30)
 1. Inspected the authoritative root, all nine project documents, five matching handoff copies, and Git. Switched to `Dhruv`; fast-forwarded the test branch to the observed remote main (test PR had already been merged independently), then merged the preserved local Phase 2 documentation without rewriting history (`8445f71`). Left the local `main` history and unrelated nested clone intact.
 2. Verified Neon project `curly-hat-22770908`: live `dev` `br-noisy-glade-bijuncis` (ready), production `br-fancy-wave-bifhrmjr`. Matched pooled and direct `.env.local` endpoints to `dev` using Neon API metadata without displaying credentials. Both IPv4 and IPv6 PostgreSQL TCP/SSLRequest probes succeeded; Prisma SELECT 1 passed via both connection URLs. Migration `0001_init` is current. P1001 was not reproduced; no DNS/IP override or production DB operation was needed.
 3. Hardened the bootstrap transaction to Serializable isolation, made dev-auth require exactly `NODE_ENV=development`, required verified email, fail-closed domain policy, consistent OIDC subject/email binding, exact discovery issuer, required expiry, matching userinfo subject/email, and disabled modification of mandatory email verification in settings. Corrected `/api/health` phase to 2. Added mocked OIDC, auth/domain and settings regression tests (`0d2252f`, ADR-016).

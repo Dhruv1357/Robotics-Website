@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Public UI Refresh (2026-12-31)
+- Added an original liquid-glass theme selector with animated Light/System/Dark states, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
+- Refreshed the homepage and sign-in/onboarding layout with original robotics artwork, responsive spacing, glass surfaces and clearer student-facing copy.
+- No changes to authentication logic, database, inventory, or implementation phases; local review only.
+
 ## [Unreleased] - Phase 2 Stabilization (2026-12-30)
 - Verified local IPv4/IPv6 PostgreSQL connectivity, pooled/direct Prisma queries, and current Neon dev migration; prior P1001 no longer reproduced.
 - Verified 62 real application HTTP/database checks (RBAC, CRUD, bootstrap, audit, session revocation) and removed all temporary test data.
