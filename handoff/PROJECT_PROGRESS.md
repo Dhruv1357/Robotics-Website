@@ -6,11 +6,11 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 1 Complete — Neon `dev` Branch Migrated & Verified (Pre-Phase 2)
-- **Next Phase:** Phase 2 — Application Shell Polish, Real-DB Dashboards, User Management, Categories, Equipment Catalog & Storage Boxes
-- **Project Root:** `/Users/macair/Desktop/Robotics Website/`
-- **Handoff Folder:** `/Users/macair/Desktop/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
-- **Status:** Created Neon `dev` branch (`br-gentle-unit-bify8t0g`, TTL expires `2026-12-24T06:39:07Z`) from `production` (`br-fancy-wave-bifhrmjr`), switched `.neon` and `.env.local` to `dev` (`DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` direct), deployed `0001_init` to `dev` only, verified all `17` tables, `64` indexes (including `BorrowingItem_active_asset_unique_idx`), `34` foreign keys, and `6` `CHECK` constraints, and confirmed `production` remains untouched (`0` tables). `.env.local` and `.neon` are confirmed gitignored with zero secrets tracked. Ready for user approval to begin Phase 2.
+- **Current Phase:** Phase 2 Complete — Verification & Documentation Closeout (Awaiting Approval for Phase 3)
+- **Next Phase:** Phase 3 — Quantity Stock Locations, Individual Assets, Verification & Transactions *(awaiting explicit user approval)*
+- **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, preserving `ADR-008` history)
+- **Handoff Folder:** `/Users/macair/Projects/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
+- **Status:** Phase 2 Units 1–5 are implemented and verified (`typecheck`, `lint`, `test` 9/9 files / 35/35 tests, `prisma validate`, `next build`, server-side RBAC/CSRF audit). Recreated Neon `dev` branch (`br-noisy-glade-bijuncis`) from `production` (`br-fancy-wave-bifhrmjr`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), updated `.env.local`, applied `0001_init` (including `_prisma_migrations`) to `dev` only, verified `17` tables / `64` indexes / `34` FKs / `6` `CHECK` constraints / `BorrowingItem_active_asset_unique_idx`, executed live SQL CRUD + constraint violation tests with full cleanup (`0` rows left), and confirmed `production` remains untouched (`0` tables). Documented future multi-provider email architecture (`ADR-014`: Resend primary, Brevo fallback — deferred to Phase 6, not implemented).
 
 ---
 
@@ -31,12 +31,14 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
-## 4. Latest Development Session
-1. Inspected `.neon` and `neon branches list` for project `curly-hat-22770908` (`org-restless-sky-97821215`): confirmed only `[default] production` (`br-fancy-wave-bifhrmjr`) existed.
-2. Created and checked out Neon branch `dev` (`br-gentle-unit-bify8t0g`, expires `2026-12-24T06:39:07Z`) via `neon checkout dev --create --env .env.local`, updating `.neon` to `dev` and populating `.env.local` with `dev`'s pooled `DATABASE_URL` and direct `DATABASE_URL_UNPOOLED`.
-3. Validated `prisma/schema.prisma`, applied `0001_init` strictly to `dev` (`npx prisma migrate deploy`), and confirmed `npx prisma migrate status` reports `Database schema is up to date!`.
-4. Inspected the live `dev` database (`neondb`, `public` schema): verified connectivity (`SELECT 1`), `17` tables (16 app tables + `_prisma_migrations`), `6` SQL `CHECK` constraints, `34` foreign keys, `17` primary keys, and `64` indexes including partial unique index `BorrowingItem_active_asset_unique_idx`.
-5. Confirmed `production` (`br-fancy-wave-bifhrmjr`) remains untouched (`0` public tables), verified `.env.local` and `.neon` are gitignored (`git check-ignore` / `git ls-files`), verified `typecheck`, `lint`, and `test` (5 files / 21 tests), synchronized `handoff/`, and committed locally.
+## 4. Latest Development Session (2026-12-29)
+1. Verified project root (`/Users/macair/Projects/Robotics Website/`), Git history (`f1c3da4`, `d2ba813`, `f79c6dd`, `c6da041`, `259775e`), `.env.local` / `.neon` Git exclusions (`git check-ignore -v`), and confirmed `Robotics-Website/` nested clone remains untracked.
+2. Documented **ADR-014** (Multi-Provider Email Delivery Architecture: Resend primary, Brevo fallback, extensible adapters, configurable priority/failover/quotas, error classification, no failover on permanent recipient/content errors, idempotency, delivery logs, env-only keys; deferred to Phase 6 — **not implemented**) and **ADR-015** (updated project root path, preserving `ADR-008`). Updated `ARCHITECTURE.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `ROADMAP.md`, and `PROJECT_PROGRESS.md`.
+3. Found previous Neon `dev` branch (`br-gentle-unit-bify8t0g`) expired on `2026-12-24` and was deleted. Created fresh `dev` branch (`br-noisy-glade-bijuncis`) from untouched `production` (`br-fancy-wave-bifhrmjr`), updated `.env.local`, and confirmed `production` remains empty (`0` tables).
+4. Diagnosed local Prisma `P1001`: DNS returns IPv6 addresses first and IPv6 TCP `5432` times out on this macOS network while IPv4 TCP `5432` connects immediately (`PG SSLRequest reply: S`). Deployed `0001_init` DDL and `_prisma_migrations` row (exact SHA-256 checksum `0d6a5c62db5bb76f6ab2a10549bb37a9f2a25875292f883b316617017283af38`) to `dev` via Neon MCP `run_sql_transaction`.
+5. Verified `dev` schema (`17` tables, `64` indexes, `34` FKs, `6` `CHECK` constraints, `BorrowingItem_active_asset_unique_idx` = `1`, `0001_init` recorded), ran live SQL CRUD smoke test (`User`, `Category`, `Equipment`, `StorageBox`, `AuditLog`) + negative constraint/uniqueness checks (`availableQty = -1`, `stockVerified` conservation mismatch, duplicate `normalizedName`, duplicate `StorageBox.code`), and deleted all test rows (`0` rows remaining).
+6. Audited server-side RBAC & CSRF guards (`assertSameOrigin`, `requireSession`, `requireMinRole("coordinator")`, `requireRole(["admin"])`, and service-layer `ForbiddenError` checks) across all Phase 2 routes and services. Verified `imageRef` is rendered only as plain text.
+7. Verified `npm run typecheck`, `npm run lint`, `npm test` (9 files / 35 tests), `npm run db:validate`, and `npm run build` all pass. Synchronized all 5 `handoff/` documents and committed docs locally (**without pushing**).
 
 ---
 
@@ -48,50 +50,58 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 6. Testing and Verification
-- `prisma validate`: **Passed** (`The schema at prisma/schema.prisma is valid`).
-- `prisma generate`: **Passed** (Prisma Client v6.19.3 generated).
-- `npm run build` (`next build` — Next.js 15.5.29): **Passed** (exit code 0, 22 routes compiled).
+- `prisma validate` (with `.env.local`): **Passed** (`The schema at prisma/schema.prisma is valid`).
+- `npm run build` (`next build` — Next.js 15.5.29): **Passed** (exit code 0, all 37 routes/API endpoints built).
 - `npm run typecheck` (`tsc --noEmit`): **Passed** (exit code 0, 0 errors).
 - `npm run lint` (`eslint .`): **Passed** (exit code 0, 0 errors, 0 warnings).
-- `npm run test` (`vitest run`): **Passed** (5 test files / 21 tests passed: `auth-domains.test.ts` [5], `rbac.test.ts` [4], `auth-schemas.test.ts` [4], `http-security.test.ts` [3], `auth-isolation.test.ts` [5]).
-- **Firebase Reference Scan:** `grep -rn -i -E "firebase|firestore" src scripts tests package.json .env.example` returned zero matches (`NO_FIREBASE_REFERENCES_FOUND`).
-- **Live Neon `dev` Migration & Schema Verification:**
-  - `npx prisma validate` & `npx prisma migrate deploy` on `dev` (`br-gentle-unit-bify8t0g`): **Passed** (`0001_init` applied; `prisma migrate status`: `Database schema is up to date!`).
-  - `dev` Connectivity & Schema Audit: `SELECT 1` succeeded; `17` tables, `34` foreign keys, `6` `CHECK` constraints (`Equipment`, `StorageLocation`, `EquipmentRequest`, `BorrowingItem`, `ReturnSubmissionItem`), and `64` indexes (including `BorrowingItem_active_asset_unique_idx`) verified.
-  - `production` Safety Check: Verified `0` tables in `public` on `production` (`br-fancy-wave-bifhrmjr`).
-  - Git Secret Hygiene: `git check-ignore -v .env.local .neon` confirmed ignored; `git ls-files .env.local .neon` returned empty.
+- `npm run test` (`vitest run`): **Passed** (9 test files / 35 tests: `auth-domains.test.ts` [5], `rbac.test.ts` [4], `auth-schemas.test.ts` [4], `http-security.test.ts` [3], `auth-isolation.test.ts` [5], `user-settings-schemas.test.ts` [4], `category-schemas.test.ts` [3], `equipment-schemas.test.ts` [4], `storage-box-schemas.test.ts` [3]).
+- **Live Neon `dev` (`br-noisy-glade-bijuncis`) Verification via MCP SQL:**
+  - Schema audit: `17` tables, `64` indexes, `34` foreign keys, `6` `CHECK` constraints, `BorrowingItem_active_asset_unique_idx` = `1`, `0001_init` in `_prisma_migrations`.
+  - Live CRUD smoke test (`User` → `Category` → `Equipment` create/update/deactivate → `StorageBox` create/update/deactivate → `AuditLog` → cleanup): **Passed** (`0` rows left in all tested tables).
+  - Constraint enforcement block: verified `check_violation` on negative `availableQty` & invalid `stockVerified` conservation, and `unique_violation` on duplicate `Equipment.normalizedName` & `StorageBox.code`.
+  - `production` (`br-fancy-wave-bifhrmjr`) safety check: **0 tables** (`[]`).
+- **Server-Side RBAC & CSRF Audit:** Confirmed `assertSameOrigin` on all mutating routes, `requireSession()` on authenticated reads, `requireMinRole("coordinator")` on Equipment/StorageBox writes & `includeInactive` reads, `requireRole(["admin"])` on Categories/User role & status/Settings writes, and service-layer `ForbiddenError` re-checks.
+- **Git Secret Hygiene:** `git check-ignore -v .env.local .neon` confirmed ignored; zero secrets tracked.
 
 ---
 
 ## 7. Known Bugs and Limitations
-- **Dev Branch TTL:** Neon `dev` (`br-gentle-unit-bify8t0g`) was created with the `neon.ts` `7d` TTL policy and expires `2026-12-24T06:39:07Z` (can be recreated or re-checked out from `neon.ts` / `production` when needed).
-- **Pending Auth Env & Admin Bootstrap:** `SESSION_SECRET`, `ALLOWED_EMAIL_DOMAINS` (`pwioi.com`), and optional `ENABLE_DEV_AUTH=true` are not yet added to `.env.local`, and `npm run bootstrap:admin` has not yet been run on `dev`.
+- **Local IPv6 Port 5432 Timeout (Prisma CLI/Client):** DNS for Neon endpoints returns IPv6 addresses first; IPv6 TCP `5432` times out on this macOS network while IPv4 TCP `5432` connects (`PG SSLRequest reply: S`). Prisma CLI/Client hit `P1001` locally on this network, so `0001_init` deploy and live DB CRUD/constraint checks ran over Neon MCP HTTPS SQL instead.
+- **Unit 4 & Unit 5 Combined Commit:** Equipment Catalog CRUD (Unit 4) and Storage Box CRUD (Unit 5) were already committed together in `c6da041` (`Project Files`) and pushed in `259775e` before the instruction to commit them separately. Pushed history was intentionally not rewritten.
+- **Pending Auth Env & Admin Bootstrap:** `SESSION_SECRET`, `ALLOWED_EMAIL_DOMAINS` (`pwioi.com`), optional `ENABLE_DEV_AUTH=true`, and OIDC credentials are not yet added to `.env.local`, and `npm run bootstrap:admin` has not yet been run on `dev`.
 - **Node.js Version for `neon skills` CLI:** `neon skills` requires Node.js `>= 22.20.0` (current environment runs `v22.19.0`), so Neon skills live directly in `.agents/skills/`.
-- **Pending College OIDC Provider Details:** `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` remain unconfigured until the college identity provider is confirmed.
-- **Phase 2–5 Modules:** Routes beyond `/login`, `/register`, `/verify-email`, and the empty-state `/dashboard` shell remain RBAC-protected placeholders pending Phase 2+ approval.
+- **Email Delivery Deferred:** Multi-provider email architecture (`ADR-014`) is documented only; no email packages, adapters, or sending logic exist in Phase 2.
+- **Minor Observation:** `/api/health` currently returns hardcoded `phase: 1` (update to dynamic/phase 2 in a future cleanup if desired).
+- **Phase 3–5 Modules:** Stock locations, individual assets, transactions, requests, borrowing, and returns remain unimplemented pending explicit Phase 3 approval.
 
 ---
 
 ## 8. Git Information
 - **Current Branch:** `main`
-- **Neon Setup Commit:** `b08d83254342a41864dd42e892132618379940ed` (`chore(neon): link project, install agent skills, and align Prisma unpooled URL`)
-- **Phase 1 Migration Commit:** `61e62609138c19a35ae03365804ba96f0c4c5af6` (`feat(phase-1): migrate foundation to Neon PostgreSQL, Prisma, and provider-independent OIDC`)
-- **Initial Commit:** `e4e3e08aec7eec64f5c227e1a54dd9598d060e68` (`chore: initialize phase 1 foundation and project tracking`)
-- **Remote / Push Status:** Local-only repository (not pushed to GitHub).
-- **Handoff Sync:** `handoff/` copies synchronized and verified.
+- **Remote:** `https://github.com/Dhruv1357/Robotics-Website.git` (pushed through `259775e`; closeout doc commit is **local only, NOT pushed**)
+- **Recent Commits:**
+  - `259775e`: `chore: merge remote initial commit keeping local README.md`
+  - `c6da041`: `Project Files` *(Units 4 & 5 — Equipment Catalog CRUD + Storage Box CRUD)*
+  - `f79c6dd`: `feat(phase-2): implement admin category CRUD and audit logging` *(Unit 3)*
+  - `d2ba813`: `feat(phase-2): implement user profile, member directory, admin roles, and settings` *(Unit 2)*
+  - `f1c3da4`: `feat(phase-2): polish AppShell, UI states, RBAC nav, and real-DB dashboards` *(Unit 1)*
+  - `4054c25`: `chore(neon): record dev branch setup, 0001_init migration, and schema verification`
+- **Untracked Local Item:** `Robotics-Website/` (separate nested clone — intentionally excluded from Git).
+- **Handoff Sync:** `handoff/` copies synchronized and verified (`cmp`).
 
 ---
 
 ## 9. Next Development Step
-1. **Phase 2 — Application Shell and Basic Management (upon explicit user approval):**
-   - Add `SESSION_SECRET`, `ALLOWED_EMAIL_DOMAINS="pwioi.com"`, and local `ENABLE_DEV_AUTH=true` to `.env.local` and run `npm run bootstrap:admin` on `dev`.
-   - Align `AppShell` navigation, implement real-DB role dashboards, user/role management (`/members`, `/members/profile`, `/admin/users`), Categories CRUD, Equipment Catalog CRUD (`stockVerified` support), Storage Boxes CRUD, and Admin Settings (`branding`, `auth`).
+1. **Await explicit user approval before starting Phase 3.**
+2. **Phase 3 — Inventory Management (only after approval):**
+   - Implement `StorageLocation` stock verification & adjustments, box-to-box transfers, `Asset` CRUD for `INDIVIDUAL` equipment, append-only `InventoryTransaction` & `AuditLog` viewers, and Phase 3 concurrency/rollback tests.
 
 ---
 
 ## 10. Pending Decisions and Blockers
 1. **College OIDC Provider Metadata:** Issuer URL, client credentials, and any custom student-ID claim names remain pending college confirmation.
-2. **Production Migration Timing:** `production` (`br-fancy-wave-bifhrmjr`) intentionally remains unmigrated (`0` tables) until MVP/Phase milestones are ready for production deployment.
+2. **Production Migration Timing:** `production` (`br-fancy-wave-bifhrmjr`) intentionally remains unmigrated (`0` tables) until ready for production deployment.
+3. **Phase 3 Approval:** Explicit user approval required before starting Phase 3 or any email implementation (Phase 6).
 
 ---
 
@@ -99,9 +109,9 @@ A modular monolithic inventory and equipment management platform for a college r
 | Phase | Scope | Status |
 | :--- | :--- | :--- |
 | **Phase 0** | Repository & Architecture Audit | **Complete** |
-| **Phase 1** | Neon PostgreSQL, Prisma, OIDC Foundation & CLI Bootstrap | **Complete & Verified** *(offline migration `0001_init` ready; live Neon deploy pending DB URL)* |
-| **Phase 2** | Application Shell Polish, Dashboards, Users, Categories, Equipment & Storage Boxes | **Not Started (Next)** |
-| **Phase 3** | Quantity Stock Locations, Individual Assets, Verification & Transactions | **Not Started** |
+| **Phase 1** | Neon PostgreSQL, Prisma, OIDC Foundation & CLI Bootstrap | **Complete & Verified** *(new `dev` branch `br-noisy-glade-bijuncis` migrated)* |
+| **Phase 2** | Application Shell Polish, Dashboards, Users, Categories, Equipment & Storage Boxes | **Complete & Verified** *(Units 1–5; awaiting approval for Phase 3)* |
+| **Phase 3** | Quantity Stock Locations, Individual Assets, Verification & Transactions | **Not Started (Awaiting Approval)** |
 | **Phase 4** | Equipment Requests, Approve & Issue, Direct Checkout & Dashboards | **Not Started** |
 | **Phase 5** | Returns, Partial/Damaged/Lost, Project Allocations & Policy Overrides | **Not Started** |
-| **Phase 6** | Future Enhancements (Reminders, CSV, QR, Analytics, Storage, Deployment) | **Deferred** |
+| **Phase 6** | Future Enhancements (Multi-Provider Email `ADR-014`, Reminders, CSV, QR, Analytics, Storage, Deployment) | **Deferred** |
