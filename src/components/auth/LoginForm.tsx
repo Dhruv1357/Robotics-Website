@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SignInProgress, type SignInProgressState } from "@/components/auth/SignInProgress";
 import { signInCompletion, waitForSignInPresentation } from "@/lib/signin-presentation";
+import { SignInEntryLink } from "@/components/layout/SignInEntryLink";
 
 interface LoginFormProps {
   oidcConfigured: boolean;
@@ -73,8 +74,7 @@ export function LoginForm({
       if (controller.signal.aborted) return;
       // Only the real, successful authentication response advances to confirmation.
       setSignInComplete(true);
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches;
-      const completion = signInCompletion(performance.now() - startedAt, reducedMotion);
+      const completion = signInCompletion(performance.now() - startedAt);
       setSignInProgress({ stage: "opening", ...completion });
       await waitForSignInPresentation(completion.duration, controller.signal);
       if (controller.signal.aborted) return;
@@ -122,13 +122,13 @@ export function LoginForm({
         </div>
 
         {oidcConfigured ? (
-          <a
-            href="/api/auth/oidc/login"
+          <SignInEntryLink
+            href="/api/auth/oidc/login" destination="college"
             className="lab-primary-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             <span>Continue with College SSO</span>
-          </a>
+          </SignInEntryLink>
         ) : (
           <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-xs text-muted">
             <p className="font-medium text-foreground">

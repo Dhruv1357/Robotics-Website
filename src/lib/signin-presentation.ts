@@ -2,12 +2,13 @@
 export const SIGN_IN_PRESENTATION_MS = 1600;
 export const VERIFY_PROGRESS_MS = 1150;
 
-export function signInCompletion(elapsedMs: number, reducedMotion: boolean) {
+export function signInCompletion(elapsedMs: number) {
   const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
   return {
     // Match the visual verification fill, which stops short of completion.
     start: elapsed >= VERIFY_PROGRESS_MS ? .8 : .08 + .72 * elapsed / VERIFY_PROGRESS_MS,
-    duration: reducedMotion ? 0 : Math.max(180, SIGN_IN_PRESENTATION_MS - elapsed),
+    // Even with reduced motion, preserve a readable static progress status.
+    duration: Math.max(180, SIGN_IN_PRESENTATION_MS - elapsed),
   };
 }
 

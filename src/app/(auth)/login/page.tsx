@@ -13,6 +13,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { SignInEntryLink } from "@/components/layout/SignInEntryLink";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -59,9 +60,9 @@ export default async function LoginPage({
           <div className="mb-5 rounded-xl border border-accent/30 bg-accent/8 p-3.5">
             <p className="flex items-center gap-2 text-sm font-semibold"><FlaskConical className="size-4 text-accent" aria-hidden="true" /> Testing before college sign-in?</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">Open the separate local test site to use the full dashboard with disposable accounts.</p>
-            <a href="http://127.0.0.1:3417/login" className="lab-primary-action mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover">
+            <SignInEntryLink href="http://127.0.0.1:3417/login" destination="local" className="lab-primary-action mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover">
               Open local test sign-in <ArrowRight className="size-4" aria-hidden="true" />
-            </a>
+            </SignInEntryLink>
           </div>
         ) : null}
         {localTestMode ? (

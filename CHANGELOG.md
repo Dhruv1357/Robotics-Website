@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Robotics Identity & Sign-in Entry Progress (2026-12-31)
+- Added a visible ~1.6-second preparation progress at both homepage Sign in CTAs and the local test shortcut, with the existing native/artwork reveal afterward; future college-provider redirect receives the same presentation. Actual sign-in confirms only after server success, and errors clear immediately.
+- Added original controller, storage and secure-access schematic illustrations, circuit trace backgrounds and circuit-inspired progress card; exact robot-arm hero and approved theme transition retained.
+- Verified desktop/mobile entry, real local Member sign-in/logout, failure behavior and all 72 unit tests, lint, typecheck and production build. No auth/security changes.
+
 ## [Unreleased] - Golden Lens & Sign-in Progress (2026-12-31)
 - Restored a shared golden light-mode lens, retaining the dark silver-blue material and elastic motion.
 - Added an animated glass verification and confirmation progress card to the actual test sign-in form. Fast success presents for about 1.6 seconds; refuses immediately on real errors and skips presentation delay with reduced motion. Existing server authentication and real workspace unchanged.

@@ -648,3 +648,69 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
     animation: none !important;
   }
 }
+
+/* Robotics DNA: faint circuit-board routes, with the original robot-arm artwork preserved. */
+.lab-workspace { position: relative; isolation: isolate; }
+.lab-public::after, .lab-workspace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 70%, var(--text-muted));
+  opacity: .13;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 460'%3E%3Cg fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M0 34h132l48 48h180l45-45h160m-565 42h98l65 65h167l70 70h166m-566-88h92l74 74h97m-262 40h114l35 35h195l65-65h134m-543 80h95l73 73h211l55 55h192M800 0v76l-47 47h-91l-34 34H474m326 25H692l-40 40h-92m240 55h-133l-64 64H486m314 46H696l-25 25H552'/%3E%3Ccircle cx='565' cy='37' r='5'/%3E%3Ccircle cx='566' cy='214' r='5'/%3E%3Ccircle cx='263' cy='178' r='5'/%3E%3Ccircle cx='504' cy='170' r='5'/%3E%3Ccircle cx='486' cy='341' r='5'/%3E%3Ccircle cx='560' cy='222' r='4'/%3E%3Crect x='360' y='110' width='84' height='84' rx='10'/%3E%3Crect x='374' y='124' width='56' height='56' rx='5'/%3E%3C/g%3E%3C/svg%3E");
+  mask-size: min(65vw, 790px) auto;
+  mask-position: right -130px top 70px;
+  mask-repeat: no-repeat;
+}
+.lab-workspace::before { opacity: .07; mask-position: right -175px top 55px; }
+.lab-auth-scene::after { opacity: .10; mask-position: right -140px top 95px; }
+.lab-feature-schematic { display: block; width: 112px; max-width: 100%; height: 56px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 10%, transparent)); }
+.lab-feature .lab-feature-schematic { transition: opacity 200ms ease; opacity: .9; }
+.lab-feature:hover .lab-feature-schematic { opacity: 1; }
+@media (max-width: 639px) {
+  .lab-public::after, .lab-workspace::before { mask-size: 550px auto; mask-position: right -320px top 70px; opacity: .09; }
+}
+
+/* Sign-in navigation is distinct from account verification. A readable, visible
+   system-initialization status precedes every ordinary sign-in entry click. */
+.lab-signin-progress { z-index: 1000; }
+.lab-signin-progress__card {
+  width: min(100%, 420px);
+  padding: 33px 26px 26px;
+  border-color: color-mix(in srgb, var(--accent) 47%, var(--border-subtle));
+}
+.lab-signin-progress__emblem { isolation: isolate; }
+.lab-signin-progress__traces {
+  position: absolute;
+  width: 160px;
+  max-width: 220%;
+  height: auto;
+  opacity: .68;
+  pointer-events: none;
+  z-index: -1;
+}
+.lab-signin-progress__track { height: 11px; }
+.lab-signin-progress[data-stage="navigation"] .lab-signin-progress__fill { transform: scaleX(.8); }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-signin-progress[data-stage="navigation"] .lab-signin-progress__fill {
+    animation: lab-progress-navigate var(--sign-in-navigation-ms, 1600ms) linear both;
+  }
+  .lab-signin-progress[data-stage="navigation"] .lab-signin-progress__orbit {
+    animation: lab-progress-orbit 1400ms linear infinite;
+  }
+  @keyframes lab-progress-navigate {
+    from { transform: scaleX(.08); }
+    to { transform: scaleX(1); }
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  /* Maintain a readable static status during the short presentation, sans motion. */
+  .lab-signin-progress__fill { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .lab-public::after, .lab-workspace::before, .lab-signin-progress__traces { display: none; }
+  .lab-signin-progress__track { border: 1px solid ButtonText; background: Canvas; }
+  .lab-signin-progress__fill { forced-color-adjust: none; background: Highlight; }
+}
