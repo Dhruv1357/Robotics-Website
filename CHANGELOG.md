@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Golden Lens & Sign-in Progress (2026-12-31)
+- Restored a shared golden light-mode lens, retaining the dark silver-blue material and elastic motion.
+- Added an animated glass verification and confirmation progress card to the actual test sign-in form. Fast success presents for about 1.6 seconds; refuses immediately on real errors and skips presentation delay with reduced motion. Existing server authentication and real workspace unchanged.
+- Verified both themes, timing, real local login/logout and rejected-domain behavior; 72 unit tests, lint, typecheck and production build passed.
+
 ## [Unreleased] - Premium Interaction & Sign-in Motion (2026-12-31)
 - Refined the Light/Dark switch into a reflective, elastic liquid-glass lens with moving highlight and animated icons, retaining saved settings and accessible two-button operation.
 - Added shared-element sign-in transition with the original robot arm artwork, staggered scene fallback, circuit-grid background and glass card highlight. Real development sign-in has busy/success feedback and dashboard arrival motion. No authentication changes or artificial wait; reduced motion respected.

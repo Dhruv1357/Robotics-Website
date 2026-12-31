@@ -10,6 +10,8 @@ import { devLoginSchema, type DevLoginInput } from "@/schemas/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SignInProgress, type SignInProgressState } from "@/components/auth/SignInProgress";
+import { signInCompletion, waitForSignInPresentation } from "@/lib/signin-presentation";
 
 interface LoginFormProps {
   oidcConfigured: boolean;
@@ -30,6 +32,10 @@ export function LoginForm({
   );
 
   const [signInComplete, setSignInComplete] = React.useState(false);
+  const [signInProgress, setSignInProgress] = React.useState<SignInProgressState | null>(null);
+  const signInController = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => () => signInController.current?.abort(), []);
 
   const {
     register,
@@ -43,8 +49,15 @@ export function LoginForm({
 
   const onDevSubmit = async (values: DevLoginInput) => {
     setServerError(null);
+    setSignInComplete(false);
+    const controller = new AbortController();
+    signInController.current?.abort();
+    signInController.current = controller;
+    const startedAt = performance.now();
+    setSignInProgress({ stage: "verifying" });
     try {
       const res = await fetch("/api/auth/dev-login", {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -57,19 +70,31 @@ export function LoginForm({
         );
       }
 
+      if (controller.signal.aborted) return;
+      // Only the real, successful authentication response advances to confirmation.
       setSignInComplete(true);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches;
+      const completion = signInCompletion(performance.now() - startedAt, reducedMotion);
+      setSignInProgress({ stage: "opening", ...completion });
+      await waitForSignInPresentation(completion.duration, controller.signal);
+      if (controller.signal.aborted) return;
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
+      if (controller.signal.aborted) return;
+      setSignInProgress(null);
       setSignInComplete(false);
       setServerError(
         error instanceof Error ? error.message : "Sign-in failed."
       );
+    } finally {
+      if (signInController.current === controller) signInController.current = null;
     }
   };
 
   return (
     <div className="space-y-5">
+      <SignInProgress progress={signInProgress} />
       {serverError ? (
         <div
           role="alert"

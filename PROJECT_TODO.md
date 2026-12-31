@@ -68,6 +68,7 @@
 - [x] **Unit 2:** Responsive role-aware dashboard and collapsible desktop sidebar, accessible mobile drawer, live metric cards and empty-state-safe verification/activity, visual review file for all three roles; verify Member/Coordinator live and Admin component rendering.
 - [x] **Unit 2 follow-up (superseded):** Removed the rejected miniature dashboard showcase and restored Dhruv’s preferred original robot-arm homepage. Use the full signed-in dashboard for testing.
 - [x] Premium motion refinement: two-position elastic liquid-glass lens, original artwork shared-element sign-in animation, accessible fallback and actual dashboard arrival; verified on desktop/mobile and isolated test login.
+- [x] Motion follow-up from the 12:10:37 PM screen recording: golden light-mode glass lens on every page and successful local sign-in progress presentation, with real failure and reduced-motion handling.
 - [ ] Review dashboard, restored homepage and visual motion with Dhruv before pushing or starting Phase 3.
 - [x] Set up separately isolated localhost-only test database and explicitly approved disposable Member/Coordinator/Admin identities. Verified real dashboard and role permissions; keep production auth protected.
 - [ ] Test active workflows with Dhruv in the isolated local test app before integrating real college SSO.

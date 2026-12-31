@@ -169,11 +169,11 @@ dialog::backdrop {
 .theme-switch[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] {
   --theme-position: 0;
-  --lens-top: #ffffff;
-  --lens-mid: #dbe6f2;
-  --lens-bottom: #afc5de;
-  --lens-rim: #ffffff;
-  --lens-glow: #88bcf3;
+  --lens-top: #fffdf2;
+  --lens-mid: #f1dca5;
+  --lens-bottom: #cba15a;
+  --lens-rim: #ead6a3;
+  --lens-glow: #ffcf72;
 }
 .theme-switch__track {
   position: absolute;
@@ -255,7 +255,7 @@ dialog::backdrop {
 .theme-switch__icon { width: 20px; height: 20px; }
 .theme-switch[data-ready="true"] [data-theme-option="light"][aria-pressed="true"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] [data-theme-option="light"] {
-  color: #263e59;
+  color: #71440c;
   filter: drop-shadow(0 1px 0 rgb(255 255 255 / .7));
 }
 .theme-switch[data-ready="true"] [data-theme-option="dark"][aria-pressed="true"],
@@ -541,5 +541,110 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
   @keyframes lab-workspace-arrive {
     from { opacity: .45; transform: translateY(14px) scale(.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+
+/* A short, real sign-in confirmation: verification holds below completion,
+   the final fill starts only after the authenticated server response. */
+.lab-signin-progress {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg-canvas) 62%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.lab-signin-progress__card {
+  width: min(100%, 360px);
+  padding: 30px 24px 24px;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border-subtle));
+  border-radius: 30px;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 66%),
+    linear-gradient(145deg, var(--bg-elevated), var(--bg-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 28px 90px rgb(0 0 0 / .28), 0 0 30px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.lab-signin-progress__emblem {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border-subtle));
+  border-radius: 23px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 0 26px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.lab-signin-progress__orbit {
+  position: absolute;
+  inset: -5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 27px;
+  border-top-color: var(--accent);
+  border-right-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.lab-signin-progress__verified {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  padding: 2px;
+  box-sizing: content-box;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--accent);
+}
+.lab-signin-progress__track {
+  position: relative;
+  height: 8px;
+  margin-top: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg-canvas) 75%, var(--border-subtle));
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .15);
+}
+.lab-signin-progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(.8);
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--accent-hover), var(--accent) 70%, color-mix(in srgb, var(--accent) 45%, white));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .45), 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.lab-signin-progress[data-stage="opening"] .lab-signin-progress__fill { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-signin-progress { animation: lab-progress-backdrop 220ms ease-out both; }
+  .lab-signin-progress__card { animation: lab-progress-card 360ms cubic-bezier(.2,.85,.23,1) both; }
+  .lab-signin-progress[data-stage="verifying"] .lab-signin-progress__fill { animation: lab-progress-verify 1150ms linear both; }
+  .lab-signin-progress[data-stage="opening"] .lab-signin-progress__fill { animation: lab-progress-complete var(--sign-in-finish-ms, 180ms) cubic-bezier(.2,.75,.2,1) both; }
+  .lab-signin-progress__fill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 40%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .7), transparent);
+    animation: lab-progress-shine 900ms linear infinite;
+  }
+  .lab-signin-progress[data-stage="verifying"] .lab-signin-progress__orbit { animation: lab-progress-orbit 1400ms linear infinite; }
+  .lab-signin-progress__verified { animation: lab-progress-check 280ms cubic-bezier(.16,.9,.3,1.3) both; }
+  @keyframes lab-progress-backdrop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes lab-progress-card { from { opacity: .2; transform: translateY(12px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes lab-progress-verify { from { transform: scaleX(.08); } to { transform: scaleX(.8); } }
+  @keyframes lab-progress-complete { from { transform: scaleX(var(--sign-in-start, .8)); } to { transform: scaleX(1); } }
+  @keyframes lab-progress-shine { from { transform: translateX(-170%) skewX(-25deg); } to { transform: translateX(170%) skewX(-25deg); } }
+  @keyframes lab-progress-orbit { to { transform: rotate(360deg); } }
+  @keyframes lab-progress-check { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .lab-signin-progress, .lab-signin-progress__card, .lab-signin-progress__fill,
+  .lab-signin-progress__fill::after, .lab-signin-progress__orbit, .lab-signin-progress__verified {
+    animation: none !important;
   }
 }
