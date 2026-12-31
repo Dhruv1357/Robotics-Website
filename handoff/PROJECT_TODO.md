@@ -64,7 +64,9 @@
 ## UI polish (presentation only — separate from new phases)
 - [x] **Unit 1:** Premium glass Light/System/Dark switch and smooth theme transitions, redesigned homepage and authentication/onboarding views with original robotics schematic; test desktop, mobile and theme persistence.
 - [x] **Unit 1 follow-up:** Remove System option, refine Light/Dark glass control and migrate legacy preferences; polish public pages and shared surfaces; verify accessibility, persistence, mobile layout and regression tests.
-- [ ] Review Unit 1 and follow-up with Dhruv before pushing or starting another UI unit. Proposed next visual unit: dashboard and sidebar polish; inventory presentation changes remain later.
+- [x] Review Unit 1 and follow-up with Dhruv; pushed and merged in PR #2 (`2a73cec`).
+- [x] **Unit 2:** Responsive role-aware dashboard and collapsible desktop sidebar, accessible mobile drawer, live metric cards and empty-state-safe verification/activity, visual review file for all three roles; verify Member/Coordinator live and Admin component rendering.
+- [ ] Review Unit 2 with Dhruv before pushing or starting Phase 3.
 
 ---
 

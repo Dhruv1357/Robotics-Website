@@ -287,3 +287,98 @@ dialog::backdrop {
   .lab-primary-action { transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
   .lab-primary-action:hover { transform: translateY(-2px); box-shadow: 0 9px 26px color-mix(in srgb, var(--accent) 22%, transparent); }
 }
+
+/* Authenticated workspace: the same glass identity, designed for dense daily operations. */
+.lab-workspace {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 44%);
+}
+.lab-sidebar {
+  background: linear-gradient(155deg, var(--bg-surface), color-mix(in srgb, var(--bg-surface) 70%, var(--bg-canvas)));
+}
+.lab-brand-mark { box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); }
+.lab-sidebar-nav { scrollbar-width: thin; scrollbar-color: var(--border-subtle) transparent; }
+.lab-nav-link--active {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border-subtle));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 13%, var(--bg-surface)), color-mix(in srgb, var(--accent) 4%, var(--bg-elevated)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06);
+}
+.lab-nav-link--active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 25%;
+  bottom: 25%;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+.lab-workspace-header {
+  background: color-mix(in srgb, var(--bg-canvas) 83%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.lab-drawer { background: var(--bg-surface); box-shadow: 18px 0 55px rgb(0 0 0 / .28); }
+body:has(.lab-drawer[open]) { overflow: hidden; }
+.lab-dashboard-hero {
+  background: radial-gradient(ellipse at 91% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), linear-gradient(130deg, var(--bg-surface), var(--bg-elevated));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 12px 32px rgb(0 0 0 / .06);
+}
+.lab-dashboard-hero__art {
+  position: absolute;
+  right: -40px;
+  bottom: -32px;
+  width: 245px;
+  color: var(--accent);
+  opacity: .13;
+  pointer-events: none;
+}
+.lab-dashboard-hero__art svg { display: block; width: 100%; height: auto; }
+@media (min-width: 640px) { .lab-dashboard-hero__art { right: 10px; bottom: -32px; width: 275px; opacity: .28; } }
+.lab-metric {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elevated) 44%, var(--bg-surface)), var(--bg-surface));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 8px 20px rgb(0 0 0 / .04);
+}
+.lab-metric-icon {
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface));
+}
+.lab-metric-icon--attention {
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--warning) 13%, var(--bg-surface));
+}
+.lab-action-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); background-color: var(--bg-elevated); }
+.lab-activity-list > li::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 2px;
+  top: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.lab-activity-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  left: 5.5px;
+  top: 16px;
+  bottom: -12px;
+  background: var(--border-subtle);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-nav-link, .lab-sidebar-profile, .lab-action-tile { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+  .lab-action-tile { transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+  .lab-action-tile:hover { transform: translateY(-2px); }
+  .lab-drawer[open] { animation: lab-drawer-enter 200ms cubic-bezier(.2,.75,.25,1); }
+  @keyframes lab-drawer-enter { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+}
+@media (forced-colors: active) {
+  .lab-nav-link--active { background: Highlight; color: HighlightText; }
+  .lab-nav-link--active::before { background: HighlightText; }
+  .lab-dashboard-hero__art { display: none; }
+  .lab-metric-icon { border: 1px solid ButtonText; }
+}

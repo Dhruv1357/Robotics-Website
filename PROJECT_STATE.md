@@ -4,7 +4,7 @@
 - **Phase 2 Status:** Units 1–5 implemented and stabilized (2026-12-30). Actual authenticated HTTP CRUD via Prisma/Neon passed 62 checks; 11 unit test files / 45 tests, typecheck, lint, Prisma validation/migration status and isolated production build passed. Real college OIDC remains pending provider details.
 - **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, preserving `ADR-008` history)
 - **Handoff Folder:** `/Users/macair/Projects/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
-- **Git Branch:** `Dhruv` (local only for stabilization; preserved local Phase 2 closeout history via merge `8445f71`, authenticated hardening `0d2252f`, local CLI configuration `333fca5`; no stabilization commits pushed). Remote `main` was observed at `601d387`, and remote `Dhruv` at `de7025d` before stabilization.
+- **Git Branch:** `Dhruv`. User merged PR #2 into `main` (`2a73cec`) after the verified push of Phase 2 stabilization and UI unit 1 (remote `Dhruv` at `6d600ef`). Local `Dhruv` fast-forwarded to merged `main` before this local UI unit 2. No unit 2 push.
 - **Branding Placeholder:** `Robotics Lab` (configurable via `SystemSetting: branding`)
 - **Allowed Domain (Intended Default):** `pwioi.com` (configurable via `SystemSetting: auth` / `ALLOWED_EMAIL_DOMAINS`)
 - **Inventory Status:** Intentionally empty: all 16 application tables on `dev` returned to zero rows after the uniquely scoped smoke-test cleanup.
@@ -15,7 +15,9 @@
 ## Presentation Refresh (2026-12-31 local time)
 - **UI unit 1:** Original liquid-glass three-position Light/System/Dark selector inspired by the supplied day/night interaction; persisted preference, cross-tab synchronization, smooth color transitions, reduced-motion and forced-color support. Reworked the public homepage and authentication/onboarding layout with original SVG robotics schematic, premium glass surfaces, responsive design and student-friendly SSO configuration messaging.
 - **UI unit 1 follow-up:** Light/Dark-only glass switch, safe migration of legacy System preferences, visually distinct warm sun and cool moon lens, 44px touch targets, polished hero/illustration framing, glass header, feature cards, shared controls and surfaces. 52 unit tests, typecheck, lint and isolated production build passed; verified actual localhost Light/Dark on desktop and 390px mobile, reload, keyboard and authentication-page navigation.
-- No new inventory functionality, authentication rules, schema/data changes, or Phase 3 work. Await the user's review before starting another UI unit or pushing to GitHub.
+- **UI unit 2:** Premium responsive authenticated workspace: collapsible sticky desktop navigation with role/phase labels and active page indicator; focus-trapped native mobile drawer, keyboard dismissal/restoration, glass header and page breadcrumb. Member/Coordinator/Admin views preserve existing data and role-based permissions; refined real-data metrics, role-specific quick links, truthful catalog verification and empty/activity states. All 55 tests across 13 files, lint, typecheck and isolated production build passed.
+- Tested live Member/Coordinator dashboard and navigation on the verified Neon dev branch, both themes, collapsed sidebar, 390px two-column layout, modal keyboard/navigation behavior and sign-out. Removed the uniquely identified disposable preview account and its session; users/equipment/storage/sessions/audit returned to zero. Admin-specific presentation and role gating covered by component tests and an offline visual preview, not a live administrator session.
+- No new inventory functionality, authentication rules, schema/data changes, or Phase 3 work. Await the user's review before pushing to GitHub or starting Phase 3.
 
 ## Completed Modules
 ### Phase 1 (Complete)

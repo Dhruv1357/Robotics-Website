@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Authenticated Workspace UI Refresh (2026-12-31)
+- Refreshed role-aware dashboard cards, quick actions, catalog verification, attention and activity layouts without new business logic or made-up inventory.
+- Added collapsible sticky sidebar, active route indicators, breadcrumb header, and accessible mobile modal navigation.
+- Verified live Member and Coordinator dashboard on isolated development server with disposable account cleanup; Admin-specific presentation verified in regression tests and offline role preview. 55 tests, lint, typecheck and production build passed.
+
 ## [Unreleased] - Public UI Refresh (2026-12-31)
 - Added an original liquid-glass theme selector; refined to two explicit Light/Dark positions at Dhruv’s request, with legacy System preference migration, animated colors, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
 - Polished the responsive hero, framed illustration, header, feature cards and shared UI shapes; verified 44px theme touch targets and desktop/mobile switching.
