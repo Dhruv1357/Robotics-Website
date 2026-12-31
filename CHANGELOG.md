@@ -3,6 +3,7 @@
 All notable changes to this project are documented per phase.
 
 ## [Unreleased] - Local Functional Testing & Homepage Restoration (2026-12-31)
+- Added a localhost-development-only link to the separately running local test sign-in, and displayed disposable account emails on that test page. Production sign-in and role protection unchanged.
 - Restored the preferred original robot-arm homepage and removed the public miniature dashboard; real full-screen dashboard and sidebar remain available after sign-in.
 - Added an explicitly isolated, loopback-only Docker PostgreSQL development launcher with a separate test database and disposable Member/Coordinator/Admin identities. No production/Neon writes or college credentials. Fixed optional empty development login inputs.
 - Verified all three local roles, full dashboard, administrator-only API, logout/revocation and regular app dev-auth denial. All 67 tests, lint, typecheck and separate production build succeeded.

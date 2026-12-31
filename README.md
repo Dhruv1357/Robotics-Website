@@ -20,7 +20,7 @@ For testing the **real** dashboard, sidebar, inventory and role permissions with
 npm run dev:test
 ```
 
-Open **http://127.0.0.1:3417/login**. Enter one of the following emails in the development-only sign-in form, leave the optional fields blank, and click Sign in (Development Only).
+Open **http://127.0.0.1:3417/login** (or use **Open local test sign-in** on the regular localhost:3000 development login page). Enter one of the following emails in the development-only sign-in form, leave the optional fields blank, and click Sign in (Development Only).
 
 | Role | Test email |
 |---|---|
@@ -28,7 +28,7 @@ Open **http://127.0.0.1:3417/login**. Enter one of the following emails in the d
 | Coordinator | `coordinator@robotics.test` |
 | Member | `member@robotics.test` |
 
-No password or real college account is needed for these disposable, loopback-only identities. Sign out to switch roles. The test database retains intentional test changes across restarts; the launcher does not reset roles or erase data. Stop the test server with Ctrl+C when launched in your terminal, and optionally stop the database with `npm run dev:test:stop-db` (data preserved).
+No password or real college account is needed for these disposable, loopback-only identities. Sign out to switch roles. The test database retains intentional test changes across restarts; the launcher does not reset roles or erase data. Stop the test server with Ctrl+C when launched in your terminal. On Dhruv's Mac the loopback test app is currently running as a temporary user-session launch job so it remains available after chat turns; stop that job with `launchctl remove org.roboticslab.local-test`. After logout/reboot, start it again with `npm run dev:test`. Optionally stop the database with `npm run dev:test:stop-db` (data preserved).
 
 This is separate from the normal `http://localhost:3000` instance and Neon. Dedicated randomly generated local secrets are stored in ignored `.env.local-test.local`, not the existing `.env.local`. Both connection URLs, allowed email domain, session and OIDC settings are explicitly isolated. Never enter real college accounts or production inventory here, expose the test port remotely, or deploy development sign-in online. The real college OIDC integration and permanent administrator are still required before launch.
 
