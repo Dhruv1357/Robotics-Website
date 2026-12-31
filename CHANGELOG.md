@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Golden Lens & Sign-in Progress (2026-12-31)
+- Restored a shared golden light-mode lens, retaining the dark silver-blue material and elastic motion.
+- Added an animated glass verification and confirmation progress card to the actual test sign-in form. Fast success presents for about 1.6 seconds; refuses immediately on real errors and skips presentation delay with reduced motion. Existing server authentication and real workspace unchanged.
+- Verified both themes, timing, real local login/logout and rejected-domain behavior; 72 unit tests, lint, typecheck and production build passed.
+
+## [Unreleased] - Premium Interaction & Sign-in Motion (2026-12-31)
+- Refined the Light/Dark switch into a reflective, elastic liquid-glass lens with moving highlight and animated icons, retaining saved settings and accessible two-button operation.
+- Added shared-element sign-in transition with the original robot arm artwork, staggered scene fallback, circuit-grid background and glass card highlight. Real development sign-in has busy/success feedback and dashboard arrival motion. No authentication changes or artificial wait; reduced motion respected.
+- Verified both homepage sign-in buttons, native transition cleanup, direct-entry fallback, keyboard/mobile theme switching, local test login and all 68 tests, lint, typecheck and production build.
+
+## [Unreleased] - Local Functional Testing & Homepage Restoration (2026-12-31)
+- Added a localhost-development-only link to the separately running local test sign-in, and displayed disposable account emails on that test page. Production sign-in and role protection unchanged.
+- Restored the preferred original robot-arm homepage and removed the public miniature dashboard; real full-screen dashboard and sidebar remain available after sign-in.
+- Added an explicitly isolated, loopback-only Docker PostgreSQL development launcher with a separate test database and disposable Member/Coordinator/Admin identities. No production/Neon writes or college credentials. Fixed optional empty development login inputs.
+- Verified all three local roles, full dashboard, administrator-only API, logout/revocation and regular app dev-auth denial. All 67 tests, lint, typecheck and separate production build succeeded.
+
+## [Superseded] - Public Dashboard Showcase (2026-12-31)
+- Added an interactive homepage preview of Member, Coordinator and Administrator dashboard designs; illustrative metrics are hidden and controls do not grant roles or access records.
+- Updated the public hero, feature section and onboarding links; verified anonymous dashboard still requires sign-in. 57 tests, lint, TypeScript and production build passed.
+
+## [Unreleased] - Authenticated Workspace UI Refresh (2026-12-31)
+- Refreshed role-aware dashboard cards, quick actions, catalog verification, attention and activity layouts without new business logic or made-up inventory.
+- Added collapsible sticky sidebar, active route indicators, breadcrumb header, and accessible mobile modal navigation.
+- Verified live Member and Coordinator dashboard on isolated development server with disposable account cleanup; Admin-specific presentation verified in regression tests and offline role preview. 55 tests, lint, typecheck and production build passed.
+
 ## [Unreleased] - Public UI Refresh (2026-12-31)
 - Added an original liquid-glass theme selector; refined to two explicit Light/Dark positions at Dhruv’s request, with legacy System preference migration, animated colors, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
 - Polished the responsive hero, framed illustration, header, feature cards and shared UI shapes; verified 44px theme touch targets and desktop/mobile switching.

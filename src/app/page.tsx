@@ -5,6 +5,7 @@ import { getServerSession } from "@/lib/auth/session";
 import { getBrandingSettings } from "@/services/auth.service";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LabIllustration } from "@/components/layout/LabIllustration";
+import { AnimatedSignInLink } from "@/components/layout/AnimatedSignInLink";
 
 export const dynamic = "force-dynamic";
 
@@ -34,9 +35,9 @@ export default async function HomePage() {
           </Link>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <ThemeToggle />
-            <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-surface/70 px-3.5 text-xs font-semibold transition-colors hover:border-accent/50 hover:text-accent sm:px-5 sm:text-sm">
+            <AnimatedSignInLink className="lab-signin-trigger inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-surface/70 px-3.5 text-xs font-semibold transition-colors hover:border-accent/50 hover:text-accent sm:px-5 sm:text-sm">
               Sign in
-            </Link>
+            </AnimatedSignInLink>
           </div>
         </div>
       </header>
@@ -56,9 +57,9 @@ export default async function HomePage() {
               One organized workspace for {branding.labName}. Browse equipment, organize storage and manage member access, so your team can focus on building.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link href="/login" className="lab-primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent-hover sm:px-6">
+              <AnimatedSignInLink className="lab-signin-trigger lab-primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent-hover sm:px-6">
                 Sign in with college email <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+              </AnimatedSignInLink>
               <Link href="/register" className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface/60 px-5 py-3 text-sm font-semibold transition-colors hover:border-accent/45 hover:bg-elevated">
                 Member onboarding
               </Link>
@@ -69,7 +70,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="lab-art-enter min-w-0">
-            <div className="lab-hero-frame">
+            <div className="lab-hero-frame lab-shared-art">
               <LabIllustration id="home-diagram" />
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 text-[10px] font-medium tracking-[.12em] text-muted sm:px-4 sm:text-xs">
                 <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5 text-accent" aria-hidden="true" /> Precision in every detail</span>

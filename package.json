@@ -5,6 +5,8 @@
   "description": "Robotics Lab Inventory & Equipment Management System",
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:test": "node scripts/local-test.mjs start",
+    "dev:test:stop-db": "node scripts/local-test.mjs stop-db",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, KeyRound, ShieldCheck, Terminal } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, KeyRound, LoaderCircle, ShieldCheck, Terminal } from "lucide-react";
 import { devLoginSchema, type DevLoginInput } from "@/schemas/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SignInProgress, type SignInProgressState } from "@/components/auth/SignInProgress";
+import { signInCompletion, waitForSignInPresentation } from "@/lib/signin-presentation";
 
 interface LoginFormProps {
   oidcConfigured: boolean;
@@ -29,6 +31,12 @@ export function LoginForm({
     initialError
   );
 
+  const [signInComplete, setSignInComplete] = React.useState(false);
+  const [signInProgress, setSignInProgress] = React.useState<SignInProgressState | null>(null);
+  const signInController = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => () => signInController.current?.abort(), []);
+
   const {
     register,
     handleSubmit,
@@ -41,8 +49,15 @@ export function LoginForm({
 
   const onDevSubmit = async (values: DevLoginInput) => {
     setServerError(null);
+    setSignInComplete(false);
+    const controller = new AbortController();
+    signInController.current?.abort();
+    signInController.current = controller;
+    const startedAt = performance.now();
+    setSignInProgress({ stage: "verifying" });
     try {
       const res = await fetch("/api/auth/dev-login", {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -55,17 +70,31 @@ export function LoginForm({
         );
       }
 
+      if (controller.signal.aborted) return;
+      // Only the real, successful authentication response advances to confirmation.
+      setSignInComplete(true);
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches;
+      const completion = signInCompletion(performance.now() - startedAt, reducedMotion);
+      setSignInProgress({ stage: "opening", ...completion });
+      await waitForSignInPresentation(completion.duration, controller.signal);
+      if (controller.signal.aborted) return;
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
+      if (controller.signal.aborted) return;
+      setSignInProgress(null);
+      setSignInComplete(false);
       setServerError(
         error instanceof Error ? error.message : "Sign-in failed."
       );
+    } finally {
+      if (signInController.current === controller) signInController.current = null;
     }
   };
 
   return (
     <div className="space-y-5">
+      <SignInProgress progress={signInProgress} />
       {serverError ? (
         <div
           role="alert"
@@ -154,7 +183,7 @@ export function LoginForm({
                   type="text"
                   placeholder="Aarav Sharma"
                   aria-invalid={Boolean(errors.fullName)}
-                  {...register("fullName")}
+                  {...register("fullName", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
                 />
                 {errors.fullName ? (
                   <p className="text-xs text-danger">
@@ -170,7 +199,7 @@ export function LoginForm({
                   type="text"
                   placeholder="ROBO-2026-01"
                   aria-invalid={Boolean(errors.studentId)}
-                  {...register("studentId")}
+                  {...register("studentId", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
                 />
                 {errors.studentId ? (
                   <p className="text-xs text-danger">
@@ -182,11 +211,17 @@ export function LoginForm({
 
             <Button
               type="submit"
-              variant="outline"
-              className="w-full"
-              disabled={isSubmitting}
+              className="lab-primary-action lab-signin-submit w-full rounded-full"
+              disabled={isSubmitting || signInComplete}
+              aria-busy={isSubmitting || signInComplete}
             >
-              {isSubmitting ? "Signing in..." : "Sign in (Development Only)"}
+              {signInComplete ? (
+                <><CheckCircle2 className="size-4" aria-hidden="true" /><span>Opening your workspace</span></>
+              ) : isSubmitting ? (
+                <><LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" /><span>Signing in...</span></>
+              ) : (
+                <><span>Sign in (Development Only)</span><ArrowRight className="size-4" aria-hidden="true" /></>
+              )}
             </Button>
           </form>
         </div>
