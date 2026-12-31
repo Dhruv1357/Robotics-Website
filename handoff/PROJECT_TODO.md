@@ -72,6 +72,7 @@
 - [x] Push reviewed dashboard, restored homepage, isolated test setup and previous visual motion to remote Dhruv at `7498d88` with user approval.
 - [x] Add original robotics schematics and circuit styling. (Loading on navigation was superseded by the credential-only requirement.)
 - [x] Restore the original immediate sign-in artwork morph; use a 2-second synchronized rover, percentage and progress bar only after credential submission, with real verification and failure handling.
+- [x] Smooth the recorded artwork morph, rover motion and real dashboard reveal; reduce local test form scrolling, preserve reduced-motion fallback and verified route timeout.
 - [ ] Review the latest sign-in/robotics refinement with Dhruv before pushing it or starting Phase 3.
 - [x] Set up separately isolated localhost-only test database and explicitly approved disposable Member/Coordinator/Admin identities. Verified real dashboard and role permissions; keep production auth protected.
 - [ ] Test active workflows with Dhruv in the isolated local test app before integrating real college SSO.

@@ -438,6 +438,8 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
 
 
 /* Sign-in choreography. The original robotics artwork is a shared element, not replaced. */
+/* Reserve the scrollbar lane so a taller login screen cannot shift the scene sideways. */
+html { scrollbar-gutter: stable; }
 .lab-auth-scene {
   position: relative;
   background-image:
@@ -479,24 +481,24 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
   .lab-signin-trigger { transition: transform 220ms cubic-bezier(.2,.8,.25,1), box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease; }
   .lab-signin-trigger:active { transform: scale(.96); }
   /* Fallback and direct-entry choreography, with a brief stagger rather than a blocking splash screen. */
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-kicker { animation: lab-auth-text 490ms 10ms cubic-bezier(.2,.8,.25,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-title { animation: lab-auth-title 650ms 60ms cubic-bezier(.2,.85,.23,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-description { animation: lab-auth-text 560ms 110ms cubic-bezier(.2,.8,.25,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-art { animation: lab-auth-art 770ms 40ms cubic-bezier(.19,.85,.25,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card { animation: lab-auth-card 720ms cubic-bezier(.19,.85,.23,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-heading { animation: lab-auth-text 540ms 110ms cubic-bezier(.2,.8,.25,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-form { animation: lab-auth-text 580ms 175ms cubic-bezier(.2,.8,.25,1) both; }
-  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-security { animation: lab-auth-text 520ms 260ms cubic-bezier(.2,.8,.25,1) both; }
-  .lab-auth-card-sheen::after { animation: lab-auth-sheen 950ms 100ms cubic-bezier(.2,.7,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-kicker { animation: lab-auth-text 490ms 10ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-title { animation: lab-auth-title 650ms 60ms cubic-bezier(.2,.85,.23,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-description { animation: lab-auth-text 560ms 110ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-art { animation: lab-auth-art 770ms 40ms cubic-bezier(.19,.85,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card { animation: lab-auth-card 720ms cubic-bezier(.19,.85,.23,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-heading { animation: lab-auth-text 540ms 110ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-form { animation: lab-auth-text 580ms 175ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition="auth"]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-security { animation: lab-auth-text 520ms 260ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-sheen::after { animation: lab-auth-sheen 650ms 120ms ease-out both; }
   @keyframes lab-auth-text { from { opacity: .2; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes lab-auth-title { from { opacity: .2; transform: translateY(20px); clip-path: inset(0 0 82% 0); } to { opacity: 1; transform: translateY(0); clip-path: inset(0 -10px -8px 0); } }
+  @keyframes lab-auth-title { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes lab-auth-art {
-    from { opacity: .24; transform: perspective(1100px) translateX(70px) scale(.9) rotateY(-9deg); }
-    to { opacity: 1; transform: perspective(1100px) translateX(0) scale(1) rotateY(0); }
+    from { opacity: 0; transform: translateX(24px) scale(.97); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
   }
   @keyframes lab-auth-card {
-    from { opacity: .18; transform: perspective(1100px) translate(28px,16px) scale(.96) rotateY(5deg); }
-    to { opacity: 1; transform: perspective(1100px) translate(0,0) scale(1) rotateY(0); }
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
   @keyframes lab-auth-sheen {
     0% { transform: translateX(-120%); opacity: 0; }
@@ -504,26 +506,79 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
     75% { opacity: .35; }
     100% { transform: translateX(120%); opacity: 0; }
   }
-  /* Native shared-element transitions progressively enhance browsers that support them. */
-  html[data-lab-auth-transition] .lab-shared-art { view-transition-name: lab-auth-art; }
-  html[data-lab-auth-transition] .lab-auth-card { view-transition-name: lab-signin-card; }
-  html[data-lab-auth-transition] .lab-public-header { view-transition-name: lab-auth-header; }
-  html[data-lab-auth-transition]::view-transition-group(lab-auth-art) {
+  /* Move the actual illustration at its unchanged aspect ratio. Text exits
+     separately before the new copy appears; the theme lens has one snapshot. */
+  html[data-lab-route-transition] .lab-public-header,
+  html[data-lab-route-transition] .lab-auth-card,
+  html[data-lab-route-transition] .lab-glass,
+  html[data-lab-route-transition] .lab-workspace-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @media (min-width: 1024px) {
+    html[data-lab-route-transition="auth"] .lab-shared-art { view-transition-name: lab-auth-art; }
+  }
+  html[data-lab-route-transition="auth"] .lab-home-copy { view-transition-name: lab-home-copy; }
+  html[data-lab-route-transition="auth"] .lab-auth-intro { view-transition-name: lab-auth-intro; }
+  html[data-lab-route-transition="auth"] .lab-auth-card { view-transition-name: lab-signin-card; }
+  html[data-lab-route-transition="auth"] .theme-switch { view-transition-name: lab-route-theme; }
+  html[data-lab-route-transition]::view-transition { background: var(--bg-canvas); }
+  html[data-lab-route-transition="auth"]::view-transition-group(lab-auth-art) {
+    z-index: 4;
+    animation-duration: 820ms;
+    animation-timing-function: cubic-bezier(.38,.02,.24,1);
+  }
+  html[data-lab-route-transition="auth"]::view-transition-old(lab-auth-art),
+  html[data-lab-route-transition="auth"]::view-transition-old(lab-route-theme) { animation: none; opacity: 1; mix-blend-mode: normal; }
+  html[data-lab-route-transition="auth"]::view-transition-new(lab-auth-art),
+  html[data-lab-route-transition="auth"]::view-transition-new(lab-route-theme) { animation: none; opacity: 0; mix-blend-mode: normal; }
+  html[data-lab-route-transition="auth"]::view-transition-group(lab-route-theme) {
+    z-index: 5;
     animation-duration: 720ms;
-    animation-timing-function: cubic-bezier(.2,.85,.24,1);
+    animation-timing-function: cubic-bezier(.38,.02,.24,1);
   }
-  html[data-lab-auth-transition]::view-transition-group(lab-auth-header) { animation-duration: 500ms; }
-  html[data-lab-auth-transition]::view-transition-old(root) {
-    animation: lab-auth-old-root 320ms ease both;
+  html[data-lab-route-transition="auth"]::view-transition-group(lab-home-copy) { z-index: 2; }
+  html[data-lab-route-transition="auth"]::view-transition-old(lab-home-copy) {
+    animation: lab-route-copy-out 160ms ease-in both;
+    mix-blend-mode: normal;
   }
-  html[data-lab-auth-transition]::view-transition-new(root) {
-    animation: lab-auth-new-root 590ms cubic-bezier(.2,.75,.25,1) both;
+  html[data-lab-route-transition="auth"]::view-transition-group(lab-auth-intro),
+  html[data-lab-route-transition="auth"]::view-transition-group(lab-signin-card) { z-index: 3; }
+  html[data-lab-route-transition="auth"]::view-transition-new(lab-auth-intro) {
+    animation: lab-route-copy-in 470ms 220ms cubic-bezier(.22,.65,.27,1) both;
+    mix-blend-mode: normal;
   }
-  html[data-lab-auth-transition]::view-transition-new(lab-signin-card) {
-    animation: lab-auth-card 720ms cubic-bezier(.19,.85,.23,1) both;
+  html[data-lab-route-transition="auth"]::view-transition-new(lab-signin-card) {
+    animation: lab-auth-card 600ms 130ms cubic-bezier(.25,.7,.25,1) both;
+    mix-blend-mode: normal;
   }
-  @keyframes lab-auth-old-root { to { opacity: 0; } }
-  @keyframes lab-auth-new-root { from { opacity: 0; } to { opacity: 1; } }
+  html[data-lab-route-transition]::view-transition-old(root) {
+    animation: lab-route-old-root 300ms ease both;
+    mix-blend-mode: normal;
+  }
+  html[data-lab-route-transition]::view-transition-new(root) {
+    animation: lab-route-new-root 450ms ease both;
+    mix-blend-mode: normal;
+  }
+  /* Keep the rover card visible above the arriving real workspace, then
+     gently dissolve it instead of cutting directly to a second animation. */
+  html[data-lab-route-transition="workspace"] .lab-signin-progress__card { view-transition-name: lab-rover-card; }
+  html[data-lab-route-transition="workspace"]::view-transition-old(root) {
+    animation: lab-route-old-root 170ms ease-in both;
+  }
+  html[data-lab-route-transition="workspace"]::view-transition-new(root) {
+    animation: lab-route-new-root 330ms 145ms ease-out both;
+  }
+  html[data-lab-route-transition="workspace"]::view-transition-group(lab-rover-card) { z-index: 6; }
+  html[data-lab-route-transition="workspace"]::view-transition-old(lab-rover-card) {
+    animation: lab-rover-depart 340ms 150ms cubic-bezier(.3,.05,.2,1) both;
+    mix-blend-mode: normal;
+  }
+  @keyframes lab-route-copy-out { to { opacity: 0; transform: translateX(-10px); } }
+  @keyframes lab-route-copy-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes lab-route-old-root { to { opacity: 0; } }
+  @keyframes lab-route-new-root { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes lab-rover-depart { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.96) translateY(-8px); } }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .lab-auth-scene::before, .lab-auth-card-sheen { display: none; }
@@ -536,8 +591,8 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .lab-signin-submit { transition: transform 180ms ease, background-color 180ms ease, box-shadow 220ms ease; }
   .lab-signin-submit:active { transform: scale(.98); }
-  .lab-dashboard > .lab-dashboard-hero { animation: lab-workspace-arrive 550ms cubic-bezier(.19,.85,.23,1) both; }
-  .lab-dashboard > section:not(.lab-dashboard-hero) { animation: lab-auth-text 470ms 85ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-route-transition="workspace"]) .lab-workspace:not([data-lab-native-arrival]) .lab-dashboard > .lab-dashboard-hero { animation: lab-workspace-arrive 550ms cubic-bezier(.19,.85,.23,1) both; }
+  html:not([data-lab-route-transition="workspace"]) .lab-workspace:not([data-lab-native-arrival]) .lab-dashboard > section:not(.lab-dashboard-hero) { animation: lab-auth-text 470ms 85ms cubic-bezier(.2,.8,.25,1) both; }
   @keyframes lab-workspace-arrive {
     from { opacity: .45; transform: translateY(14px) scale(.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
@@ -555,9 +610,9 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
   place-items: center;
   padding: 16px;
   pointer-events: none;
-  background: color-mix(in srgb, var(--bg-canvas) 62%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg-canvas) 77%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 .lab-signin-progress__card {
   width: min(100%, 360px);
@@ -610,8 +665,10 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
 }
 .lab-signin-progress__fill {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--rover-progress, 0%);
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--rover-fraction, 0));
+  will-change: transform;
   border-radius: inherit;
   overflow: hidden;
   background: linear-gradient(90deg, var(--accent-hover), var(--accent) 70%, color-mix(in srgb, var(--accent) 45%, white));
@@ -714,22 +771,23 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
 .lab-signin-progress__track { height: 9px; }
 .lab-signin-progress__rover-position {
   position: absolute;
-  left: var(--rover-progress, 0%);
+  left: 0;
   bottom: 8px;
-  width: 76px;
+  width: 100%;
   height: 47px;
-  transform: translateX(-50%);
+  transform: translateX(var(--rover-progress, 0%));
+  will-change: transform;
   color: var(--accent);
-  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--accent) 22%, transparent));
 }
-.lab-signin-rover { width: 100%; height: 100%; }
+.lab-signin-rover { position: absolute; left: -38px; width: 76px; height: 47px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--accent) 18%, transparent)); }
 .lab-signin-rover__wheel {
   transform-box: fill-box;
   transform-origin: center;
   transform: rotate(var(--rover-wheel-angle, 0deg));
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .lab-signin-progress__rover-position { left: 50%; filter: none; }
+  .lab-signin-progress__rover-position { transform: translateX(50%); will-change: auto; }
+  .lab-signin-rover { filter: none; }
   .lab-signin-rover__wheel { transform: none; }
 }
 @media (forced-colors: active) {

@@ -45,7 +45,7 @@ export default async function HomePage() {
 
       <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-24">
         <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <div className="lab-hero-enter space-y-7">
+          <div className="lab-hero-enter lab-home-copy space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1.5 text-xs font-medium text-accent">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_9px_currentColor]" aria-hidden="true" />
               College robotics workspace
@@ -73,11 +73,11 @@ export default async function HomePage() {
           <div className="lab-art-enter min-w-0">
             <div className="lab-hero-frame lab-shared-art">
               <LabIllustration id="home-diagram" />
+            </div>
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 text-[10px] font-medium tracking-[.12em] text-muted sm:px-4 sm:text-xs">
                 <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5 text-accent" aria-hidden="true" /> Precision in every detail</span>
                 <span className="hidden font-mono uppercase sm:inline">Robotics / 01</span>
               </div>
-            </div>
           </div>
         </section>
 

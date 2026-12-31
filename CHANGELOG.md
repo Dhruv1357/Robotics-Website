@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Smooth Sign-in & Dashboard Motion (2026-12-31)
+- Sequenced outgoing/incoming text, matched the complete artwork frame during the native morph and avoided duplicate theme snapshots.
+- Switched the rover and bar to fractional transform-only movement; added a bounded, real-dashboard-ready dissolve after 100%. Compact local test form avoids unnecessary scrolling.
+- Verified actual screen recording and intermediate browser frames, light/dark Member/Admin authentication, failure/logout and 390px mobile. All 76 tests, lint, typecheck and isolated production build passed.
+
 ## [Unreleased] - Credential-only Robotics Rover Progress (2026-12-31)
 - Restored the immediate shared-element homepage-to-login artwork morph. Local test and college-provider links navigate without an artificial loading delay.
 - Actual credential submission displays an original miniature rover with turning wheels, numeric progress and a synchronized bar over 2 seconds for fast successful requests. Never reaches 100% before real authentication; rejected requests clear immediately. Reduced motion parks the rover.

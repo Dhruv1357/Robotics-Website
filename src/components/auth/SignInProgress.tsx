@@ -1,7 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { CheckCircle2, Cpu, ShieldCheck } from "lucide-react";
 import { completedSignInProgress, verificationProgress } from "@/lib/signin-presentation";
 
@@ -39,15 +39,28 @@ function Rover() {
 }
 
 export function SignInProgress({ progress }: { progress: SignInProgressState }) {
-  const [percentage, setPercentage] = useState(0);
+  const laneRef = useRef<HTMLDivElement>(null);
+  const percentRef = useRef<HTMLElement>(null);
+  const courseRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let frame = 0;
+    let lastPercent = -1;
     function tick(now: number) {
       const fraction = progress.stage === "opening"
         ? completedSignInProgress(progress.start, progress.duration, now - progress.confirmedAt)
         : verificationProgress(now - progress.startedAt);
       const percent = Math.floor(fraction * 100 + 1e-8);
-      setPercentage(percent);
+      // Update only the moving lane and compositor transforms, not the whole
+      // React overlay, and keep fractional motion independent of the integer text.
+      const lane = laneRef.current;
+      lane?.style.setProperty("--rover-progress", `${fraction * 100}%`);
+      lane?.style.setProperty("--rover-fraction", String(fraction));
+      lane?.style.setProperty("--rover-wheel-angle", `${fraction * 800}deg`);
+      if (percent !== lastPercent) {
+        if (percentRef.current) percentRef.current.textContent = `${percent}%`;
+        courseRef.current?.setAttribute("aria-valuenow", String(percent));
+        lastPercent = percent;
+      }
       if (fraction < (progress.stage === "opening" ? 1 : .8)) {
         frame = requestAnimationFrame(tick);
       }
@@ -58,13 +71,9 @@ export function SignInProgress({ progress }: { progress: SignInProgressState }) 
 
   if (typeof document === "undefined") return null;
   const opening = progress.stage === "opening";
-  const style = {
-    "--rover-progress": `${percentage}%`,
-    "--rover-wheel-angle": `${percentage * 8}deg`,
-  } as CSSProperties;
 
   return createPortal(
-    <div className="lab-signin-progress" data-stage={progress.stage} style={style}>
+    <div className="lab-signin-progress" data-stage={progress.stage}>
       <div className="lab-signin-progress__card">
         <div className="lab-signin-progress__emblem" aria-hidden="true">
           <span className="lab-signin-progress__orbit" />
@@ -90,13 +99,13 @@ export function SignInProgress({ progress }: { progress: SignInProgressState }) 
         </div>
         <div className="lab-signin-progress__readout" aria-hidden="true">
           <span>ROVER / 01</span>
-          <strong data-signin-percent>{percentage}%</strong>
+          <strong data-signin-percent ref={percentRef}>0%</strong>
           <span>LAB ACCESS</span>
         </div>
         <div className="lab-signin-progress__course" role="progressbar" aria-label="Sign-in presentation"
-          aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage}
+          ref={courseRef} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}
           aria-valuetext={opening ? "Account verified. Opening workspace." : "Verifying account"}>
-          <div className="lab-signin-progress__lane">
+          <div className="lab-signin-progress__lane" ref={laneRef}>
             <div className="lab-signin-progress__rover-position"><Rover /></div>
             <div className="lab-signin-progress__track"><span className="lab-signin-progress__fill" aria-hidden="true" /></div>
           </div>

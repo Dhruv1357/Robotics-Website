@@ -11,11 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SignInProgress, type SignInProgressState } from "@/components/auth/SignInProgress";
+import { navigateWithRouteMotion } from "@/lib/route-motion";
 import { signInCompletion, waitForSignInPresentation, SIGN_IN_FINISH_HOLD_MS } from "@/lib/signin-presentation";
 
 interface LoginFormProps {
   oidcConfigured: boolean;
   devAuthEnabled: boolean;
+  localTestMode?: boolean;
   allowedDomains: string[];
   initialError?: string | null;
 }
@@ -23,6 +25,7 @@ interface LoginFormProps {
 export function LoginForm({
   oidcConfigured,
   devAuthEnabled,
+  localTestMode = false,
   allowedDomains,
   initialError = null,
 }: LoginFormProps) {
@@ -76,10 +79,14 @@ export function LoginForm({
       const confirmedAt = performance.now();
       const completion = signInCompletion(confirmedAt - startedAt);
       setSignInProgress({ stage: "opening", startedAt, confirmedAt, ...completion });
+      // Warm the real authenticated route while the rover is moving, never before verification.
+      router.prefetch("/dashboard");
       await waitForSignInPresentation(completion.duration + SIGN_IN_FINISH_HOLD_MS, controller.signal);
       if (controller.signal.aborted) return;
-      router.push("/dashboard");
-      router.refresh();
+      navigateWithRouteMotion("workspace", () => {
+        router.push("/dashboard");
+        router.refresh();
+      });
     } catch (error) {
       if (controller.signal.aborted) return;
       setSignInProgress(null);
@@ -91,6 +98,42 @@ export function LoginForm({
       if (signInController.current === controller) signInController.current = null;
     }
   };
+
+  const profileFields = (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div className="space-y-1.5">
+        <Label htmlFor="dev-fullName">Full Name (optional)</Label>
+        <Input
+          id="dev-fullName"
+          type="text"
+          placeholder="Aarav Sharma"
+          aria-invalid={Boolean(errors.fullName)}
+          {...register("fullName", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
+        />
+        {errors.fullName ? (
+          <p className="text-xs text-danger">
+            {errors.fullName.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="dev-studentId">Student ID (optional)</Label>
+        <Input
+          id="dev-studentId"
+          type="text"
+          placeholder="ROBO-2026-01"
+          aria-invalid={Boolean(errors.studentId)}
+          {...register("studentId", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
+        />
+        {errors.studentId ? (
+          <p className="text-xs text-danger">
+            {errors.studentId.message}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-5">
@@ -108,7 +151,7 @@ export function LoginForm({
         </div>
       ) : null}
 
-      <div className="space-y-3">
+      {localTestMode && !oidcConfigured ? null : <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
             <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -139,10 +182,10 @@ export function LoginForm({
             </p>
           </div>
         )}
-      </div>
+      </div>}
 
       {devAuthEnabled ? (
-        <div className="space-y-4 border-t border-border pt-5">
+        <div className={localTestMode ? "space-y-3" : "space-y-4 border-t border-border pt-5"}>
           <div className="flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-foreground">
             <Terminal className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <span>
@@ -175,39 +218,12 @@ export function LoginForm({
               ) : null}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="dev-fullName">Full Name (optional)</Label>
-                <Input
-                  id="dev-fullName"
-                  type="text"
-                  placeholder="Aarav Sharma"
-                  aria-invalid={Boolean(errors.fullName)}
-                  {...register("fullName", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
-                />
-                {errors.fullName ? (
-                  <p className="text-xs text-danger">
-                    {errors.fullName.message}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="dev-studentId">Student ID (optional)</Label>
-                <Input
-                  id="dev-studentId"
-                  type="text"
-                  placeholder="ROBO-2026-01"
-                  aria-invalid={Boolean(errors.studentId)}
-                  {...register("studentId", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
-                />
-                {errors.studentId ? (
-                  <p className="text-xs text-danger">
-                    {errors.studentId.message}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+            {localTestMode ? (
+              <details open={errors.fullName || errors.studentId ? true : undefined} className="rounded-lg border border-border/75 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-medium text-muted">Optional profile fields</summary>
+                <div className="pt-3">{profileFields}</div>
+              </details>
+            ) : profileFields}
 
             <Button
               type="submit"
