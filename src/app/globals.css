@@ -382,31 +382,3 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
   .lab-dashboard-hero__art { display: none; }
   .lab-metric-icon { border: 1px solid ButtonText; }
 }
-
-/* Public, data-free view of the authenticated workspace. */
-.lab-preview-frame {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 68%, var(--accent) 22%);
-  border-radius: 28px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 7%, var(--bg-surface)), var(--bg-surface));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 24px 65px rgb(0 0 0 / .13);
-}
-.lab-preview-workspace { background: var(--bg-canvas); }
-.lab-preview-role { color: var(--text-muted); background: var(--bg-canvas); }
-.lab-preview-role:hover { color: var(--text-primary); border-color: var(--accent); }
-.lab-preview-role[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 48%, var(--border-subtle));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--bg-surface)), var(--bg-elevated));
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / .08);
-}
-.lab-preview-circuit { opacity: .15; pointer-events: none; }
-.lab-preview-workspace .lab-nav-link--active { box-shadow: none; }
-.lab-preview-workspace .lab-nav-link--active::before { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .lab-preview-role { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
-}
-@media (forced-colors: active) {
-  .lab-preview-role[aria-pressed="true"] { background: Highlight; color: HighlightText; }
-}
