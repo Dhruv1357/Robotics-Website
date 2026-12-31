@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Public Dashboard Showcase (2026-12-31)
+- Added an interactive homepage preview of Member, Coordinator and Administrator dashboard designs; illustrative metrics are hidden and controls do not grant roles or access records.
+- Updated the public hero, feature section and onboarding links; verified anonymous dashboard still requires sign-in. 57 tests, lint, TypeScript and production build passed.
+
 ## [Unreleased] - Authenticated Workspace UI Refresh (2026-12-31)
 - Refreshed role-aware dashboard cards, quick actions, catalog verification, attention and activity layouts without new business logic or made-up inventory.
 - Added collapsible sticky sidebar, active route indicators, breadcrumb header, and accessible mobile modal navigation.

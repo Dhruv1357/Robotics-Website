@@ -66,7 +66,9 @@
 - [x] **Unit 1 follow-up:** Remove System option, refine Light/Dark glass control and migrate legacy preferences; polish public pages and shared surfaces; verify accessibility, persistence, mobile layout and regression tests.
 - [x] Review Unit 1 and follow-up with Dhruv; pushed and merged in PR #2 (`2a73cec`).
 - [x] **Unit 2:** Responsive role-aware dashboard and collapsible desktop sidebar, accessible mobile drawer, live metric cards and empty-state-safe verification/activity, visual review file for all three roles; verify Member/Coordinator live and Admin component rendering.
-- [ ] Review Unit 2 with Dhruv before pushing or starting Phase 3.
+- [x] **Unit 2 follow-up:** Showcase the Member/Coordinator/Admin dashboard design on the public homepage with read-only sample UI and hidden private values.
+- [ ] Review dashboard and public showcase with Dhruv before pushing or starting Phase 3.
+- [ ] Set up a separately isolated localhost-only test database and approved disposable test identities, if Dhruv authorizes. Test functionality before college SSO integration; production auth must stay protected.
 
 ---
 

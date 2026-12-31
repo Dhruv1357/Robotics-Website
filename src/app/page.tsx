@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Box, Cpu, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Box, Cpu, Eye, ShieldCheck, Sparkles } from "lucide-react";
 import { getServerSession } from "@/lib/auth/session";
 import { getBrandingSettings } from "@/services/auth.service";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LabIllustration } from "@/components/layout/LabIllustration";
+import { PublicDashboardPreview } from "@/components/dashboard/PublicDashboardPreview";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function HomePage() {
             </div>
           </Link>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <a href="#dashboard-preview" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-accent lg:inline-flex">Workspace preview</a>
             <ThemeToggle />
             <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-full border border-border bg-surface/70 px-3.5 text-xs font-semibold transition-colors hover:border-accent/50 hover:text-accent sm:px-5 sm:text-sm">
               Sign in
@@ -41,8 +43,8 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-24">
-        <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+      <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-14">
+        <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[.9fr_1.14fr] lg:gap-12">
           <div className="lab-hero-enter space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1.5 text-xs font-medium text-accent">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_9px_currentColor]" aria-hidden="true" />
@@ -59,27 +61,21 @@ export default async function HomePage() {
               <Link href="/login" className="lab-primary-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent-hover sm:px-6">
                 Sign in with college email <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-              <Link href="/register" className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface/60 px-5 py-3 text-sm font-semibold transition-colors hover:border-accent/45 hover:bg-elevated">
-                Member onboarding
-              </Link>
+              <a href="#dashboard-preview" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface/60 px-5 py-3 text-sm font-semibold transition-colors hover:border-accent/45 hover:bg-elevated">
+                <Eye className="size-4" aria-hidden="true" /> Preview workspace
+              </a>
             </div>
             <div className="flex items-start gap-2 text-xs leading-relaxed text-muted">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-              <span>College-verified accounts · Role-based permissions</span>
+              <span>College-verified accounts · Role-based permissions · <Link href="/register" className="font-semibold text-accent hover:underline">Member onboarding</Link></span>
             </div>
           </div>
           <div className="lab-art-enter min-w-0">
-            <div className="lab-hero-frame">
-              <LabIllustration id="home-diagram" />
-              <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 text-[10px] font-medium tracking-[.12em] text-muted sm:px-4 sm:text-xs">
-                <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5 text-accent" aria-hidden="true" /> Precision in every detail</span>
-                <span className="hidden font-mono uppercase sm:inline">Robotics / 01</span>
-              </div>
-            </div>
+            <PublicDashboardPreview labName={branding.labName} />
           </div>
         </section>
 
-        <section aria-labelledby="workspace-features" className="mt-16 border-t border-border/70 pt-8 lg:mt-24 lg:pt-10">
+        <section aria-labelledby="workspace-features" className="mt-14 border-t border-border/70 pt-8 lg:mt-18 lg:pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="mb-1 text-xs font-semibold uppercase tracking-[.18em] text-accent">Built for the lab</p>
@@ -101,6 +97,15 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
+        </section>
+        <section aria-labelledby="lab-design" className="lab-glass mt-12 grid items-center gap-6 rounded-[26px] p-5 sm:p-7 lg:grid-cols-[1fr_.7fr] lg:gap-10">
+          <div>
+            <span className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.15em] text-accent"><Sparkles className="size-4" aria-hidden="true" /> Purpose-built for robotics</span>
+            <h2 id="lab-design" className="text-2xl font-semibold tracking-tight sm:text-3xl">More time building. Less time searching.</h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-base">A shared catalog, organized storage, and a role-aware workspace help your lab team keep track of what matters. Explore the interface above before signing in.</p>
+            <Link href="/register" className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-4 py-2.5 text-sm font-semibold hover:border-accent/45">How membership works <ArrowRight className="size-4 text-accent" aria-hidden="true" /></Link>
+          </div>
+          <div className="lab-hero-frame mx-auto w-full max-w-[360px]"><LabIllustration id="home-diagram" /></div>
         </section>
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-5 text-xs text-muted">
           <span>{branding.labName} · {branding.clubName}</span>
