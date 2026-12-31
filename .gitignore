@@ -6,6 +6,8 @@
 
 # Next.js & build artifacts
 /.next/
+/.next-local-test/
+/tsconfig.local-test.json
 /out/
 /build
 /functions/lib

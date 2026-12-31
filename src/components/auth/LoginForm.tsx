@@ -154,7 +154,7 @@ export function LoginForm({
                   type="text"
                   placeholder="Aarav Sharma"
                   aria-invalid={Boolean(errors.fullName)}
-                  {...register("fullName")}
+                  {...register("fullName", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
                 />
                 {errors.fullName ? (
                   <p className="text-xs text-danger">
@@ -170,7 +170,7 @@ export function LoginForm({
                   type="text"
                   placeholder="ROBO-2026-01"
                   aria-invalid={Boolean(errors.studentId)}
-                  {...register("studentId")}
+                  {...register("studentId", { setValueAs: (value: unknown) => typeof value === "string" ? value.trim() || undefined : undefined })}
                 />
                 {errors.studentId ? (
                   <p className="text-xs text-danger">

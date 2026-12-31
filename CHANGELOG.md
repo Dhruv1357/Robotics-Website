@@ -2,7 +2,12 @@
 
 All notable changes to this project are documented per phase.
 
-## [Unreleased] - Public Dashboard Showcase (2026-12-31)
+## [Unreleased] - Local Functional Testing & Homepage Restoration (2026-12-31)
+- Restored the preferred original robot-arm homepage and removed the public miniature dashboard; real full-screen dashboard and sidebar remain available after sign-in.
+- Added an explicitly isolated, loopback-only Docker PostgreSQL development launcher with a separate test database and disposable Member/Coordinator/Admin identities. No production/Neon writes or college credentials. Fixed optional empty development login inputs.
+- Verified all three local roles, full dashboard, administrator-only API, logout/revocation and regular app dev-auth denial. All 67 tests, lint, typecheck and separate production build succeeded.
+
+## [Superseded] - Public Dashboard Showcase (2026-12-31)
 - Added an interactive homepage preview of Member, Coordinator and Administrator dashboard designs; illustrative metrics are hidden and controls do not grant roles or access records.
 - Updated the public hero, feature section and onboarding links; verified anonymous dashboard still requires sign-in. 57 tests, lint, TypeScript and production build passed.
 

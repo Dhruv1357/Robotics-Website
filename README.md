@@ -12,6 +12,26 @@ A modular monolithic web application for managing a college robotics club's equi
 - **Authentication:** Provider-independent OpenID Connect (OIDC PKCE + JWKS), DB-backed HTTP-only `__session` cookies, strictly isolated dev-only auth (`ENABLE_DEV_AUTH=true` in non-production only)
 - **Testing:** Vitest
 
+## Isolated functional testing before college SSO (macOS)
+
+For testing the **real** dashboard, sidebar, inventory and role permissions without college credentials, use the dedicated local test launcher. It requires Node 22+, installed dependencies and Docker Desktop. It creates a labeled, empty PostgreSQL container/volume bound to `127.0.0.1:55439`, migrates only that database, and provisions three disposable test identities. The Next.js test server binds only to `127.0.0.1:3417` using separate build artifacts.
+
+```bash
+npm run dev:test
+```
+
+Open **http://127.0.0.1:3417/login**. Enter one of the following emails in the development-only sign-in form, leave the optional fields blank, and click Sign in (Development Only).
+
+| Role | Test email |
+|---|---|
+| Administrator | `admin@robotics.test` |
+| Coordinator | `coordinator@robotics.test` |
+| Member | `member@robotics.test` |
+
+No password or real college account is needed for these disposable, loopback-only identities. Sign out to switch roles. The test database retains intentional test changes across restarts; the launcher does not reset roles or erase data. Stop the test server with Ctrl+C when launched in your terminal, and optionally stop the database with `npm run dev:test:stop-db` (data preserved).
+
+This is separate from the normal `http://localhost:3000` instance and Neon. Dedicated randomly generated local secrets are stored in ignored `.env.local-test.local`, not the existing `.env.local`. Both connection URLs, allowed email domain, session and OIDC settings are explicitly isolated. Never enter real college accounts or production inventory here, expose the test port remotely, or deploy development sign-in online. The real college OIDC integration and permanent administrator are still required before launch.
+
 ## Quick Start (Local Development)
 
 1. **Install dependencies (Node.js 22+, verified on 22.19.0)**
