@@ -11,8 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SignInProgress, type SignInProgressState } from "@/components/auth/SignInProgress";
-import { signInCompletion, waitForSignInPresentation } from "@/lib/signin-presentation";
-import { SignInEntryLink } from "@/components/layout/SignInEntryLink";
+import { signInCompletion, waitForSignInPresentation, SIGN_IN_FINISH_HOLD_MS } from "@/lib/signin-presentation";
 
 interface LoginFormProps {
   oidcConfigured: boolean;
@@ -55,7 +54,7 @@ export function LoginForm({
     signInController.current?.abort();
     signInController.current = controller;
     const startedAt = performance.now();
-    setSignInProgress({ stage: "verifying" });
+    setSignInProgress({ stage: "verifying", startedAt });
     try {
       const res = await fetch("/api/auth/dev-login", {
         signal: controller.signal,
@@ -74,9 +73,10 @@ export function LoginForm({
       if (controller.signal.aborted) return;
       // Only the real, successful authentication response advances to confirmation.
       setSignInComplete(true);
-      const completion = signInCompletion(performance.now() - startedAt);
-      setSignInProgress({ stage: "opening", ...completion });
-      await waitForSignInPresentation(completion.duration, controller.signal);
+      const confirmedAt = performance.now();
+      const completion = signInCompletion(confirmedAt - startedAt);
+      setSignInProgress({ stage: "opening", startedAt, confirmedAt, ...completion });
+      await waitForSignInPresentation(completion.duration + SIGN_IN_FINISH_HOLD_MS, controller.signal);
       if (controller.signal.aborted) return;
       router.push("/dashboard");
       router.refresh();
@@ -94,7 +94,7 @@ export function LoginForm({
 
   return (
     <div className="space-y-5">
-      <SignInProgress progress={signInProgress} />
+      {signInProgress ? <SignInProgress progress={signInProgress} /> : null}
       {serverError ? (
         <div
           role="alert"
@@ -122,13 +122,13 @@ export function LoginForm({
         </div>
 
         {oidcConfigured ? (
-          <SignInEntryLink
-            href="/api/auth/oidc/login" destination="college"
+          <a
+            href="/api/auth/oidc/login"
             className="lab-primary-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             <span>Continue with College SSO</span>
-          </SignInEntryLink>
+          </a>
         ) : (
           <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-xs text-muted">
             <p className="font-medium text-foreground">

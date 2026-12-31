@@ -2,7 +2,12 @@
 
 All notable changes to this project are documented per phase.
 
-## [Unreleased] - Robotics Identity & Sign-in Entry Progress (2026-12-31)
+## [Unreleased] - Credential-only Robotics Rover Progress (2026-12-31)
+- Restored the immediate shared-element homepage-to-login artwork morph. Local test and college-provider links navigate without an artificial loading delay.
+- Actual credential submission displays an original miniature rover with turning wheels, numeric progress and a synchronized bar over 2 seconds for fast successful requests. Never reaches 100% before real authentication; rejected requests clear immediately. Reduced motion parks the rover.
+- Browser-verified light/dark, actual local Member sign-in/logout and rejected credentials; 73 tests, lint, typecheck and isolated production build passed. No authentication or database changes.
+
+## [Superseded entry loading] - Robotics Identity & Sign-in Entry Progress (2026-12-31)
 - Added a visible ~1.6-second preparation progress at both homepage Sign in CTAs and the local test shortcut, with the existing native/artwork reveal afterward; future college-provider redirect receives the same presentation. Actual sign-in confirms only after server success, and errors clear immediately.
 - Added original controller, storage and secure-access schematic illustrations, circuit trace backgrounds and circuit-inspired progress card; exact robot-arm hero and approved theme transition retained.
 - Verified desktop/mobile entry, real local Member sign-in/logout, failure behavior and all 72 unit tests, lint, typecheck and production build. No auth/security changes.

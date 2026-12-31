@@ -1,15 +1,25 @@
-/** Visual-only confirmation after a successful server response. Never used as authentication. */
-export const SIGN_IN_PRESENTATION_MS = 1600;
-export const VERIFY_PROGRESS_MS = 1150;
+/** Visual-only progress. Never used as authentication or as a server-work estimate. */
+export const SIGN_IN_PRESENTATION_MS = 2000;
+export const SIGN_IN_FINISH_HOLD_MS = 120;
+export const VERIFY_PROGRESS_MS = 1600;
+
+export function verificationProgress(elapsedMs: number) {
+  const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+  return Math.min(.8, .8 * elapsed / VERIFY_PROGRESS_MS);
+}
 
 export function signInCompletion(elapsedMs: number) {
   const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
   return {
-    // Match the visual verification fill, which stops short of completion.
-    start: elapsed >= VERIFY_PROGRESS_MS ? .8 : .08 + .72 * elapsed / VERIFY_PROGRESS_MS,
-    // Even with reduced motion, preserve a readable static progress status.
-    duration: Math.max(180, SIGN_IN_PRESENTATION_MS - elapsed),
+    start: verificationProgress(elapsed),
+    // Slow verification cannot finish until the actual authentication response.
+    duration: Math.max(200, SIGN_IN_PRESENTATION_MS - elapsed),
   };
+}
+
+export function completedSignInProgress(start: number, duration: number, elapsedMs: number) {
+  const fraction = Math.min(1, Math.max(0, elapsedMs / duration));
+  return start + (1 - start) * fraction;
 }
 
 export function waitForSignInPresentation(duration: number, signal: AbortSignal) {

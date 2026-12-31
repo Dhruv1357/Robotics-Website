@@ -70,7 +70,8 @@
 - [x] Premium motion refinement: two-position elastic liquid-glass lens, original artwork shared-element sign-in animation, accessible fallback and actual dashboard arrival; verified on desktop/mobile and isolated test login.
 - [x] Motion follow-up from the 12:10:37 PM screen recording: golden light-mode glass lens on every page and successful local sign-in progress presentation, with real failure and reduced-motion handling.
 - [x] Push reviewed dashboard, restored homepage, isolated test setup and previous visual motion to remote Dhruv at `7498d88` with user approval.
-- [x] Add unmistakable progress on every sign-in entry/button and actual local test submission; add original robotics schematics and circuit styling.
+- [x] Add original robotics schematics and circuit styling. (Loading on navigation was superseded by the credential-only requirement.)
+- [x] Restore the original immediate sign-in artwork morph; use a 2-second synchronized rover, percentage and progress bar only after credential submission, with real verification and failure handling.
 - [ ] Review the latest sign-in/robotics refinement with Dhruv before pushing it or starting Phase 3.
 - [x] Set up separately isolated localhost-only test database and explicitly approved disposable Member/Coordinator/Admin identities. Verified real dashboard and role permissions; keep production auth protected.
 - [ ] Test active workflows with Dhruv in the isolated local test app before integrating real college SSO.
