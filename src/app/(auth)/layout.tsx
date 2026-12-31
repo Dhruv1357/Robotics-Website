@@ -11,7 +11,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="lab-public flex min-h-screen flex-col text-foreground">
-      <header className="lab-public-header border-b border-border">
+      <header className="lab-public-header border-b border-border/70">
         <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-accent/35 bg-accent/10 text-accent">
@@ -31,7 +31,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <p className="text-xs font-semibold uppercase tracking-[.19em] text-accent">Your lab workspace</p>
           <h2 className="text-4xl font-bold leading-tight tracking-[-.045em] xl:text-5xl">Your next build<br /><span className="lab-title-accent">starts here.</span></h2>
           <p className="max-w-md text-sm leading-relaxed text-muted">Everything your lab team needs to explore equipment, organize storage and access its workspace using a verified college account.</p>
-          <div className="max-w-[430px]"><LabIllustration id="auth-diagram" /></div>
+          <div className="lab-hero-frame max-w-[430px]"><LabIllustration id="auth-diagram" /></div>
         </aside>
         <div className="lab-hero-enter mx-auto w-full max-w-md space-y-4 lg:mx-0">
           <div className="lab-glass rounded-[26px] p-1 sm:p-2">{children}</div>

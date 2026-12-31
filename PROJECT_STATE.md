@@ -14,6 +14,7 @@
 
 ## Presentation Refresh (2026-12-31 local time)
 - **UI unit 1:** Original liquid-glass three-position Light/System/Dark selector inspired by the supplied day/night interaction; persisted preference, cross-tab synchronization, smooth color transitions, reduced-motion and forced-color support. Reworked the public homepage and authentication/onboarding layout with original SVG robotics schematic, premium glass surfaces, responsive design and student-friendly SSO configuration messaging.
+- **UI unit 1 follow-up:** Light/Dark-only glass switch, safe migration of legacy System preferences, visually distinct warm sun and cool moon lens, 44px touch targets, polished hero/illustration framing, glass header, feature cards, shared controls and surfaces. 52 unit tests, typecheck, lint and isolated production build passed; verified actual localhost Light/Dark on desktop and 390px mobile, reload, keyboard and authentication-page navigation.
 - No new inventory functionality, authentication rules, schema/data changes, or Phase 3 work. Await the user's review before starting another UI unit or pushing to GitHub.
 
 ## Completed Modules

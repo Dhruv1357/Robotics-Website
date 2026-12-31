@@ -1,24 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
+import { resolveTheme, THEME_STORAGE_KEY, type ThemeScheme } from "@/lib/theme";
 
-type ThemeScheme = "dark" | "light" | "light dark";
-const STORAGE_KEY = "color-scheme";
 const OPTIONS = [
   { value: "light", label: "Light", Icon: Sun },
-  { value: "light dark", label: "System", Icon: Monitor },
   { value: "dark", label: "Dark", Icon: Moon },
 ] as const;
 
-function isThemeScheme(value: unknown): value is ThemeScheme {
-  return value === "light" || value === "dark" || value === "light dark";
+function prefersDark() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
 function readMetaScheme(): ThemeScheme {
-  if (typeof document === "undefined") return "dark";
   const content = document.querySelector('meta[name="color-scheme"]')?.getAttribute("content");
-  return isThemeScheme(content) ? content : "dark";
+  return resolveTheme(content, prefersDark());
 }
 
 function applyScheme(scheme: ThemeScheme) {
@@ -32,8 +29,9 @@ export function ThemeToggle() {
   React.useEffect(() => {
     let initial = readMetaScheme();
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (isThemeScheme(stored)) initial = stored;
+      const stored = localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored !== null) initial = resolveTheme(stored, prefersDark());
+      if (stored === "light dark") localStorage.setItem(THEME_STORAGE_KEY, initial);
     } catch {
       // Browser storage can be unavailable; the active meta theme still works.
     }
@@ -42,8 +40,8 @@ export function ThemeToggle() {
     setReady(true);
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY) return;
-      const next = isThemeScheme(event.newValue) ? event.newValue : "dark";
+      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+      const next = resolveTheme(event.newValue, prefersDark());
       setScheme(next);
       applyScheme(next);
     };
@@ -56,7 +54,7 @@ export function ThemeToggle() {
     setScheme(next);
     applyScheme(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // A theme can still be chosen without persistent storage.
     }
@@ -67,13 +65,14 @@ export function ThemeToggle() {
       role="group"
       aria-label="Color theme"
       className="theme-switch"
-      data-position={OPTIONS.findIndex((option) => option.value === scheme)}
+      data-theme={scheme}
       data-ready={ready ? "true" : "false"}
     >
       <span className="theme-switch__thumb" aria-hidden="true" />
       {OPTIONS.map(({ value, label, Icon }) => (
         <button
           key={value}
+          data-theme-option={value}
           type="button"
           aria-label={`${label} theme`}
           aria-pressed={scheme === value}

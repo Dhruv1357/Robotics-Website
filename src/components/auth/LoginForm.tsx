@@ -95,7 +95,7 @@ export function LoginForm({
         {oidcConfigured ? (
           <a
             href="/api/auth/oidc/login"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+            className="lab-primary-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             <span>Continue with College SSO</span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Box, Cpu, ShieldCheck } from "lucide-react";
+import { ArrowRight, Box, Cpu, ShieldCheck, Sparkles } from "lucide-react";
 import { getServerSession } from "@/lib/auth/session";
 import { getBrandingSettings } from "@/services/auth.service";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -21,7 +21,7 @@ export default async function HomePage() {
 
   return (
     <div className="lab-public min-h-screen text-foreground">
-      <header className="lab-public-header border-b border-border">
+      <header className="lab-public-header sticky top-0 z-20 border-b border-border/70">
         <div className="mx-auto flex min-h-18 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-accent/35 bg-accent/10 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,.13)]">
@@ -41,9 +41,9 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
-        <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-          <div className="lab-hero-enter space-y-6">
+      <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-24">
+        <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+          <div className="lab-hero-enter space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1.5 text-xs font-medium text-accent">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_9px_currentColor]" aria-hidden="true" />
               College robotics workspace
@@ -69,21 +69,27 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="lab-art-enter min-w-0">
-            <LabIllustration id="home-diagram" />
+            <div className="lab-hero-frame">
+              <LabIllustration id="home-diagram" />
+              <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 text-[10px] font-medium tracking-[.12em] text-muted sm:px-4 sm:text-xs">
+                <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5 text-accent" aria-hidden="true" /> Precision in every detail</span>
+                <span className="hidden font-mono uppercase sm:inline">Robotics / 01</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="workspace-features" className="mt-14 lg:mt-20">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+        <section aria-labelledby="workspace-features" className="mt-16 border-t border-border/70 pt-8 lg:mt-24 lg:pt-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="mb-1 text-xs font-semibold uppercase tracking-[.18em] text-accent">Built for the lab</p>
-              <h2 id="workspace-features" className="text-xl font-semibold tracking-tight sm:text-2xl">Everything in its place.</h2>
+              <h2 id="workspace-features" className="text-xl font-semibold tracking-tight sm:text-3xl">Everything in its place.</h2>
             </div>
             <p className="text-sm text-muted">Designed for real laboratory operations.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             {FEATURES.map(({ Icon, label, description }, index) => (
-              <article key={label} className="lab-glass lab-feature rounded-2xl p-5 sm:p-6">
+              <article key={label} className="lab-glass lab-feature rounded-[22px] p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
                     <Icon className="size-5" aria-hidden="true" />

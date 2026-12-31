@@ -3,17 +3,17 @@
 :root {
   color-scheme: dark;
 
-  --canvas-dark: #090d16;
-  --surface-dark: #101726;
-  --elevated-dark: #162033;
-  --border-dark: #28354d;
+  --canvas-dark: #080c15;
+  --surface-dark: #101827;
+  --elevated-dark: #192439;
+  --border-dark: #2b3950;
   --text-dark: #f1f5f9;
   --muted-dark: #94a3b8;
   --accent-dark: #22d3ee;
   --accent-hover-dark: #06b6d4;
   --accent-fg-dark: #04131c;
 
-  --canvas-light: #f8fafc;
+  --canvas-light: #f5f7fb;
   --surface-light: #ffffff;
   --elevated-light: #f1f5f9;
   --border-light: #cbd5e1;
@@ -49,33 +49,6 @@
   --accent: var(--accent-light);
   --accent-hover: var(--accent-hover-light);
   --accent-fg: var(--accent-fg-light);
-}
-
-:root:has(> head > meta[name="color-scheme"][content="light dark"]) {
-  color-scheme: light dark;
-  --bg-canvas: var(--canvas-light);
-  --bg-surface: var(--surface-light);
-  --bg-elevated: var(--elevated-light);
-  --border-subtle: var(--border-light);
-  --text-primary: var(--text-light);
-  --text-muted: var(--muted-light);
-  --accent: var(--accent-light);
-  --accent-hover: var(--accent-hover-light);
-  --accent-fg: var(--accent-fg-light);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:has(> head > meta[name="color-scheme"][content="light dark"]) {
-    --bg-canvas: var(--canvas-dark);
-    --bg-surface: var(--surface-dark);
-    --bg-elevated: var(--elevated-dark);
-    --border-subtle: var(--border-dark);
-    --text-primary: var(--text-dark);
-    --text-muted: var(--muted-dark);
-    --accent: var(--accent-dark);
-    --accent-hover: var(--accent-hover-dark);
-    --accent-fg: var(--accent-fg-dark);
-  }
 }
 
 @theme inline {
@@ -152,10 +125,10 @@ dialog::backdrop {
 }
 
 /* Smoothly interpolate theme tokens instead of forcing a page-wide animation. */
-@property --bg-canvas { syntax: "<color>"; inherits: true; initial-value: #090d16; }
-@property --bg-surface { syntax: "<color>"; inherits: true; initial-value: #101726; }
-@property --bg-elevated { syntax: "<color>"; inherits: true; initial-value: #162033; }
-@property --border-subtle { syntax: "<color>"; inherits: true; initial-value: #28354d; }
+@property --bg-canvas { syntax: "<color>"; inherits: true; initial-value: #080c15; }
+@property --bg-surface { syntax: "<color>"; inherits: true; initial-value: #101827; }
+@property --bg-elevated { syntax: "<color>"; inherits: true; initial-value: #192439; }
+@property --border-subtle { syntax: "<color>"; inherits: true; initial-value: #2b3950; }
 @property --text-primary { syntax: "<color>"; inherits: true; initial-value: #f1f5f9; }
 @property --text-muted { syntax: "<color>"; inherits: true; initial-value: #94a3b8; }
 @property --accent { syntax: "<color>"; inherits: true; initial-value: #22d3ee; }
@@ -170,57 +143,53 @@ dialog::backdrop {
   }
 }
 
-/* Glass theme control, inspired by a polished mechanical day/night switch. */
+/* Two-position glass control. The selected glass lens is visibly distinct in each theme. */
 .theme-switch {
-  --theme-position: 2;
+  --theme-position: 1;
+  --lens-top: #506681;
+  --lens-bottom: #1a3350;
+  --lens-rim: #789dbf;
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  width: 114px;
-  height: 43px;
-  padding: 4px;
-  border: 1px solid color-mix(in srgb, var(--text-muted) 50%, transparent);
+  flex: none;
+  width: 98px;
+  height: 52px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 43%, transparent);
   border-radius: 999px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elevated) 76%, white 24%), var(--bg-canvas) 55%, var(--bg-elevated));
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / .19), inset 0 -2px 4px rgb(0 0 0 / .18), 0 5px 15px rgb(0 0 0 / .12);
+  background: linear-gradient(155deg, var(--bg-elevated), var(--bg-canvas));
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .17), inset 0 -1px 1px rgb(255 255 255 / .12), 0 4px 12px rgb(0 0 0 / .12);
 }
-@media (min-width: 640px) { .theme-switch { width: 132px; height: 46px; } }
-.theme-switch[data-position="0"] { --theme-position: 0; }
-.theme-switch[data-position="1"] { --theme-position: 1; }
-.theme-switch[data-position="2"] { --theme-position: 2; }
-/* The head's pre-paint theme script already restored the choice; show its thumb
-   before React hydrates so navigation/reloads never flash the wrong position. */
-:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] { --theme-position: 0; }
-:root:has(> head > meta[name="color-scheme"][content="light dark"]) .theme-switch[data-ready="false"] { --theme-position: 1; }
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-switch[data-ready="false"] { --theme-position: 2; }
+.theme-switch[data-theme="light"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] {
+  --theme-position: 0;
+  --lens-top: #fffdf5;
+  --lens-bottom: #e8d5ae;
+  --lens-rim: #bca36e;
+}
 .theme-switch__thumb {
   position: absolute;
   z-index: -1;
-  top: 3px;
-  left: 3px;
-  bottom: 3px;
-  width: calc((100% - 6px) / 3);
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 2);
   transform: translateX(calc(var(--theme-position) * 100%));
-  border: 1px solid color-mix(in srgb, var(--text-primary) 58%, transparent);
+  border: 1px solid var(--lens-rim);
   border-radius: 999px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 22% 0%, rgb(255 255 255 / .48), transparent 46%), radial-gradient(ellipse at 88% 100%, color-mix(in srgb, var(--accent) 44%, transparent), transparent 53%), linear-gradient(155deg, color-mix(in srgb, var(--bg-elevated) 40%, white 60%), var(--bg-surface) 43%, color-mix(in srgb, var(--bg-elevated) 72%, var(--accent) 28%));
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / .6), inset 0 -1px 1px rgb(255 255 255 / .18), 0 0 10px color-mix(in srgb, var(--accent) 23%, transparent), 0 2px 5px rgb(0 0 0 / .35);
+  background: radial-gradient(ellipse at 25% 6%, rgb(255 255 255 / .55), transparent 52%), linear-gradient(150deg, var(--lens-top), var(--lens-bottom));
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .65), inset 0 -2px 5px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .25), 0 0 12px color-mix(in srgb, var(--lens-rim) 28%, transparent);
 }
 .theme-switch__thumb::after {
   content: "";
   position: absolute;
   inset: 2px;
   border-radius: inherit;
-  border-top: 1px solid rgb(255 255 255 / .32);
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  border-top: 1px solid rgb(255 255 255 / .44);
   pointer-events: none;
 }
 .theme-switch__option {
-  position: relative;
   display: grid;
   place-items: center;
   height: 100%;
@@ -233,19 +202,25 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 .theme-switch__option:hover { color: var(--text-primary); }
-.theme-switch__option[aria-pressed="true"] { color: var(--text-primary); }
-.theme-switch__icon { width: 17px; height: 17px; }
-.theme-switch__option[aria-pressed="true"] .theme-switch__icon { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.theme-switch__icon { width: 19px; height: 19px; }
+.theme-switch[data-ready="true"] [data-theme-option="light"][aria-pressed="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] [data-theme-option="light"] {
+  color: #71440c;
+}
+.theme-switch[data-ready="true"] [data-theme-option="dark"][aria-pressed="true"],
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-switch[data-ready="false"] [data-theme-option="dark"] {
+  color: #f0f7ff;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .theme-switch[data-ready="true"] .theme-switch__thumb { transition: transform 440ms cubic-bezier(.22, .92, .3, 1.05), background 360ms ease, box-shadow 360ms ease; }
-  .theme-switch__option { transition: color 200ms ease; }
+  .theme-switch[data-ready="true"] .theme-switch__thumb { transition: transform 440ms cubic-bezier(.22, .92, .3, 1.05), background 260ms ease, box-shadow 260ms ease; }
+  .theme-switch__option { transition: color 180ms ease; }
   .theme-switch__icon { transition: transform 300ms cubic-bezier(.22, .92, .3, 1.05); }
-  .theme-switch__option[aria-pressed="true"] .theme-switch__icon { transform: scale(1.12); }
+  .theme-switch__option[aria-pressed="true"] .theme-switch__icon { transform: scale(1.08); }
 }
 @media (forced-colors: active) {
   .theme-switch { border: 1px solid ButtonText; background: ButtonFace; box-shadow: none; }
   .theme-switch__thumb { display: none; }
-  .theme-switch__option[aria-pressed="true"] { color: HighlightText; background: Highlight; }
+  .theme-switch[data-ready="true"] .theme-switch__option[aria-pressed="true"] { color: HighlightText; background: Highlight; }
 }
 
 /* Public-facing identity: deep, atmospheric backgrounds and restrained glass surfaces. */
@@ -253,17 +228,17 @@ dialog::backdrop {
   position: relative;
   isolation: isolate;
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(ellipse at 82% 8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 44%), radial-gradient(ellipse at 5% 90%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 38%);
+  background-image: radial-gradient(ellipse at 88% 14%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 47%), radial-gradient(ellipse at 4% 75%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 40%);
 }
 .lab-public-header {
-  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  background: color-mix(in srgb, var(--bg-canvas) 76%, transparent);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 .lab-glass {
   background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elevated) 83%, transparent), color-mix(in srgb, var(--bg-surface) 94%, transparent));
   border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, var(--accent) 12%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .055), 0 14px 38px rgb(0 0 0 / .09);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), 0 16px 42px rgb(0 0 0 / .08);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -272,15 +247,40 @@ dialog::backdrop {
   overflow: hidden;
   width: 100%;
   border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border-subtle));
-  border-radius: 26px;
+  border-radius: 30px;
   background: radial-gradient(ellipse at 50% 52%, color-mix(in srgb, var(--accent) 12%, var(--bg-surface)), var(--bg-canvas) 82%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 20px 60px rgb(0 0 0 / .13);
 }
 .lab-illustration__svg { display: block; width: 100%; height: auto; }
 .lab-title-accent { color: var(--accent); }
-.lab-feature { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.lab-hero-frame {
+  padding: 8px;
+  border-radius: 38px;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, var(--accent) 15%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 8%, var(--bg-surface)), var(--bg-canvas));
+  box-shadow: 0 24px 66px rgb(0 0 0 / .15), inset 0 1px 0 rgb(255 255 255 / .12);
+}
+.lab-primary-action {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / .16), transparent 58%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .25), 0 6px 18px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.lab-feature { position: relative; overflow: hidden; }
+.lab-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0 24px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 46%, transparent), transparent);
+}
+@media (forced-colors: active) {
+  .lab-feature::before { display: none; }
+}
+
+
 .lab-feature:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--border-subtle)); box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 7%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
+  .lab-feature { transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+  .lab-feature:hover { transform: translateY(-3px); }
   .lab-hero-enter { animation: lab-appear 360ms cubic-bezier(.2,.75,.25,1) both; }
   .lab-art-enter { animation: lab-appear 440ms 40ms cubic-bezier(.2,.75,.25,1) both; }
   @keyframes lab-appear { from { opacity: .65; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

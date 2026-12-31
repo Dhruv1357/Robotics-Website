@@ -32,6 +32,10 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 4. Latest Presentation Session (2026-12-31 local time)
+- Follow-up at Dhruv's request: removed the center System button, leaving exactly two 45×44px accessible Light/Dark buttons. Existing saved System settings resolve to the OS preference once and persist as an explicit choice; each theme has a distinctive warm/cool glass lens and slides between positions. Refined the public hero and artwork frame, sticky glass header, feature-card finishes, shared button/card shapes and dark/light surfaces. No authentication, data or Phase 3 changes.
+- Verified actual desktop Light/Dark selection, keyboard activation, reload persistence, sign-in and member onboarding, and 390px mobile layout (no horizontal overflow). All 52 tests across 12 files, TypeScript, lint and isolated production build passed. Await Dhruv's review before pushing or undertaking the separate dashboard redesign.
+
+### Initial presentation refresh (2026-12-31 local time)
 - Reviewed the supplied 11-second day/night toggle reference and implemented an original glass segmented control (Light/System/Dark), sliding reflective thumb, animated theme colors, saved preference, cross-tab updates, pre-paint thumb restoration, accessible labels, reduced-motion and forced-color support. Existing theme storage key and auth/security behavior remain unchanged.
 - Redesigned the homepage and login/onboarding/verify-email layout: concise lab-focused copy, responsive split composition, reusable decorative SVG robot arm, subtle glass and cyan accents, premium buttons and feature cards. Pending college sign-in is explained in student-friendly terms; no fake inventory or unimplemented features advertised.
 - Verified the actual localhost homepage in Light/Dark/System, theme persistence across reload and navigation, sign-in and onboarding, and 390px mobile viewport without horizontal overflow. Typecheck, lint, all 45 unit tests, and an isolated production build passed. Implementation commit: `2c9aac2`. No production deployment or GitHub push, no Phase 3 work.

@@ -3,7 +3,8 @@
 All notable changes to this project are documented per phase.
 
 ## [Unreleased] - Public UI Refresh (2026-12-31)
-- Added an original liquid-glass theme selector with animated Light/System/Dark states, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
+- Added an original liquid-glass theme selector; refined to two explicit Light/Dark positions at Dhruv’s request, with legacy System preference migration, animated colors, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
+- Polished the responsive hero, framed illustration, header, feature cards and shared UI shapes; verified 44px theme touch targets and desktop/mobile switching.
 - Refreshed the homepage and sign-in/onboarding layout with original robotics artwork, responsive spacing, glass surfaces and clearer student-facing copy.
 - No changes to authentication logic, database, inventory, or implementation phases; local review only.
 
