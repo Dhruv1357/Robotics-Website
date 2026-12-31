@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, KeyRound, ShieldCheck, Terminal } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, KeyRound, LoaderCircle, ShieldCheck, Terminal } from "lucide-react";
 import { devLoginSchema, type DevLoginInput } from "@/schemas/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,8 @@ export function LoginForm({
   const [serverError, setServerError] = React.useState<string | null>(
     initialError
   );
+
+  const [signInComplete, setSignInComplete] = React.useState(false);
 
   const {
     register,
@@ -55,9 +57,11 @@ export function LoginForm({
         );
       }
 
+      setSignInComplete(true);
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
+      setSignInComplete(false);
       setServerError(
         error instanceof Error ? error.message : "Sign-in failed."
       );
@@ -182,11 +186,17 @@ export function LoginForm({
 
             <Button
               type="submit"
-              variant="outline"
-              className="w-full"
-              disabled={isSubmitting}
+              className="lab-primary-action lab-signin-submit w-full rounded-full"
+              disabled={isSubmitting || signInComplete}
+              aria-busy={isSubmitting || signInComplete}
             >
-              {isSubmitting ? "Signing in..." : "Sign in (Development Only)"}
+              {signInComplete ? (
+                <><CheckCircle2 className="size-4" aria-hidden="true" /><span>Opening your workspace</span></>
+              ) : isSubmitting ? (
+                <><LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" /><span>Signing in...</span></>
+              ) : (
+                <><span>Sign in (Development Only)</span><ArrowRight className="size-4" aria-hidden="true" /></>
+              )}
             </Button>
           </form>
         </div>

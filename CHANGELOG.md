@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Premium Interaction & Sign-in Motion (2026-12-31)
+- Refined the Light/Dark switch into a reflective, elastic liquid-glass lens with moving highlight and animated icons, retaining saved settings and accessible two-button operation.
+- Added shared-element sign-in transition with the original robot arm artwork, staggered scene fallback, circuit-grid background and glass card highlight. Real development sign-in has busy/success feedback and dashboard arrival motion. No authentication changes or artificial wait; reduced motion respected.
+- Verified both homepage sign-in buttons, native transition cleanup, direct-entry fallback, keyboard/mobile theme switching, local test login and all 68 tests, lint, typecheck and production build.
+
 ## [Unreleased] - Local Functional Testing & Homepage Restoration (2026-12-31)
 - Added a localhost-development-only link to the separately running local test sign-in, and displayed disposable account emails on that test page. Production sign-in and role protection unchanged.
 - Restored the preferred original robot-arm homepage and removed the public miniature dashboard; real full-screen dashboard and sidebar remain available after sign-in.

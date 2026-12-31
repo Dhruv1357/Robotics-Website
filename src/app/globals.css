@@ -143,53 +143,103 @@ dialog::backdrop {
   }
 }
 
-/* Two-position glass control. The selected glass lens is visibly distinct in each theme. */
+/* Liquid lens: a recessed glass track, layered refraction and an elastic floating thumb. */
 .theme-switch {
   --theme-position: 1;
-  --lens-top: #506681;
-  --lens-bottom: #1a3350;
-  --lens-rim: #789dbf;
+  --lens-top: #d8e8f9;
+  --lens-mid: #6088b8;
+  --lens-bottom: #182a47;
+  --lens-rim: #b0c9e6;
+  --lens-glow: #6bc8ff;
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   flex: none;
-  width: 98px;
+  width: 100px;
   height: 52px;
   padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--text-muted) 43%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 50%, transparent);
   border-radius: 999px;
-  background: linear-gradient(155deg, var(--bg-elevated), var(--bg-canvas));
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / .17), inset 0 -1px 1px rgb(255 255 255 / .12), 0 4px 12px rgb(0 0 0 / .12);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--bg-elevated) 85%, white 15%), var(--bg-canvas) 48%, var(--bg-elevated));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .28), inset 0 3px 7px rgb(0 0 0 / .19), inset 0 -1px 2px rgb(255 255 255 / .11), 0 5px 13px rgb(0 0 0 / .13);
 }
+@media (min-width: 640px) { .theme-switch { width: 112px; height: 54px; } }
 .theme-switch[data-theme="light"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] {
   --theme-position: 0;
-  --lens-top: #fffdf5;
-  --lens-bottom: #e8d5ae;
-  --lens-rim: #bca36e;
+  --lens-top: #ffffff;
+  --lens-mid: #dbe6f2;
+  --lens-bottom: #afc5de;
+  --lens-rim: #ffffff;
+  --lens-glow: #88bcf3;
+}
+.theme-switch__track {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--text-muted) 17%, transparent);
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 15% 20%, color-mix(in srgb, #ffc36c 18%, transparent), transparent 60%),
+    radial-gradient(ellipse at 85% 78%, color-mix(in srgb, #468bdd 21%, transparent), transparent 70%);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / .17);
+  pointer-events: none;
+  z-index: -1;
 }
 .theme-switch__thumb {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / 2);
   transform: translateX(calc(var(--theme-position) * 100%));
+  pointer-events: none;
+}
+.theme-switch__lens {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
   border: 1px solid var(--lens-rim);
   border-radius: 999px;
-  background: radial-gradient(ellipse at 25% 6%, rgb(255 255 255 / .55), transparent 52%), linear-gradient(150deg, var(--lens-top), var(--lens-bottom));
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / .65), inset 0 -2px 5px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .25), 0 0 12px color-mix(in srgb, var(--lens-rim) 28%, transparent);
+  background:
+    radial-gradient(ellipse at 28% -9%, rgb(255 255 255 / .96), transparent 43%),
+    radial-gradient(ellipse at 74% 104%, color-mix(in srgb, var(--lens-glow) 72%, transparent), transparent 48%),
+    linear-gradient(160deg, var(--lens-top) 0%, var(--lens-mid) 37%, var(--lens-bottom) 68%, var(--lens-mid) 100%);
+  box-shadow: inset 0 2px 2px rgb(255 255 255 / .86), inset 0 -2px 3px rgb(222 240 255 / .33), inset 0 0 8px rgb(255 255 255 / .24), 0 2px 5px rgb(0 0 0 / .29), 0 0 10px color-mix(in srgb, var(--lens-glow) 35%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
-.theme-switch__thumb::after {
+.theme-switch__lens::before {
   content: "";
   position: absolute;
   inset: 2px;
   border-radius: inherit;
-  border-top: 1px solid rgb(255 255 255 / .44);
+  border-top: 1px solid rgb(255 255 255 / .86);
+  border-bottom: 1px solid rgb(255 255 255 / .49);
+  background: radial-gradient(ellipse at 50% 10%, rgb(255 255 255 / .47), transparent 43%);
+}
+.theme-switch__lens::after {
+  content: "";
+  position: absolute;
+  width: 54%;
+  height: 14%;
+  top: 8%;
+  left: 13%;
+  transform: rotate(-12deg);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .65);
+  filter: blur(1.2px);
+}
+.theme-switch__glint {
+  position: absolute;
+  inset: -25% 28%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .87), transparent);
+  transform: translateX(-150%) rotate(-23deg);
   pointer-events: none;
 }
 .theme-switch__option {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   height: 100%;
@@ -202,25 +252,28 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 .theme-switch__option:hover { color: var(--text-primary); }
-.theme-switch__icon { width: 19px; height: 19px; }
+.theme-switch__icon { width: 20px; height: 20px; }
 .theme-switch[data-ready="true"] [data-theme-option="light"][aria-pressed="true"],
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-switch[data-ready="false"] [data-theme-option="light"] {
-  color: #71440c;
+  color: #263e59;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / .7));
 }
 .theme-switch[data-ready="true"] [data-theme-option="dark"][aria-pressed="true"],
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-switch[data-ready="false"] [data-theme-option="dark"] {
-  color: #f0f7ff;
+  color: #f5fbff;
+  filter: drop-shadow(0 1px 2px rgb(7 25 53 / .73));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .theme-switch[data-ready="true"] .theme-switch__thumb { transition: transform 440ms cubic-bezier(.22, .92, .3, 1.05), background 260ms ease, box-shadow 260ms ease; }
-  .theme-switch__option { transition: color 180ms ease; }
-  .theme-switch__icon { transition: transform 300ms cubic-bezier(.22, .92, .3, 1.05); }
+  .theme-switch[data-ready="true"] .theme-switch__thumb { transition: transform 610ms cubic-bezier(.18,.85,.22,1.08); }
+  .theme-switch__option { transition: color 240ms ease; }
+  .theme-switch__icon { transition: transform 330ms cubic-bezier(.22,.92,.3,1.05); }
   .theme-switch__option[aria-pressed="true"] .theme-switch__icon { transform: scale(1.08); }
+  .theme-switch__option:active .theme-switch__icon { transform: scale(.90); }
 }
 @media (forced-colors: active) {
   .theme-switch { border: 1px solid ButtonText; background: ButtonFace; box-shadow: none; }
-  .theme-switch__thumb { display: none; }
-  .theme-switch[data-ready="true"] .theme-switch__option[aria-pressed="true"] { color: HighlightText; background: Highlight; }
+  .theme-switch__track, .theme-switch__thumb { display: none; }
+  .theme-switch[data-ready="true"] .theme-switch__option[aria-pressed="true"] { color: HighlightText; background: Highlight; filter: none; }
 }
 
 /* Public-facing identity: deep, atmospheric backgrounds and restrained glass surfaces. */
@@ -381,4 +434,112 @@ body:has(.lab-drawer[open]) { overflow: hidden; }
   .lab-nav-link--active::before { background: HighlightText; }
   .lab-dashboard-hero__art { display: none; }
   .lab-metric-icon { border: 1px solid ButtonText; }
+}
+
+
+/* Sign-in choreography. The original robotics artwork is a shared element, not replaced. */
+.lab-auth-scene {
+  position: relative;
+  background-image:
+    radial-gradient(ellipse at 81% 32%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 46%),
+    radial-gradient(ellipse at 15% 72%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 39%);
+}
+.lab-auth-scene::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 72px 0 0;
+  background-image: linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 68% 35%, black, transparent 68%);
+  pointer-events: none;
+}
+.lab-auth-card {
+  position: relative;
+  border-color: color-mix(in srgb, var(--border-subtle) 70%, var(--accent) 27%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 24px 76px rgb(0 0 0 / .13);
+}
+.lab-auth-card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: inset(0 round 26px);
+  overflow: hidden;
+}
+.lab-auth-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -42% 0;
+  opacity: 0;
+  background: linear-gradient(120deg, transparent 38%, color-mix(in srgb, var(--accent) 10%, transparent) 48%, rgb(255 255 255 / .12) 51%, transparent 64%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-signin-trigger { transition: transform 220ms cubic-bezier(.2,.8,.25,1), box-shadow 220ms ease, background-color 180ms ease, border-color 180ms ease; }
+  .lab-signin-trigger:active { transform: scale(.96); }
+  /* Fallback and direct-entry choreography, with a brief stagger rather than a blocking splash screen. */
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-kicker { animation: lab-auth-text 490ms 10ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-title { animation: lab-auth-title 650ms 60ms cubic-bezier(.2,.85,.23,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-description { animation: lab-auth-text 560ms 110ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-art { animation: lab-auth-art 770ms 40ms cubic-bezier(.19,.85,.25,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card { animation: lab-auth-card 720ms cubic-bezier(.19,.85,.23,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-heading { animation: lab-auth-text 540ms 110ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-card-form { animation: lab-auth-text 580ms 175ms cubic-bezier(.2,.8,.25,1) both; }
+  html:not([data-lab-auth-transition]) .lab-auth-scene:not([data-lab-native-arrival]) .lab-auth-security { animation: lab-auth-text 520ms 260ms cubic-bezier(.2,.8,.25,1) both; }
+  .lab-auth-card-sheen::after { animation: lab-auth-sheen 950ms 100ms cubic-bezier(.2,.7,.25,1) both; }
+  @keyframes lab-auth-text { from { opacity: .2; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes lab-auth-title { from { opacity: .2; transform: translateY(20px); clip-path: inset(0 0 82% 0); } to { opacity: 1; transform: translateY(0); clip-path: inset(0 -10px -8px 0); } }
+  @keyframes lab-auth-art {
+    from { opacity: .24; transform: perspective(1100px) translateX(70px) scale(.9) rotateY(-9deg); }
+    to { opacity: 1; transform: perspective(1100px) translateX(0) scale(1) rotateY(0); }
+  }
+  @keyframes lab-auth-card {
+    from { opacity: .18; transform: perspective(1100px) translate(28px,16px) scale(.96) rotateY(5deg); }
+    to { opacity: 1; transform: perspective(1100px) translate(0,0) scale(1) rotateY(0); }
+  }
+  @keyframes lab-auth-sheen {
+    0% { transform: translateX(-120%); opacity: 0; }
+    26% { opacity: .8; }
+    75% { opacity: .35; }
+    100% { transform: translateX(120%); opacity: 0; }
+  }
+  /* Native shared-element transitions progressively enhance browsers that support them. */
+  html[data-lab-auth-transition] .lab-shared-art { view-transition-name: lab-auth-art; }
+  html[data-lab-auth-transition] .lab-auth-card { view-transition-name: lab-signin-card; }
+  html[data-lab-auth-transition] .lab-public-header { view-transition-name: lab-auth-header; }
+  html[data-lab-auth-transition]::view-transition-group(lab-auth-art) {
+    animation-duration: 720ms;
+    animation-timing-function: cubic-bezier(.2,.85,.24,1);
+  }
+  html[data-lab-auth-transition]::view-transition-group(lab-auth-header) { animation-duration: 500ms; }
+  html[data-lab-auth-transition]::view-transition-old(root) {
+    animation: lab-auth-old-root 320ms ease both;
+  }
+  html[data-lab-auth-transition]::view-transition-new(root) {
+    animation: lab-auth-new-root 590ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  html[data-lab-auth-transition]::view-transition-new(lab-signin-card) {
+    animation: lab-auth-card 720ms cubic-bezier(.19,.85,.23,1) both;
+  }
+  @keyframes lab-auth-old-root { to { opacity: 0; } }
+  @keyframes lab-auth-new-root { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .lab-auth-scene::before, .lab-auth-card-sheen { display: none; }
+  .lab-auth-kicker, .lab-auth-title, .lab-auth-description, .lab-auth-art,
+  .lab-auth-card, .lab-auth-card-heading, .lab-auth-card-form, .lab-auth-security { animation: none !important; }
+  .theme-switch__thumb, .theme-switch__icon { transition: none !important; }
+}
+
+/* Actual authenticated arrival; no artificial wait before the real session is used. */
+@media (prefers-reduced-motion: no-preference) {
+  .lab-signin-submit { transition: transform 180ms ease, background-color 180ms ease, box-shadow 220ms ease; }
+  .lab-signin-submit:active { transform: scale(.98); }
+  .lab-dashboard > .lab-dashboard-hero { animation: lab-workspace-arrive 550ms cubic-bezier(.19,.85,.23,1) both; }
+  .lab-dashboard > section:not(.lab-dashboard-hero) { animation: lab-auth-text 470ms 85ms cubic-bezier(.2,.8,.25,1) both; }
+  @keyframes lab-workspace-arrive {
+    from { opacity: .45; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
 }

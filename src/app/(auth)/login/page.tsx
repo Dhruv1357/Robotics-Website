@@ -45,8 +45,8 @@ export default async function LoginPage({
     (host === "localhost:3000" || host === "127.0.0.1:3000");
 
   return (
-    <Card className="rounded-[22px] border-0 bg-transparent shadow-none">
-      <CardHeader>
+    <Card data-auth-page-ready className="rounded-[22px] border-0 bg-transparent shadow-none">
+      <CardHeader className="lab-auth-card-heading">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Welcome back.
         </h1>
@@ -54,7 +54,7 @@ export default async function LoginPage({
           {localTestMode ? "Try the real workspace using a disposable local test account." : "Sign in with your verified college account to access your lab workspace."}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="lab-auth-card-form">
         {showLocalTestShortcut ? (
           <div className="mb-5 rounded-xl border border-accent/30 bg-accent/8 p-3.5">
             <p className="flex items-center gap-2 text-sm font-semibold"><FlaskConical className="size-4 text-accent" aria-hidden="true" /> Testing before college sign-in?</p>
