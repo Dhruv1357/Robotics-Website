@@ -6,13 +6,14 @@ import { getBrandingSettings } from "@/services/auth.service";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { LabIllustration } from "@/components/layout/LabIllustration";
 import { AnimatedSignInLink } from "@/components/layout/AnimatedSignInLink";
+import { EquipmentSchematic, type EquipmentSchematicKind } from "@/components/layout/EquipmentSchematic";
 
 export const dynamic = "force-dynamic";
 
-const FEATURES = [
-  { Icon: Cpu, label: "Equipment catalog", description: "Explore the lab’s robotics components and equipment, with clear tracking and verification status." },
-  { Icon: Box, label: "Organized storage", description: "Keep storage boxes and their physical locations organized without guessing unknown quantities." },
-  { Icon: ShieldCheck, label: "Verified access", description: "Secure college sign-in and dedicated workspaces for members, coordinators and administrators." },
+const FEATURES: { Icon: typeof Cpu; label: string; description: string; schematic: EquipmentSchematicKind }[] = [
+  { Icon: Cpu, schematic: "controller", label: "Equipment catalog", description: "Explore the lab’s robotics components and equipment, with clear tracking and verification status." },
+  { Icon: Box, schematic: "storage", label: "Organized storage", description: "Keep storage boxes and their physical locations organized without guessing unknown quantities." },
+  { Icon: ShieldCheck, schematic: "identity", label: "Verified access", description: "Secure college sign-in and dedicated workspaces for members, coordinators and administrators." },
 ];
 
 export default async function HomePage() {
@@ -44,7 +45,7 @@ export default async function HomePage() {
 
       <main className="mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:px-8 lg:pt-24">
         <section aria-labelledby="hero-title" className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <div className="lab-hero-enter space-y-7">
+          <div className="lab-hero-enter lab-home-copy space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1.5 text-xs font-medium text-accent">
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_9px_currentColor]" aria-hidden="true" />
               College robotics workspace
@@ -72,11 +73,11 @@ export default async function HomePage() {
           <div className="lab-art-enter min-w-0">
             <div className="lab-hero-frame lab-shared-art">
               <LabIllustration id="home-diagram" />
+            </div>
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-3 text-[10px] font-medium tracking-[.12em] text-muted sm:px-4 sm:text-xs">
                 <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5 text-accent" aria-hidden="true" /> Precision in every detail</span>
                 <span className="hidden font-mono uppercase sm:inline">Robotics / 01</span>
               </div>
-            </div>
           </div>
         </section>
 
@@ -89,13 +90,16 @@ export default async function HomePage() {
             <p className="text-sm text-muted">Designed for real laboratory operations.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            {FEATURES.map(({ Icon, label, description }, index) => (
+            {FEATURES.map(({ Icon, label, description, schematic }, index) => (
               <article key={label} className="lab-glass lab-feature rounded-[22px] p-5 sm:p-6">
                 <div className="mb-4 flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-xl border border-accent/25 bg-accent/10 text-accent">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-xs tracking-widest text-muted" aria-hidden="true">0{index + 1}</span>
+                  <div className="flex items-start gap-2 text-accent" aria-hidden="true">
+                    <EquipmentSchematic kind={schematic} />
+                    <span className="mt-1.5 font-mono text-[10px] tracking-widest text-muted">0{index + 1}</span>
+                  </div>
                 </div>
                 <h3 className="text-base font-semibold tracking-tight">{label}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>

@@ -51,12 +51,12 @@ export default async function LoginPage({
           Welcome back.
         </h1>
         <CardDescription>
-          {localTestMode ? "Try the real workspace using a disposable local test account." : "Sign in with your verified college account to access your lab workspace."}
+          {localTestMode ? "Try the full workspace with a disposable local account. College SSO is pending." : "Sign in with your verified college account to access your lab workspace."}
         </CardDescription>
       </CardHeader>
       <CardContent className="lab-auth-card-form">
         {showLocalTestShortcut ? (
-          <div className="mb-5 rounded-xl border border-accent/30 bg-accent/8 p-3.5">
+          <div className="mb-4 rounded-xl border border-accent/30 bg-accent/8 p-3">
             <p className="flex items-center gap-2 text-sm font-semibold"><FlaskConical className="size-4 text-accent" aria-hidden="true" /> Testing before college sign-in?</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">Open the separate local test site to use the full dashboard with disposable accounts.</p>
             <a href="http://127.0.0.1:3417/login" className="lab-primary-action mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent-hover">
@@ -65,9 +65,9 @@ export default async function LoginPage({
           </div>
         ) : null}
         {localTestMode ? (
-          <div className="mb-5 rounded-xl border border-accent/30 bg-accent/8 p-3.5">
+          <div className="mb-4 rounded-xl border border-accent/30 bg-accent/8 p-3">
             <p className="text-sm font-semibold">Local test accounts</p>
-            <p className="mt-1 text-xs text-muted">Choose an email below and use the development sign-in form. Leave the optional fields blank.</p>
+            <p className="mt-1 text-xs text-muted">Choose an email below. No password needed.</p>
             <ul className="mt-3 space-y-1.5 text-xs">
               <li><span className="font-semibold">Administrator:</span> <span className="font-mono text-accent">admin@robotics.test</span></li>
               <li><span className="font-semibold">Coordinator:</span> <span className="font-mono text-accent">coordinator@robotics.test</span></li>
@@ -78,6 +78,7 @@ export default async function LoginPage({
         <LoginForm
           oidcConfigured={isOidcConfigured()}
           devAuthEnabled={devAuthEnabled}
+          localTestMode={localTestMode}
           allowedDomains={authSettings.allowedEmailDomains}
           initialError={params.authError ?? null}
         />

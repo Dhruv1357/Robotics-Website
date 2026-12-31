@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Smooth Sign-in & Dashboard Motion (2026-12-31)
+- Sequenced outgoing/incoming text, matched the complete artwork frame during the native morph and avoided duplicate theme snapshots.
+- Switched the rover and bar to fractional transform-only movement; added a bounded, real-dashboard-ready dissolve after 100%. Compact local test form avoids unnecessary scrolling.
+- Verified actual screen recording and intermediate browser frames, light/dark Member/Admin authentication, failure/logout and 390px mobile. All 76 tests, lint, typecheck and isolated production build passed.
+
+## [Unreleased] - Credential-only Robotics Rover Progress (2026-12-31)
+- Restored the immediate shared-element homepage-to-login artwork morph. Local test and college-provider links navigate without an artificial loading delay.
+- Actual credential submission displays an original miniature rover with turning wheels, numeric progress and a synchronized bar over 2 seconds for fast successful requests. Never reaches 100% before real authentication; rejected requests clear immediately. Reduced motion parks the rover.
+- Browser-verified light/dark, actual local Member sign-in/logout and rejected credentials; 73 tests, lint, typecheck and isolated production build passed. No authentication or database changes.
+
+## [Superseded entry loading] - Robotics Identity & Sign-in Entry Progress (2026-12-31)
+- Added a visible ~1.6-second preparation progress at both homepage Sign in CTAs and the local test shortcut, with the existing native/artwork reveal afterward; future college-provider redirect receives the same presentation. Actual sign-in confirms only after server success, and errors clear immediately.
+- Added original controller, storage and secure-access schematic illustrations, circuit trace backgrounds and circuit-inspired progress card; exact robot-arm hero and approved theme transition retained.
+- Verified desktop/mobile entry, real local Member sign-in/logout, failure behavior and all 72 unit tests, lint, typecheck and production build. No auth/security changes.
+
 ## [Unreleased] - Golden Lens & Sign-in Progress (2026-12-31)
 - Restored a shared golden light-mode lens, retaining the dark silver-blue material and elastic motion.
 - Added an animated glass verification and confirmation progress card to the actual test sign-in form. Fast success presents for about 1.6 seconds; refuses immediately on real errors and skips presentation delay with reduced motion. Existing server authentication and real workspace unchanged.

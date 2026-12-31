@@ -26,7 +26,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </div>
       </header>
 
-      <main className="lab-auth-main relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-9 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_0.88fr] lg:gap-16 lg:py-10">
+      <main className="lab-auth-main relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-9 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_0.88fr] lg:gap-16 lg:py-8">
         <aside className="lab-auth-intro hidden min-w-0 space-y-5 lg:block" aria-label="Robotics lab introduction">
           <p className="lab-auth-kicker text-xs font-semibold uppercase tracking-[.19em] text-accent">Your lab workspace</p>
           <h2 className="lab-auth-title text-4xl font-bold leading-tight tracking-[-.045em] xl:text-5xl">Your next build<br /><span className="lab-title-accent">starts here.</span></h2>
