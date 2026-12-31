@@ -136,3 +136,49 @@
 - **Reason:** Database-level constraints guarantee non-negative stock, exact `BorrowingItem` accounting (`outstandingQuantity = quantityIssued - quantityReturned - quantityDamaged - quantityLost`), and mathematical prevention of concurrent duplicate asset checkouts.
 - **Alternatives Considered:** Application-only validation checks without SQL `CHECK` constraints or partial unique indexes.
 - **Consequences:** All stock-mutating services in Phases 3–5 must operate inside `prisma.$transaction` and maintain `Equipment` summary counters atomically alongside `StorageLocation` / `Asset` rows.
+
+---
+
+## ADR-014: Multi-Provider Email Delivery Architecture (Resend Primary, Brevo Fallback)
+- **Status:** Accepted (Deferred for Implementation — Future Notifications Phase; NOT implemented in Phase 2)
+- **Date:** 2026-12-29
+- **Context:** In the future Notifications phase (Phase 6), automated emails (overdue reminders, request/return updates, and administrative alerts) must be reliable, cost-effective (supporting free or low-cost tiers), and resilient to single-provider outages, quota exhaustion, or rate limits without locking notification business logic to one vendor. Previously `ADR-007` referenced only Resend as a single email adapter.
+- **Chosen Solution:** Adopt a **provider-independent, multi-provider email delivery architecture**:
+  1. **Provider-Independent Interface:** Define a canonical email service interface (e.g., `EmailProvider` / `EmailMessage` / `EmailSendResult`) decoupling notification business logic and reminder scheduling from vendor SDKs and APIs.
+  2. **Separate Provider Adapters:** Implement each provider in an isolated adapter module:
+     - **Primary provider:** **Resend**
+     - **Fallback provider:** **Brevo** (formerly Sendinblue)
+     - **Future providers:** Additional adapters (e.g., Postmark, SES, SMTP) can be registered without modifying notification business logic.
+  3. **Configurable Priority & Failover:** Order providers and failover rules via server-side configuration (e.g., `EMAIL_PROVIDER_ORDER=resend,brevo`), allowing priority changes, disabling a provider, or adding new providers without code rewrites in callers.
+  4. **Error Classification Before Retry/Failover:** Classify every provider response into normalized error categories before deciding whether to retry, switch providers, or stop:
+     - *Failover / Retryable:* authentication/configuration failures on a single provider (alerting admins and failing over to a healthy secondary provider where valid), rate limits (`429`), temporary server errors (`5xx`), network timeouts, and provider outages.
+     - *Permanent Non-Retryable:* invalid recipient address, suppressed/bounced recipient, malformed payload, or policy/content rejections — **must NOT be retried through another provider**.
+  5. **Idempotency & Duplicate Prevention:** Attach deterministic idempotency keys per logical notification event and persist delivery state (`PENDING`, `SENT`, `FAILED_RETRYABLE`, `FAILED_PERMANENT`, `SUPPRESSED`) before/after dispatch so retries or failovers never send duplicate emails.
+  6. **Provider-Specific Delivery Logs:** Record per-attempt delivery logs including provider name, provider message ID, classified error category, sanitized failure message, HTTP status, attempt number, and timestamps (without logging secrets or unnecessary PII).
+  7. **Secret Hygiene:** Store all API keys strictly in server-side environment variables (e.g., `RESEND_API_KEY`, `BREVO_API_KEY`); never expose keys to browser/client bundles or commit them to Git.
+  8. **Configurable Quotas & Restrictions:** Keep per-provider daily/monthly quotas, rate limits, sender-domain requirements, and free/low-cost tier constraints configurable so failover triggers predictably before exhausting quotas.
+- **Reason:** Eliminates single-vendor lock-in, protects critical lab notifications during outages or free-tier quota limits, prevents duplicate emails or wasted retries on invalid recipients, and preserves low operating cost for a student robotics club.
+- **Alternatives Considered:** Single-provider coupling to Resend only; direct SMTP coupling inside reminder handlers; retrying all errors blindly across providers (causes duplicate deliveries and reputation damage on bounced recipients).
+- **Consequences:** No email SDKs, adapters, or sending logic are implemented during Phase 2. Implementation begins only when the future Notifications phase (Phase 6) is explicitly approved. `ADR-007`'s return-policy separation remains unchanged; its Resend-only email note is extended by this ADR.
+
+---
+
+## ADR-015: Updated Permanent Project Root (`~/Projects/Robotics Website/`)
+- **Status:** Accepted (Updates path recorded in `ADR-008`, preserving `ADR-008` history)
+- **Date:** 2026-12-29
+- **Context:** After initial Phase 1 setup documented in `ADR-008` (`/Users/macair/Desktop/Robotics Website/`), the repository was moved locally by the user to `/Users/macair/Projects/Robotics Website/`.
+- **Chosen Solution:** `/Users/macair/Projects/Robotics Website/` (`~/Projects/Robotics Website/`) is now the permanent, exclusive working root for source code, documentation, tracking files, tests, `handoff/`, and local Git history.
+- **Reason:** Keeps path documentation accurate while preserving the original `ADR-008` entry intact for auditability.
+- **Alternatives Considered:** Overwriting `ADR-008` in place (rejected per append-only ADR policy).
+- **Consequences:** All future sessions and commands operate solely inside `/Users/macair/Projects/Robotics Website/`.
+
+---
+
+## ADR-016: Mandatory Verified Identity and Serializable First-Admin Provisioning
+- **Status:** Accepted during Phase 2 stabilization; live college OIDC integration still pending provider confirmation.
+- **Date:** 2026-12-30
+- **Context:** The previous Phase 2 verification did not execute authenticated HTTP CRUD via Prisma. The bootstrap read-before-write check used default transaction isolation, OIDC discovery/expiry and userinfo binding needed stricter validation, and the UI exposed a verification toggle even though protected sessions require verified email.
+- **Chosen Solution:** Use a Serializable first-admin transaction (one successful concurrent provisioning; subsequent attempts fail); require exactly `NODE_ENV=development` and `ENABLE_DEV_AUTH=true` with non-production `VERCEL_ENV` for dev login. Require verified email for all sign-ins, reject conflicting OIDC subject/email bindings, bind preprovisioned accounts conditionally, pin discovery issuer to the configured issuer, require ID-token expiry/subject/nonce, and accept userinfo verification only for the same subject/email. A saved empty allowed domain list or a failed database policy read fails closed for non-admin sign-ins. Never disable mandatory email verification via settings. No schema changes or provider-specific credentials introduced.
+- **Reason:** Prevent duplicate first-admin provisioning, accidental development auth exposure, ambiguous identity linking, and fail-open policy behavior while keeping provider independence and the existing architecture.
+- **Verification:** Two concurrent CLI provisioning attempts yielded exactly one Admin; subsequent provisioning was refused. 62 live Phase 2 HTTP/database assertions passed against verified Neon `dev` `br-noisy-glade-bijuncis`; temporary records cleaned. Mock provider regression tests and the built standalone production server's 403 dev-login response passed.
+- **Consequences:** College OIDC issuer/client/credential and identity claims must still be confirmed. Real first-admin setup is deferred until authorized; local env secret and safe defaults remain Git-ignored. Work on `Dhruv` and do not push without explicit approval. This extends ADR-011 and ADR-012 without removing their history.

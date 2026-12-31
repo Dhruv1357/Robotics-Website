@@ -28,9 +28,6 @@ export function SystemSettingsForm({
   const [domainsText, setDomainsText] = React.useState(
     initialSettings.auth.allowedEmailDomains.join(", ")
   );
-  const [requireVerification, setRequireVerification] = React.useState(
-    initialSettings.auth.requireEmailVerification
-  );
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [saved, setSaved] = React.useState<string | null>(null);
@@ -59,7 +56,7 @@ export function SystemSettingsForm({
           },
           auth: {
             allowedEmailDomains,
-            requireEmailVerification: requireVerification,
+            requireEmailVerification: true,
           },
         }),
       });
@@ -177,16 +174,15 @@ export function SystemSettingsForm({
                 onChange={(e) => setDomainsText(e.target.value)}
               />
               <p className="text-xs text-muted">
-                Fail-closed: if empty and no environment fallback is set,
-                non-admin logins are rejected.
+                Fail-closed: an empty saved domain list rejects non-admin logins.
               </p>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-elevated/40 p-3 text-sm">
+            <label className="flex items-start gap-3 rounded-lg border border-border bg-elevated/40 p-3 text-sm">
               <input
                 type="checkbox"
-                checked={requireVerification}
-                onChange={(e) => setRequireVerification(e.target.checked)}
+                checked
+                disabled
                 className="mt-1 h-4 w-4 accent-accent"
               />
               <span>
@@ -194,8 +190,7 @@ export function SystemSettingsForm({
                   Require verified college email claim
                 </span>
                 <span className="block text-xs text-muted">
-                  Recommended. Rejects OIDC sign-ins whose identity provider
-                  has not verified the user&apos;s email address.
+                  Required for every account. This protection cannot be disabled.
                 </span>
               </span>
             </label>

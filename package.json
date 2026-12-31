@@ -11,11 +11,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "prisma generate",
-    "db:validate": "prisma validate",
-    "db:migrate:dev": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "bootstrap:admin": "tsx scripts/bootstrap-admin.ts"
+    "db:generate": "node --env-file-if-exists=.env.local node_modules/prisma/build/index.js generate",
+    "db:validate": "node --env-file-if-exists=.env.local node_modules/prisma/build/index.js validate",
+    "db:migrate:status": "node --env-file-if-exists=.env.local node_modules/prisma/build/index.js migrate status",
+    "db:migrate:dev": "node --env-file-if-exists=.env.local node_modules/prisma/build/index.js migrate dev",
+    "db:migrate:deploy": "node --env-file-if-exists=.env.local node_modules/prisma/build/index.js migrate deploy",
+    "bootstrap:admin": "node --env-file-if-exists=.env.local --import tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",

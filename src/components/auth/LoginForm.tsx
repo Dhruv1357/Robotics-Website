@@ -83,10 +83,10 @@ export function LoginForm({
         <div className="flex items-center justify-between gap-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
             <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
-            <span>College Single Sign-On (OIDC)</span>
+            <span>College sign-in</span>
           </span>
           {allowedDomains.length > 0 ? (
-            <span className="font-mono text-[11px] text-muted">
+            <span className="min-w-0 break-words text-right font-mono text-[11px] text-muted">
               {allowedDomains.join(", ")}
             </span>
           ) : null}
@@ -95,7 +95,7 @@ export function LoginForm({
         {oidcConfigured ? (
           <a
             href="/api/auth/oidc/login"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+            className="lab-primary-action inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             <span>Continue with College SSO</span>
@@ -103,15 +103,10 @@ export function LoginForm({
         ) : (
           <div className="rounded-lg border border-warning/40 bg-warning/10 p-3.5 text-xs text-muted">
             <p className="font-medium text-foreground">
-              College OIDC Provider Pending Configuration
+              College sign-in is not available yet
             </p>
-            <p className="mt-1">
-              Set <code className="font-mono">OIDC_ISSUER</code>,{" "}
-              <code className="font-mono">OIDC_CLIENT_ID</code>,{" "}
-              <code className="font-mono">OIDC_CLIENT_SECRET</code>, and{" "}
-              <code className="font-mono">SESSION_SECRET</code> in{" "}
-              <code className="font-mono">.env.local</code> once your college
-              identity provider is confirmed.
+            <p className="mt-1 leading-relaxed">
+              Secure college account access is pending configuration. Please contact your lab administrator for access.
             </p>
           </div>
         )}

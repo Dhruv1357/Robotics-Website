@@ -1,6 +1,6 @@
 # Robotics Lab Management System — Project To-Do & Phase Checklist
 
-> **Project Root:** `/Users/macair/Desktop/Robotics Website/`
+> **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, moved from Desktop per `ADR-008` history)
 > **Branding Placeholder:** `"Robotics Lab"` (configurable in Admin Settings)
 > **Intended College Domain:** `pwioi.com` (configurable in `SystemSetting: auth` / `ALLOWED_EMAIL_DOMAINS`)
 > **Inventory Rule:** Keep inventory empty until real data is entered through the Admin Dashboard. Never invent production inventory, box numbers, or member details.
@@ -22,40 +22,53 @@
 - [x] Implement DB-backed HTTP-only `__session` cookie management with revocation (`src/lib/auth/session.ts`, `/api/auth/logout`, `/api/auth/me`)
 - [x] Implement strictly isolated development-only auth (`src/lib/auth/dev-auth.ts`, `/api/auth/dev-login`) disabled in production
 - [x] Migrate first-admin bootstrap strictly to protected one-time CLI (`scripts/bootstrap-admin.ts`; removed public `/api/admin/bootstrap`)
-- [x] Update `.env.example`, `/api/health`, `/login`, `/register`, unit tests (5 files / 21 tests), ADRs (`ADR-010`..`ADR-013`), and docs
-- [x] Run `typecheck`, `lint`, `test`, and `build` with zero errors
-- [x] Link Neon project `curly-hat-22770908` (`org-restless-sky-97821215`), configure Neon MCP server + `.agents/skills/` (`neon`, `neon-postgres`, `postgres-best-practices`), align `prisma/schema.prisma` to `DATABASE_URL_UNPOOLED`, and verify live Neon connectivity via `prisma migrate status`
-- [x] Create Neon `dev` branch (`br-gentle-unit-bify8t0g`) from `production`, point `.env.local` to `dev` pooled/unpooled URLs, deploy `0001_init` to `dev` only (`17` tables, `6` `CHECK` constraints, `64` indexes verified), confirm `production` untouched (`0` tables), and verify `.env.local` / `.neon` Git exclusions
-- [ ] **Pending App Auth & Admin Bootstrap:** Set `SESSION_SECRET` / `ALLOWED_EMAIL_DOMAINS` (`pwioi.com`) / `ENABLE_DEV_AUTH` in `.env.local`, and run `npm run bootstrap:admin` against `dev` when ready (keep `production` unmigrated until Phase 2+ / production promotion)
+- [x] Update `.env.example`, `/api/health`, `/login`, `/register`, unit tests, ADRs (`ADR-010`..`ADR-013`), and docs
+- [x] Link Neon project `curly-hat-22770908` (`org-restless-sky-97821215`), configure Neon MCP server + `.agents/skills/`, and align `prisma/schema.prisma` to `DATABASE_URL_UNPOOLED`
+- [x] Recreate Neon `dev` branch (`br-noisy-glade-bijuncis`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), update `.env.local`, deploy `0001_init` to `dev` only (`17` tables, `64` indexes, `34` FKs, `6` `CHECK` constraints, `BorrowingItem_active_asset_unique_idx`), confirm `production` untouched (`0` tables), and verify `.env.local` / `.neon` Git exclusions
+- [x] **Local authentication readiness:** Configure missing `SESSION_SECRET`, `ALLOWED_EMAIL_DOMAINS=pwioi.com`, and safe `ENABLE_DEV_AUTH=false` in ignored `.env.local`; verify the first-admin CLI on disposable development accounts, one-winner concurrent bootstrap, re-bootstrap lock, and production dev-auth rejection.
+- [ ] **Real College SSO & Administrator:** Confirm issuer/client credentials/redirect URI and provider claims; provision the actual first administrator only when the user identifies the account and confirms the target environment. Production remains unmigrated.
 
 ### Ongoing Documentation Maintenance (Every Session)
 - [x] Keep root-level tracking docs (`PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`) authoritative and synchronize `handoff/` copies after every session's updates (`ADR-009`)
+- [x] Document future multi-provider email architecture (`ADR-014`: Resend primary, Brevo fallback, extensible adapters, error classification, idempotency, delivery logs, env-only keys, configurable quotas) — **not implemented in Phase 2**
 
 ---
 
 ## Phase 2: Application Shell and Basic Management
-- [ ] **Application Shell & Role-Based Navigation**
-  - [ ] Align `AppShell` navigation items with Member, Coordinator, and Admin MVP workflows
-  - [ ] Real-DB Member, Coordinator, and Admin dashboards (empty-state safe, zero fake stats)
-- [ ] **User & Role Management**
-  - [ ] Member profile view/edit (`GET/PATCH /api/users/me`, `/members/profile`)
-  - [ ] Coordinator/Admin member directory (`GET /api/users`, `/members`)
-  - [ ] Admin role & status management (`PATCH /api/users/[id]/role`, `PATCH /api/users/[id]/status`, `/admin/users`, audit logged)
-- [ ] **Categories Management**
-  - [ ] Category Zod schemas, service, and API (`GET/POST /api/categories`, `PATCH/DELETE /api/categories/[id]`, Admin-only writes)
-- [ ] **Equipment Catalog CRUD**
-  - [ ] Equipment Zod schemas & service supporting `trackingType` (`QUANTITY` | `INDIVIDUAL`), `stockVerified: false` default, and optional provider-independent `imageRef`
-  - [ ] `GET/POST /api/equipment` and `GET/PATCH /api/equipment/[id]`, `/inventory` catalog & detail UI
-- [ ] **Storage Boxes Management**
-  - [ ] StorageBox Zod schemas & service (`code`, `name`, `physicalLocation`, `description`, `notes`, `quantityVerificationStatus`)
-  - [ ] `GET/POST /api/storage-boxes` and `GET/PATCH /api/storage-boxes/[id]` (Admin & Coordinator writes, Member reads), `/storage` UI
-- [ ] **Admin System Settings**
-  - [ ] `GET/PATCH /api/admin/settings` for `branding` and `auth` (`allowedEmailDomains`, `pwioi.com`) + `/admin/settings` UI with `AuditLog`
-- [ ] Phase 2 unit/integration tests (`typecheck`, `lint`, `test`, `build`)
+- [x] **Application Shell & Role-Based Navigation** (`f1c3da4`)
+  - [x] Align `AppShell` navigation items with Member, Coordinator, and Admin MVP workflows
+  - [x] Real-DB Member, Coordinator, and Admin dashboards (empty-state safe, zero fake stats)
+- [x] **User & Role Management** (`d2ba813`)
+  - [x] Member profile view/edit (`GET/PATCH /api/users/me`, `/members/profile`)
+  - [x] Coordinator/Admin member directory (`GET /api/users`, `/members`)
+  - [x] Admin role & status management (`PATCH /api/users/[id]/role`, `PATCH /api/users/[id]/status`, `/admin/users`, audit logged)
+- [x] **Categories Management** (`f79c6dd`)
+  - [x] Category Zod schemas, service, and API (`GET/POST /api/categories`, `PATCH/DELETE /api/categories/[id]`, Admin-only writes)
+- [x] **Equipment Catalog CRUD** (`c6da041`, combined with Storage Boxes before split request)
+  - [x] Equipment Zod schemas & service supporting `trackingType` (`QUANTITY` | `INDIVIDUAL`), `stockVerified: false` default, tracking-mode immutability once linked, and optional plain-text `imageRef`
+  - [x] `GET/POST /api/equipment` and `GET/PATCH /api/equipment/[id]`, `/inventory` & `/inventory/[id]` UI
+- [x] **Storage Boxes Management** (`c6da041`, combined with Equipment Catalog before split request)
+  - [x] StorageBox Zod schemas & service (`code`, `name`, `physicalLocation`, `description`, `notes`, `quantityVerificationStatus: UNVERIFIED` default)
+  - [x] `GET/POST /api/storage-boxes` and `GET/PATCH /api/storage-boxes/[id]` (Admin & Coordinator writes, Member reads), `/storage` & `/storage/[id]` UI
+- [x] **Admin System Settings** (`d2ba813`)
+  - [x] `GET/PATCH /api/admin/settings` for `branding` and `auth` (`allowedEmailDomains`, `pwioi.com`) + `/admin/settings` UI with `AuditLog`
+- [x] Phase 2 verification: `typecheck`, `lint`, `test` (9 files / 35 tests), `prisma validate`, `next build`, RBAC/CSRF audit, and live Neon `dev` SQL CRUD + constraint verification (`0` rows left after cleanup)
+- [x] **Phase 2 stabilization (2026-12-30):** Confirm active Neon `dev` branch and both endpoint mappings; IPv4/IPv6 SSLRequest, pooled/direct Prisma SELECT 1, `npm run db:migrate:status`, 62 real HTTP/auth/CRUD/RBAC/dashboard/audit checks and complete temporary-data cleanup passed.
+- [x] Harden verified email, OIDC issuer/expiry/userinfo subject and account binding, fail-closed domains, strict development-only auth, and serializable first-admin bootstrap (ADR-016).
+- [x] Final verification: typecheck, lint, 11 test files / 45 tests, `npm run db:validate`, `npm run db:migrate:status`, isolated `npm run build`, and standalone production dev-login 403 with the flag true and no database configured.
+- [x] Commit stabilization locally on `Dhruv` only; synchronize five handoff files. No GitHub push.
+- [ ] Actual college OIDC integration remains blocked on provider details and real administrator identity.
 
 ---
 
-## Phase 3: Inventory Management
+## UI polish (presentation only — separate from new phases)
+- [x] **Unit 1:** Premium glass Light/System/Dark switch and smooth theme transitions, redesigned homepage and authentication/onboarding views with original robotics schematic; test desktop, mobile and theme persistence.
+- [x] **Unit 1 follow-up:** Remove System option, refine Light/Dark glass control and migrate legacy preferences; polish public pages and shared surfaces; verify accessibility, persistence, mobile layout and regression tests.
+- [ ] Review Unit 1 and follow-up with Dhruv before pushing or starting another UI unit. Proposed next visual unit: dashboard and sidebar polish; inventory presentation changes remain later.
+
+---
+
+## Phase 3: Inventory Management (Awaiting Approval — Do Not Start Yet)
 - [ ] **Quantity-Based Stock Locations (`StorageLocation`)**
   - [ ] Initial stock verification and adjustments (`POST /api/equipment/[id]/adjust-stock`) enforcing `sum(StorageLocation.quantityAvailable) === Equipment.availableQty`
   - [ ] Transactional box-to-box transfers (`POST /api/storage-boxes/transfer`)
@@ -91,6 +104,13 @@
 ---
 
 ## Phase 6: Future Enhancements (Deferred Until Explicitly Approved)
+- [ ] **Multi-Provider Email Delivery & Notifications (`ADR-014` — DO NOT implement before Phase 6 approval):**
+  - [ ] Provider-independent email service interface
+  - [ ] Separate provider adapters: **Resend** (primary), **Brevo** (fallback), extensible future adapters
+  - [ ] Configurable provider priority, failover, and free/low-cost tier quotas/restrictions
+  - [ ] Normalized error classification (fail over on auth/config errors, `429`, `5xx`, timeouts, outages; do **not** retry permanent recipient/content errors through another provider)
+  - [ ] Idempotency keys, delivery state tracking, and provider-specific per-attempt delivery logs
+  - [ ] Server-side environment variable storage for all API keys (never exposed to browser or committed)
 - [ ] Automated email/SMS reminders & configurable reminder schedules
 - [ ] CSV bulk import/export & analytics dashboards
 - [ ] QR codes for storage boxes & individual assets

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function VerifyEmailPage() {
   return (
-    <Card>
+    <Card className="rounded-[22px] border-0 bg-transparent shadow-none">
       <CardHeader>
         <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 text-accent">
           <MailCheck className="h-5 w-5" aria-hidden="true" />
@@ -29,8 +29,8 @@ export default function VerifyEmailPage() {
       </CardHeader>
       <CardContent className="space-y-4">
         <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
-          <li>Open the verification email sent to your college inbox.</li>
-          <li>Click the confirmation link to verify your address.</li>
+          <li>Check your college identity provider&apos;s email verification instructions.</li>
+          <li>Complete verification with your college account.</li>
           <li>Return to the sign-in page and log in again.</li>
         </ol>
         <Link

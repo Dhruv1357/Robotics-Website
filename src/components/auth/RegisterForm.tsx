@@ -22,7 +22,7 @@ export function RegisterForm({
           />
           <div className="space-y-1.5">
             <p className="font-medium text-foreground">
-              Automatic Member Onboarding via College SSO
+              Your verified college account is your membership
             </p>
             <p>
               Accounts are provisioned automatically on your first verified
@@ -50,7 +50,7 @@ export function RegisterForm({
       {oidcConfigured ? (
         <a
           href="/api/auth/oidc/login"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
         >
           <KeyRound className="h-4 w-4" aria-hidden="true" />
           <span>Sign in &amp; Activate with College SSO</span>
@@ -58,7 +58,7 @@ export function RegisterForm({
       ) : (
         <Link
           href="/login"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
         >
           <span>Go to Sign in</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

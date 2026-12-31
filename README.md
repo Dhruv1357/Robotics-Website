@@ -14,32 +14,36 @@ A modular monolithic web application for managing a college robotics club's equi
 
 ## Quick Start (Local Development)
 
-1. **Install dependencies**
+1. **Install dependencies (Node.js 22+, verified on 22.19.0)**
    ```bash
    npm install
    ```
 
 2. **Configure environment variables**
    ```bash
-   cp .env.example .env.local
+   test -f .env.local || cp .env.example .env.local
    ```
-   Fill in your Neon PostgreSQL `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct — populated automatically by `neon init`), `SESSION_SECRET` (32+ random characters), `ALLOWED_EMAIL_DOMAINS` (intended domain: `pwioi.com`), and college OIDC credentials once confirmed. For local development without OIDC, you may explicitly set `ENABLE_DEV_AUTH=true` in `.env.local` (automatically blocked whenever `NODE_ENV=production`). Never commit `.env.local`.
+   Fill in your Neon PostgreSQL `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct — populated automatically by `neon init`), `SESSION_SECRET` (32+ random characters), `ALLOWED_EMAIL_DOMAINS` (intended domain: `pwioi.com`), and college OIDC credentials once confirmed. The current local environment already has safe authentication defaults; keep `ENABLE_DEV_AUTH=false` unless intentionally using localhost-only disposable development accounts. The flag cannot enable dev login unless `NODE_ENV=development` and `VERCEL_ENV` is not production. Never commit `.env.local` or print connection strings. Prisma CLI scripts and bootstrap load `.env.local` if present, while explicitly exported variables take precedence. Verify both database endpoints match the intended Neon `dev` branch before database operations.
 
-3. **Apply database migrations & generate Prisma Client**
+3. **Validate the development database and generate Prisma Client**
    ```bash
+   npm run db:migrate:status
    npm run db:generate
-   npm run db:migrate:deploy
    ```
+   The existing development branch has `0001_init` applied. Run `npm run db:migrate:deploy` only when a verified development database needs migrations and the operation is authorized. Do not migrate production during development.
 
-4. **Provision the first Administrator (CLI-only, one-time self-locking)**
+4. **Provision the first administrator (only after the real authorized email is confirmed)**
+   Confirm the target is the intended development database, validate migration status, keep production credentials out of the development environment, and replace the example with the authorized administrator's actual college email. OIDC identity must be verified by the college provider before real sign-in.
    ```bash
-   npm run bootstrap:admin -- --email admin@pwioi.com --domain pwioi.com
+   npm run bootstrap:admin -- --email authorized-admin@pwioi.com --domain pwioi.com --name "Lab Administrator"
    ```
+   Only shell/database-authorized operators can run this command; no public bootstrap API exists. A Serializable transaction prevents concurrent duplicate initial Admins, and further attempts are refused when any Admin exists. Do not run this with a fabricated permanent administrator or against production while testing. Temporary test Admins were removed after the Phase 2 smoke test; the real Admin is still pending.
 
 5. **Run development server**
    ```bash
-   npm run dev
+   npm run dev -- --hostname 127.0.0.1
    ```
+   For intentionally isolated disposable development sessions only, override `ENABLE_DEV_AUTH=true` for that process. Leave the default false, and never use against a database shared with production. Real college SSO cannot be tested until OIDC issuer/client details and claims are supplied.
 
 ## Verification & Database Commands
 
@@ -49,6 +53,7 @@ npm run lint
 npm run test
 npm run build
 npm run db:validate
+npm run db:migrate:status
 ```
 
 ## Documentation

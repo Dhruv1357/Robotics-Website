@@ -47,7 +47,7 @@ export async function updateSystemSettings(
 
   const normalizedAuth: AuthSettings = {
     allowedEmailDomains: normalizedDomains,
-    requireEmailVerification: input.auth.requireEmailVerification,
+    requireEmailVerification: true,
   };
 
   await prisma.$transaction(async (tx) => {

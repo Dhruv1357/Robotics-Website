@@ -83,7 +83,7 @@ export const updateSettingsSchema = z.object({
           .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, "Invalid college domain format.")
       )
       .min(0),
-    requireEmailVerification: z.boolean(),
+    requireEmailVerification: z.literal(true),
   }),
 });
 

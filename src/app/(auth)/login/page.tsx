@@ -34,14 +34,13 @@ export default async function LoginPage({
   }
 
   return (
-    <Card>
+    <Card className="rounded-[22px] border-0 bg-transparent shadow-none">
       <CardHeader>
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Sign in to your account
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Welcome back.
         </h1>
         <CardDescription>
-          Access equipment inventory, requests, and borrowing records with your
-          verified college account.
+          Sign in with your verified college account to access your lab workspace.
         </CardDescription>
       </CardHeader>
       <CardContent>

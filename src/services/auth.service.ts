@@ -60,16 +60,13 @@ export async function getAuthSettings(): Promise<AuthSettings> {
       : [];
 
     return {
-      allowedEmailDomains:
-        configuredDomains.length > 0 ? configuredDomains : envFallback,
-      requireEmailVerification:
-        typeof raw.requireEmailVerification === "boolean"
-          ? raw.requireEmailVerification
-          : true,
+      allowedEmailDomains: Array.isArray(raw.allowedEmailDomains) ? configuredDomains : envFallback,
+      requireEmailVerification: true,
     };
   } catch {
+    // A temporary database error must not broaden the allowed domain policy.
     return {
-      allowedEmailDomains: envFallback,
+      allowedEmailDomains: [],
       requireEmailVerification: true,
     };
   }
@@ -126,17 +123,25 @@ export async function authenticateVerifiedIdentity(
   }
 
   const authSettings = await getAuthSettings();
-  if (authSettings.requireEmailVerification && !identity.emailVerified) {
+  // A verified identity is mandatory, including the first administrator.
+  if (!identity.emailVerified) {
     throw new ForbiddenError(
       "Please verify your college email address before signing in."
     );
   }
 
-  const existingUser = await prisma.user.findFirst({
-    where: {
-      OR: [{ oidcSubject: identity.subject }, { email }],
-    },
-  });
+  const [subjectUser, emailUser] = await Promise.all([
+    prisma.user.findUnique({ where: { oidcSubject: identity.subject } }),
+    prisma.user.findUnique({ where: { email } }),
+  ]);
+  if (
+    (subjectUser && subjectUser.email !== email) ||
+    (emailUser?.oidcSubject && emailUser.oidcSubject !== identity.subject) ||
+    (subjectUser && emailUser && subjectUser.id !== emailUser.id)
+  ) {
+    throw new ForbiddenError("Authenticated identity does not match the existing account.");
+  }
+  const existingUser = subjectUser ?? emailUser;
 
   // Existing admins retain access even if domains change; non-admin logins enforce allowed college domains.
   if (existingUser?.role !== PrismaUserRole.ADMIN) {
@@ -185,9 +190,13 @@ export async function authenticateVerifiedIdentity(
     });
   } else {
     savedUser = await prisma.user.update({
-      where: { id: existingUser.id },
+      where: {
+        id: existingUser.id,
+        email,
+        OR: [{ oidcSubject: null }, { oidcSubject: identity.subject }],
+      },
       data: {
-        oidcSubject: existingUser.oidcSubject ?? identity.subject,
+        oidcSubject: identity.subject,
         emailVerified: existingUser.emailVerified || identity.emailVerified,
         ...(identity.picture && !existingUser.photoUrl
           ? { photoUrl: identity.picture }
@@ -336,5 +345,11 @@ export async function bootstrapFirstAdmin(
       email: adminUser.email,
       allowedDomains: domainsToSet,
     };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === "P2034" || error.code === "P2002")) {
+      throw new ConflictError("Concurrent administrator bootstrap detected. Recheck the current administrator before retrying.");
+    }
+    throw error;
   });
 }

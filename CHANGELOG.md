@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Public UI Refresh (2026-12-31)
+- Added an original liquid-glass theme selector; refined to two explicit Light/Dark positions at Dhruv’s request, with legacy System preference migration, animated colors, saved preference, cross-tab synchronization, reduced-motion support and high-contrast fallback.
+- Polished the responsive hero, framed illustration, header, feature cards and shared UI shapes; verified 44px theme touch targets and desktop/mobile switching.
+- Refreshed the homepage and sign-in/onboarding layout with original robotics artwork, responsive spacing, glass surfaces and clearer student-facing copy.
+- No changes to authentication logic, database, inventory, or implementation phases; local review only.
+
+## [Unreleased] - Phase 2 Stabilization (2026-12-30)
+- Verified local IPv4/IPv6 PostgreSQL connectivity, pooled/direct Prisma queries, and current Neon dev migration; prior P1001 no longer reproduced.
+- Verified 62 real application HTTP/database checks (RBAC, CRUD, bootstrap, audit, session revocation) and removed all temporary test data.
+- Hardened mandatory verified email, OIDC issuer/expiry/subject and userinfo binding, account linking, fail-closed domain policy, Serializable first-admin bootstrap, and development authentication isolation; fixed health phase indicator.
+- Updated Prisma CLI/first-admin scripts for Node 22 local environment loading; 45 unit tests across 11 files, typecheck, lint, Prisma validation/migration status and isolated production build passed. Built server rejected development login in production even when the flag was enabled.
+- No production database access or GitHub push; Phase 3 not started; real college OIDC metadata and first-admin identity remain pending.
+
 ## [0.2.0] - Phase 1 (Neon PostgreSQL, Prisma & OIDC Foundation)
 - Migrated persistence layer from Firebase/Firestore to Neon PostgreSQL + Prisma ORM (`prisma/schema.prisma`, `prisma/migrations/0001_init/migration.sql`) with database-level `CHECK` constraints and partial unique index locking for serialized active loans.
 - Replaced Firebase packages (`firebase`, `firebase-admin`) and config (`firebase.json`, `firestore.rules`, `firestore.indexes.json`) with server-only Prisma client (`src/lib/db/prisma.ts`) and `jose` OIDC/JWT verification.
