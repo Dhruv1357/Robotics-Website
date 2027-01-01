@@ -57,9 +57,12 @@ export interface EquipmentDetailDto extends EquipmentDto {
     id: string;
     assetTag: string;
     serialNumber: string | null;
-    condition: string;
-    status: string;
+    condition: "EXCELLENT" | "GOOD" | "FAIR" | "DAMAGED";
+    status: "UNVERIFIED" | "AVAILABLE" | "ISSUED" | "DAMAGED" | "LOST" | "UNDER_REPAIR" | "RETIRED";
     boxCode: string | null;
+    storageBoxId: string | null;
+    notes: string | null;
+    updatedAt: string;
   }>;
 }
 
@@ -179,6 +182,9 @@ export async function getEquipmentById(
       condition: asset.condition,
       status: asset.status,
       boxCode: asset.storageBox?.code ?? null,
+      storageBoxId: asset.storageBoxId,
+      notes: asset.notes,
+      updatedAt: asset.updatedAt.toISOString(),
     })),
   };
 }
@@ -363,6 +369,10 @@ export async function updateEquipment(
         }
       }
 
+      if (input.isActive === false && (existing.totalVerifiedQty > 0 || existing.availableQty > 0 || await tx.asset.count({ where: { equipmentId, status: { not: "RETIRED" } } }) > 0)) {
+        throw new ConflictError("Resolve stock and individual assets before deactivating the equipment.");
+      }
+
       const updated = await tx.equipment.update({
         where: { id: equipmentId },
         data: {
@@ -423,7 +433,7 @@ export async function updateEquipment(
       });
 
       return toEquipmentDto(updated);
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   } catch (error) {
     mapPrismaError(error, {
       unique: "Another equipment item already uses this name.",

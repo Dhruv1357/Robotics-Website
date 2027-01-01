@@ -3,7 +3,7 @@
 A modular monolithic web application for managing a college robotics club's equipment catalog, storage boxes, member borrowing, project allocations, returns, and administrative operations.
 
 > **Configurable Branding:** Uses `"Robotics Lab"` as a configurable placeholder until finalized by an administrator in system settings.
-> **Empty-Inventory Safe:** Ships with zero fabricated inventory, member, box, or borrowing data.
+> **Empty-Inventory Safe:** Production starts empty; optional synthetic inventory is available only in the isolated localhost test database.
 
 ## Tech Stack
 
@@ -31,6 +31,21 @@ Open **http://127.0.0.1:3417/login** (or use **Open local test sign-in** on the 
 No password or real college account is needed for these disposable, loopback-only identities. Sign out to switch roles. The test database retains intentional test changes across restarts; the launcher does not reset roles or erase data. Stop the test server with Ctrl+C when launched in your terminal. On Dhruv's Mac the loopback test app is currently running as a temporary user-session launch job so it remains available after chat turns; stop that job with `launchctl remove org.roboticslab.local-test`. After logout/reboot, start it again with `npm run dev:test`. Optionally stop the database with `npm run dev:test:stop-db` (data preserved).
 
 This is separate from the normal `http://localhost:3000` instance and Neon. Dedicated randomly generated local secrets are stored in ignored `.env.local-test.local`, not the existing `.env.local`. Both connection URLs, allowed email domain, session and OIDC settings are explicitly isolated. Never enter real college accounts or production inventory here, expose the test port remotely, or deploy development sign-in online. The real college OIDC integration and permanent administrator are still required before launch.
+
+## Phase 3 inventory review and demo data (local only)
+
+After running the isolated test server, optionally install the synthetic sample dataset once:
+
+```bash
+npm run dev:test:seed-demo
+npm run dev:test:check-phase3
+```
+
+The seed runner fails closed unless it is using the dedicated loopback-only PostgreSQL database and disposable test environment. It creates 6 sample categories, 6 boxes, 13 equipment types (10 quantity-based and 3 serialized), 7 tagged assets, initial counts, a low-stock condition, a deliberately unknown item, damaged/repair assets and authentic demo audit events via the same domain services. It never overwrites existing sample edits or seeds Neon/production. The integration suite exercises real authenticated HTTP routes against the running local test server, verifies ledger and audit records, and cleans its uniquely named temporary records. Requests, borrowing and returns remain future phases: no fictitious borrowing records are inserted.
+
+Review as Coordinator or Administrator: **Equipment Catalog → Arduino Uno R3 (Demo)** to see or transfer the verified counts, **Digital multimeter (Demo)** to manage individual tags and condition, **Motor driver module (Demo)** for initial physical verification, **Storage Boxes** for whole-box quantity certification, and **Inventory History** for before/after details. Administrator also sees **Audit Logs**; Member can browse equipment and storage but cannot perform mutations or view protected logs. Quantity verification requires the complete count across all locations; corrections are absolute counts, not deltas. Box transfers conserve total verified stock. Individual assets start unverified until a complete physical inventory is confirmed. Issuing, borrowing and project allocation are not enabled by these inventory operations.
+
+**Rollback checkpoint (2027-01-01):** merged Phase 2 is commit `58ed875cb6f80f5890e7612f612d6a723a223d14` (GitHub PR #4; exact same tree as the prior local `edd9089`). Local tags `checkpoint/phase-2-merged-2027-01-01` and `checkpoint/pre-phase-3-2027-01-01` retain both commits. A private PostgreSQL custom-format backup of the pre-Phase-3 isolated test database is kept outside the Git repository on the Mac. A Git revert restores code, not database state; consult Dhruv before restoring any test database or rewriting branches. No schema migration was required for Phase 3.
 
 ## Quick Start (Local Development)
 

@@ -32,6 +32,7 @@ interface AppShellProps {
   user: SessionUser;
   branding: BrandingSettings;
   children: React.ReactNode;
+  localTest?: boolean;
 }
 
 function isNavItemActive(pathname: string, href: string) {
@@ -41,7 +42,7 @@ function isNavItemActive(pathname: string, href: string) {
   return pathname.startsWith(`${href}/`);
 }
 
-export function AppShell({ user, branding, children }: AppShellProps) {
+export function AppShell({ user, branding, children, localTest = false }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
@@ -207,7 +208,7 @@ export function AppShell({ user, branding, children }: AppShellProps) {
               </Button>
             </div>
           </header>
-          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{localTest && <div className="mb-4 rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-muted"><strong className="text-accent">Local test workspace</strong> · Demo records are synthetic; changes stay in the isolated test database.</div>}{children}</main>
         </div>
       </div>
     </div>

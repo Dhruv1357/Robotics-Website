@@ -6,6 +6,7 @@ import { hasMinRole } from "@/lib/auth/rbac";
 import { requirePageSession } from "@/lib/auth/session";
 import { NotFoundError } from "@/lib/errors";
 import { getStorageBoxById } from "@/services/storage-box.service";
+import { VerifyBoxForm } from "@/components/storage/VerifyBoxForm";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -90,12 +91,10 @@ export default async function StorageBoxDetailPage({
             />
             <div>
               <p className="font-semibold text-foreground">
-                Box quantities have not been physically verified
+                Whole-box contents have not been verified
               </p>
               <p className="mt-0.5 text-muted">
-                No assumptions are made about unknown equipment quantities or
-                contents. Quantity assignments and asset placement verification
-                arrive in Phase 3.
+                Verified item counts below are real recorded counts; the entire box has not been certified. Open an equipment item to verify or transfer its stock.
               </p>
             </div>
           </CardContent>
@@ -125,6 +124,8 @@ export default async function StorageBoxDetailPage({
         </CardContent>
       </Card>
 
+      {includeInactive && box.isActive && box.quantityVerificationStatus !== "VERIFIED" ? <VerifyBoxForm key={box.updatedAt} box={box} /> : null}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -136,8 +137,7 @@ export default async function StorageBoxDetailPage({
           <CardContent className="text-sm text-muted">
             {box.locations.length === 0 ? (
               <p>
-                No bulk stock locations assigned yet. Stock assignment arrives
-                in Phase 3.
+                No bulk stock locations assigned yet. Record a count from the equipment details page.
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -189,7 +189,7 @@ export default async function StorageBoxDetailPage({
                         {asset.equipmentName}
                       </p>
                     </div>
-                    <Badge variant="accent">{asset.status}</Badge>
+                    <Badge variant={asset.status === "AVAILABLE" ? "success" : asset.status === "DAMAGED" || asset.status === "LOST" ? "danger" : asset.status === "UNDER_REPAIR" || asset.status === "UNVERIFIED" ? "warning" : "neutral"}>{asset.status.replaceAll("_", " ")}</Badge>
                   </li>
                 ))}
               </ul>

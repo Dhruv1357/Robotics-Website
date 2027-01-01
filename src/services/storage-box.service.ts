@@ -263,6 +263,14 @@ export async function updateStorageBox(
         }
       }
 
+      if (input.isActive === false) {
+        const [stock, assets] = await Promise.all([
+          tx.storageLocation.count({ where: { storageBoxId: boxId, OR: [{ quantityAvailable: { gt: 0 } }, { stockVerified: false }] } }),
+          tx.asset.count({ where: { storageBoxId: boxId } }),
+        ]);
+        if (stock || assets) throw new ConflictError("Transfer or resolve all recorded stock and assets before deactivating this box.");
+      }
+
       const updated = await tx.storageBox.update({
         where: { id: boxId },
         data: {
@@ -314,7 +322,7 @@ export async function updateStorageBox(
       });
 
       return toStorageBoxDto(updated);
-    });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   } catch (error) {
     mapPrismaError(error, {
       unique: "Another storage box already uses this code.",

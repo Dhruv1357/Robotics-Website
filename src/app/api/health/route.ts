@@ -18,7 +18,7 @@ export async function GET() {
 
   return NextResponse.json({
     status: "ok",
-    phase: 2,
+    phase: 3,
     databaseConfigured,
     databaseConnected,
     oidcConfigured: isOidcConfigured(),

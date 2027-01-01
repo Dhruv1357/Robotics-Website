@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Phase 3 Inventory Management (2027-01-01)
+- Multi-location physical verification, absolute stock corrections and transactional transfers; whole-box quantity certification; serialized asset registration, full verification, placement, maintenance/lost/damaged/retired lifecycle status and reconciled totals.
+- Append-only inventory history and admin audit viewer; Serializable changes, idempotency, expected-state checks, audit pairing and safe deactivation guards. No schema migration or production writes.
+- Optional real-service synthetic seed for isolated local test app: 13 equipment types, 6 boxes, 6 categories, 7 tagged assets, clear sample labels; no borrowing mock records.
+- Verified 91 unit tests, 63 live HTTP/DB assertions including concurrency and rollback, real Coordinator transfer and asset edit, Member read-only and Admin audit access. Typecheck, lint and isolated production build passed.
+- Rollback checkpoint: merged `58ed875` plus local tags and private isolated database archive. Local changes only; user review before push.
+
 ## [Unreleased] - Smooth Sign-in & Dashboard Motion (2026-12-31)
 - Sequenced outgoing/incoming text, matched the complete artwork frame during the native morph and avoided duplicate theme snapshots.
 - Switched the rover and bar to fractional transform-only movement; added a bounded, real-dashboard-ready dissolve after 100%. Compact local test form avoids unnecessary scrolling.
