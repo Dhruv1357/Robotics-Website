@@ -4,6 +4,7 @@ import { equipmentArtKind, equipmentArtVariant, storageArtVariant } from "@/lib/
 import { RoboticsArtwork, RobotArmScene } from "@/components/layout/RoboticsArtwork";
 import { RobotActionIllustration } from "@/components/layout/RobotOperationFeedback";
 import { LabIllustration } from "@/components/layout/LabIllustration";
+import { PICKUP_GEOMETRY, pickupPose } from "@/lib/robot-pickup";
 import { PageLoading } from "@/components/layout/PageLoading";
 
 describe("robotics visual identity", () => {
@@ -62,5 +63,28 @@ describe("record-specific robotics artwork", () => {
     const html = renderToStaticMarkup(<LabIllustration id="test-arm"/>);
     for (const part of ["shoulder","elbow","wrist","tool","claw-left","claw-right"]) expect(html).toContain("lab-arm-"+part);
     expect(html).toContain("ARTICULATED ROBOTICS");
+  });
+});
+
+describe("shared tabletop and matte arm finish", () => {
+  it("uses exactly one continuous workbench for each illustration", () => {
+    for (const html of [
+      renderToStaticMarkup(<LabIllustration id="shared-test"/>),
+      renderToStaticMarkup(<RobotArmScene pose={pickupPose("dashboard", .43)}/>),
+      renderToStaticMarkup(<RobotActionIllustration kind="transfer"/>),
+    ]) {
+      expect(html.match(/data-workbench="shared"/g)).toHaveLength(1);
+    }
+  });
+  it("keeps the arm material independent of its changing orientation", () => {
+    const publicHtml = renderToStaticMarkup(<LabIllustration id="matte-test"/>);
+    const dashboardHtml = renderToStaticMarkup(<RobotArmScene pose={pickupPose("dashboard",.43)}/>);
+    for (const html of [publicHtml,dashboardHtml]) {
+      expect(html).toContain('stroke="var(--arm-metal)"');
+      expect(html).not.toContain("<linearGradient");
+      expect(html).not.toMatch(/stroke="url\(#.*-(metal|edge)\)"/);
+    }
+    expect(publicHtml).toContain(`data-contact-y="${PICKUP_GEOMETRY.public.tableSurface}"`);
+    expect(dashboardHtml).toContain(`data-contact-y="${PICKUP_GEOMETRY.dashboard.tableSurface}"`);
   });
 });

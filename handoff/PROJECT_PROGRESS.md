@@ -14,6 +14,10 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
+## Matte arm and shared workbench (2027-01-01)
+- Dhruv's recording identified a bright/dark flash as a link neared horizontal; removed object-bounding-box stroke gradients and used solid theme-specific matte materials with stronger light-mode outlines. A single bench now physically supports the arm and part at the same contact plane, including dashboard and the transfer gantry.
+- Browser verified light and dark designs, unchanged computed link stroke colors in light mode at rest and during movement, actual sign-in and dashboard return. 113 tests, typecheck, lint and isolated production build passed. No data, production, or GitHub changes.
+
 ## Tabletop pick-and-place correction (2027-01-01)
 - Dhruv requested the part start on a table and never clip below it on any arm illustration. The home/auth and dashboard scenes now share staged, geometry-based pickup choreography with a fixed tabletop, attached part only during grip, and a full return to rest. Auth routes replay on entry; hover and dashboard replay remain finite; the inventory-transfer gantry uses matching lift/carry/place on supported platforms.
 - Verified home, sign-in and dashboard pickup and return in the local browser; 111 tests across 21 files, including 2,002 sampled poses validating linkage lengths and clearance. Typecheck, lint and isolated production build passed. No push or data changes.

@@ -918,3 +918,38 @@ html { scrollbar-gutter: stable; }
   .lab-nav-link:is(:hover,:focus-visible) > svg:first-child { transform:rotate(-8deg) scale(1.2); }
   @keyframes nav-circuit-sweep { from { transform:translateX(-85%); opacity:0; } 20%,70% { opacity:1; } to { transform:translateX(85%); opacity:0; } }
 }
+
+/* Solid matte finishes are deliberately angle-independent. SVG object-bounding-box
+   stroke gradients can collapse or flash when a moving link becomes horizontal. */
+.lab-illustration, .robot-arm-scene, .robot-operation-art {
+  --arm-outline: #637e95;
+  --arm-metal: #344b60;
+  --arm-inset: #203347;
+  --arm-joint: #526e84;
+  --arm-detail: #92b4c7;
+  --arm-table-top: #293e51;
+  --arm-table-front: #1b2d40;
+  --arm-cargo: #416781;
+  --arm-cargo-line: #b0d1df;
+  --arm-shadow: rgb(0 0 0 / .18);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) :is(.lab-illustration,.robot-arm-scene,.robot-operation-art) {
+  --arm-outline: #344e64;
+  --arm-metal: #9fb4c5;
+  --arm-inset: #d0dce6;
+  --arm-joint: #7894aa;
+  --arm-detail: #3e617b;
+  --arm-table-top: #b9cbd8;
+  --arm-table-front: #889fb2;
+  --arm-cargo: #7298b3;
+  --arm-cargo-line: #234761;
+  --arm-shadow: rgb(52 78 100 / .12);
+}
+@media (forced-colors:active) {
+  .lab-illustration,.robot-arm-scene,.robot-operation-art {
+    --arm-outline: CanvasText; --arm-metal: Canvas; --arm-inset: Canvas;
+    --arm-joint: Canvas; --arm-detail: CanvasText; --arm-table-top: Canvas;
+    --arm-table-front: Canvas; --arm-cargo: Canvas; --arm-cargo-line: CanvasText;
+    --arm-shadow: transparent;
+  }
+}

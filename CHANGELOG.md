@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Matte Arm & Shared Workbench (2027-01-01)
+- Replaced angle-sensitive metallic SVG stroke gradients with solid matte steel palettes for light and dark themes, preserving link contrast while moving. One continuous industrial workbench supports both the robot mount and the sample part; the dashboard and transfer gantry match.
+- Updated contact heights and retained all clearance and linkage geometry checks. Verified public and sign-in artwork plus dashboard in-browser, including identical computed light-mode link colors while carrying and at rest. 113 tests, typecheck, lint and isolated production build passed. New local changes only.
+
 ## [Unreleased] - Realistic Tabletop Pick-and-Place (2027-01-01)
 - Replaced moving target artwork with a fixed tabletop and physical sample part. The illustrated arm descends to its part, closes its gripper, lifts and returns the part before releasing and retracting. Shared homepage, sign-in/onboarding and dashboard motion keeps rigid link lengths and the gripper above the table in every sampled pose; transfer gantry also uses source and destination platforms.
 - One finite replayable cycle, with reduced-motion and forced-color support and no changes to actual inventory or authentication. Verified 111 unit tests, including 2,002 sampled arm poses, typecheck, lint, isolated production build and live browser pickup/place scenes.

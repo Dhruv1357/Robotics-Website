@@ -10,12 +10,12 @@ export const PICKUP_DURATION = 4400;
 export const PICKUP_GEOMETRY = {
   public: {
     base: point(280,309), restElbow: point(186,183), restPivot: point(320,98), lastLink: point(75,66),
-    restGrip: point(395,243), wristOffset: 79, tableSurface: 336,
+    restGrip: point(395,243), wristOffset: 79, tableSurface: 350,
     partBottom: 19, fingertipBottom: 18, pickX: 451, aboveY: 239, liftX: 416, liftY: 220,
   },
   dashboard: {
     base: point(111,140), restElbow: point(93,70), restPivot: point(173,40), lastLink: point(0,0),
-    restGrip: point(173,89), wristOffset: 49, tableSurface: 149,
+    restGrip: point(173,89), wristOffset: 49, tableSurface: 158,
     partBottom: 11, fingertipBottom: 8.5, pickX: 228, aboveY: 91, liftX: 209, liftY: 79,
   },
 } as const;

@@ -22,12 +22,14 @@ export function RobotActionIllustration({ kind }: { kind: RobotOperationKind }) 
     <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8 67h158M11 72h152M12 12v-5h5m140 0h5v5" strokeOpacity=".25"/>
       {kind === "transfer" ? <>
-        {/* Source and destination work platforms, with a telescoping gantry. */}
-        {[38,149].map(x=><g key={x} fill="var(--bg-elevated)" strokeLinejoin="round">
-          <path d={`M${x-13} 64h26v4h-26zM${x-10} 68v5h3v-5m14 0v5h3v-5`}/>
-          <path d={`M${x-13} 64l5-5h23l-5 5`} fill="var(--bg-surface)"/>
-        </g>)}
-        <path d="M24 20h126" strokeWidth="2.3" strokeOpacity=".5"/><path d="M22 25h131" strokeDasharray="3 4" strokeOpacity=".55"/>
+        {/* Both landing positions are on the same bench that supports the rail. */}
+        <g className="robot-shared-bench" data-workbench="shared" stroke="var(--arm-outline)" strokeLinejoin="round">
+          <path d="M8 59h155l6 5H14z" fill="var(--arm-table-top)"/>
+          <path d="M14 64h155v4H14zM8 59l6 5v4l-6-5zM19 68v5h4v-5m136 0v5h4v-5" fill="var(--arm-table-front)"/>
+          <path d="M15 60V20h144v40" strokeWidth="3" fill="none"/>
+          <path d="M22 25h131" strokeDasharray="3 4" strokeOpacity=".55"/>
+          <path d="M29 64h18m93 0h18" strokeDasharray="2 2"/>
+        </g>
         <g className="robot-operation-art__package" transform="translate(111 0)">
           <path d="M31 49 38 45l7 4v11l-7 4-7-4z" fill="var(--bg-surface)" />
           <path d="M31 49l7 4 7-4m-7 4v11"/>
