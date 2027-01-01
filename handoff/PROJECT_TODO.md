@@ -86,6 +86,7 @@
 - [x] **Whole-box quantity verification** — confirms current recorded physical contents and invalidates on changes.
 - [x] **Append-Only Inventory Ledger & Audit Logs** — stock and asset transaction + audit in one Serializable write, history and admin audit viewers with role enforcement.
 - [x] **Concurrency and rollback:** 91 unit tests, 63 live isolated PostgreSQL/API assertions, browser role checks, typecheck, lint and isolated production build. Idempotent sample data installed; QA artifacts cleaned.
+- [x] Robotics command-center UI follow-up: illustrated card/list catalogs, replayable arm, actual verification probe, nonblocking mechanical stock/asset feedback, responsive and accessible motion.
 - [ ] Dhruv to review locally and authorize GitHub push; Dhruv creates and merges PR. Phase 4 awaits explicit approval.
 
 ---

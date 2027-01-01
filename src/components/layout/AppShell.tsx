@@ -15,6 +15,7 @@ import type { BrandingSettings, SessionUser } from "@/types/domain";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { RobotOperationFeedbackHost } from "@/components/layout/RobotOperationFeedback";
 
 const ICON_MAP: Record<NavItemConfig["iconName"], React.ComponentType<{ className?: string }>> = {
   "layout-dashboard": LayoutDashboard, cpu: Cpu, box: Box, tags: Tags,
@@ -211,6 +212,7 @@ export function AppShell({ user, branding, children, localTest = false }: AppShe
           <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{localTest && <div className="mb-4 rounded-lg border border-accent/25 bg-accent/5 px-3 py-2 text-xs text-muted"><strong className="text-accent">Local test workspace</strong> · Demo records are synthetic; changes stay in the isolated test database.</div>}{children}</main>
         </div>
       </div>
+      <RobotOperationFeedbackHost />
     </div>
   );
 }

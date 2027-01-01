@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import type { StorageBoxDto } from "@/services/storage-box.service";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
+import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +43,7 @@ export function StorageBoxesClient({
 }: StorageBoxesClientProps) {
   const router = useRouter();
   const [boxes, setBoxes] = React.useState<StorageBoxDto[]>(initialBoxes);
+  const [view, setView] = React.useState<CatalogView>("cards");
   const [query, setQuery] = React.useState("");
   const [showInactive, setShowInactive] = React.useState(canManage);
 
@@ -194,6 +197,18 @@ export function StorageBoxesClient({
       );
     });
   }, [boxes, query, showInactive]);
+
+  const renderActions = (box: StorageBoxDto) => (
+    <div className="inline-flex flex-wrap items-center gap-2">
+      <Link href={`/storage/${box.id}`} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-elevated">
+        <ExternalLink className="size-3.5" aria-hidden="true" /> View
+      </Link>
+      {canManage && <>
+        <Button type="button" size="sm" variant="outline" onClick={() => startEdit(box)}><Pencil className="size-3.5" aria-hidden="true" /> Edit</Button>
+        <Button type="button" size="sm" variant={box.isActive ? "destructive" : "secondary"} onClick={() => setConfirmToggle(box)}>{box.isActive ? "Deactivate" : "Reactivate"}</Button>
+      </>}
+    </div>
+  );
 
   return (
     <div className="space-y-5">
@@ -365,6 +380,10 @@ export function StorageBoxesClient({
         </Card>
       ) : null}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-xs uppercase tracking-widest text-accent font-semibold">Storage systems</p><p className="mt-1 text-sm text-muted">{filtered.length} of {boxes.length} recorded boxes · Illustrative modules</p></div>
+        <CatalogViewSwitch label="Storage box display" value={view} onChange={setView} />
+      </div>
       {filtered.length === 0 ? (
         <EmptyState
           icon={Box}
@@ -375,6 +394,26 @@ export function StorageBoxesClient({
               : "No storage boxes match your current search or filter."
           }
         />
+      ) : view === "cards" ? (
+        <div className="robotics-catalog-grid" role="region" aria-label="Storage module cards">
+          {filtered.map(box => (
+            <article key={box.id} className="robotics-catalog-card">
+              <Link href={`/storage/${box.id}`} aria-label={`${box.code} — ${box.name}`} className="robotics-catalog-card__link">
+                <RoboticsArtwork kind="storage" indicator={!box.isActive ? "inactive" : box.quantityVerificationStatus === "VERIFIED" ? "verified" : "unknown"} />
+                <div className="px-4 pt-4">
+                  <p className="font-mono text-xs font-semibold text-accent">{box.code}</p>
+                  <h2 className="mt-1 break-words font-semibold leading-snug">{box.name}</h2>
+                  <p className="mt-1 flex items-start gap-1.5 text-xs text-muted"><MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true"/>{box.physicalLocation}</p>
+                </div>
+              </Link>
+              <div className="px-4 pb-4 pt-3">
+                <div className="flex flex-wrap items-center gap-1.5"><Badge variant={box.quantityVerificationStatus === "VERIFIED" ? "success" : "warning"}>{box.quantityVerificationStatus === "VERIFIED" ? "Quantities verified" : "Needs verification"}</Badge>{!box.isActive && <Badge variant="neutral">Inactive</Badge>}</div>
+                <div className="robotics-storage-card__entries"><div><span>{box.locationCount}</span><p>Bulk records</p></div><div><span>{box.assetCount}</span><p>Tagged assets</p></div></div>
+                <div className="mt-3 border-t border-border pt-3">{renderActions(box)}</div>
+              </div>
+            </article>
+          ))}
+        </div>
       ) : (
         <div
           tabIndex={0}
@@ -448,42 +487,7 @@ export function StorageBoxesClient({
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <Link
-                        href={`/storage/${box.id}`}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-elevated"
-                      >
-                        <ExternalLink
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                        <span>View</span>
-                      </Link>
-                      {canManage ? (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => startEdit(box)}
-                          >
-                            <Pencil
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>Edit</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={box.isActive ? "destructive" : "secondary"}
-                            onClick={() => setConfirmToggle(box)}
-                          >
-                            {box.isActive ? "Deactivate" : "Reactivate"}
-                          </Button>
-                        </>
-                      ) : null}
-                    </div>
+                    {renderActions(box)}
                   </td>
                 </tr>
               ))}

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { showRobotOperationFeedback } from "@/components/layout/RobotOperationFeedback";
 import { ArrowLeftRight, ClipboardCheck, History, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import type { EquipmentDetailDto } from "@/services/equipment.service";
@@ -60,7 +61,7 @@ export function StockOperations({ item, boxes }: { item: EquipmentDetailDto; box
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message ?? "The stock operation failed.");
-      setFeedback({ error: false, text: "Saved successfully. The stock balance and history have been updated." });
+      showRobotOperationFeedback(mode === "transfer" ? "transfer" : mode === "verify" ? "verify" : "adjust");
       setCount(""); setReason(""); setConfirmed(false);
       key.current = null;
       router.refresh();

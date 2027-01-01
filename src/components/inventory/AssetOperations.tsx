@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { showRobotOperationFeedback } from "@/components/layout/RobotOperationFeedback";
 import Link from "next/link";
 import { ClipboardCheck, History, ScanLine } from "lucide-react";
 import type { EquipmentDetailDto } from "@/services/equipment.service";
@@ -62,7 +63,7 @@ export function AssetOperations({ item, boxes }: { item: EquipmentDetailDto; box
       const res = await fetch(url, { method: mode === "edit" ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message ?? "Unable to save asset.");
-      setFeedback({ error: false, text: "Asset record and inventory history saved." }); key.current = null;
+      showRobotOperationFeedback(mode === "verify" ? "verify" : "asset"); key.current = null;
       router.refresh();
     } catch (error) { setFeedback({ error: true, text: error instanceof Error ? error.message : "Unable to save. Retry safely." }); }
     finally { setBusy(false); }

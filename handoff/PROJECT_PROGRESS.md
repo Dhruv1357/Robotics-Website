@@ -14,6 +14,10 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
+## Robotics command-center refinement (2027-01-01)
+- Dhruv requested more robotics identity throughout the website. Added original adaptive vector schematics for controllers, sensors, motors, instruments, prototyping, power, storage modules and generic equipment; illustrated card and original List options with exactly the same records, filters and role actions; detailed schematic panels. Added a replayable articulated arm to the dashboard, finite real-ratio verification probe and a scanner on genuine authenticated-route loading (no homepage-to-login loader). Existing artwork and golden lens unchanged.
+- Added nonblocking animated success feedback only after server success: a gantry moves a package along its rail for real box transfer; scanning micro-animation for verification, count correction and asset changes. Tested actual demo transfer (Arduino restored to 16/8, total unchanged 24), coordinator list/card actions and filtering, member read-only access, light/dark and 390px mobile, physical arm replay animation. All 103 tests across 20 files, typecheck, lint and isolated production build passed. Local UI-only change; retains prior Phase 3 commit `0e97c40` and earlier merged checkpoint. No PR/push.
+
 ## Phase 3 review milestone (2027-01-01)
 - Dhruv approved the next major chunk and synthetic demo data. Fetched merged main `58ed875`, verified identical tree to `edd9089`, created local rollback tags `checkpoint/phase-2-merged-2027-01-01` and `checkpoint/pre-phase-3-2027-01-01`. Verified a private custom PostgreSQL test backup outside the repo before changes.
 - Implemented full verification/correction of quantity stock per box, transactional transfers conserving available totals, explicit whole-box verification, individual asset registration/full verification/status/placement, inventory ledger with before/after details and admin audit viewer. Serialized writes, optimistic expected values, idempotency keys, atomic history and occupied box/equipment deactivation protection. All use existing Prisma schema.

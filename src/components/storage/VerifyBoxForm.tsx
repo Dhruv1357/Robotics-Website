@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { showRobotOperationFeedback } from "@/components/layout/RobotOperationFeedback";
 import { ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,7 @@ export function VerifyBoxForm({ box }: { box: StorageBoxDetailDto }) {
         body: JSON.stringify({ expectedUpdatedAt: box.updatedAt, confirmedComplete: confirmed, reason }) });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error?.message ?? "Box verification failed.");
+      showRobotOperationFeedback("verify");
       router.refresh();
     } catch (error) { setError(error instanceof Error ? error.message : "Verification failed."); }
     finally { setBusy(false); }

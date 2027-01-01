@@ -10,6 +10,10 @@ import type { SessionUser } from "@/types/domain";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnauthorizedState } from "@/components/layout/UnauthorizedState";
+import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
+import { RobotArmDemo } from "@/components/layout/RobotArmDemo";
+import { equipmentArtKind } from "@/lib/equipment-art";
+import type { CSSProperties } from "react";
 
 function SectionHeading({ id, title, description }: { id: string; title: string; description: string }) {
   return (
@@ -81,8 +85,13 @@ function VerificationOverview({ summary }: { summary: OperationsDashboardData })
       </div>
       {hasCatalog ? (
         <>
-          <div role="progressbar" aria-label="Catalog types with verified stock" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage} aria-valuetext={`${verified} of ${summary.totalEquipmentItems} catalog types verified`} className="mt-3 h-2 overflow-hidden rounded-full bg-elevated">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${percentage}%` }} />
+          <div role="progressbar" aria-label="Catalog types with verified stock" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentage} aria-valuetext={`${verified} of ${summary.totalEquipmentItems} catalog types verified`} className="robot-verification-progress" style={{ "--verification-progress": `${percentage}%`, "--verification-fraction": percentage / 100 } as CSSProperties}>
+            <div className="robot-verification-progress__lane">
+              <div className="robot-verification-progress__track"><div className="robot-verification-progress__fill" /></div>
+              <div className="robot-verification-progress__carrier" aria-hidden="true">
+                <svg viewBox="0 0 40 30" fill="none" className="robot-verification-progress__probe"><g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="5" width="26" height="18" rx="6" fill="var(--bg-elevated)" /><path d="M20 5V2m-13 10H4v7h3m26-7h3v7h-3M12 26h16" /><circle cx="15" cy="13" r="2.5" fill="currentColor"/><circle cx="25" cy="13" r="2.5" fill="currentColor"/><path d="M16 19h8" strokeOpacity=".75"/></g></svg>
+              </div>
+            </div>
           </div>
           <p className="mt-2 text-xs text-muted">{summary.unverifiedEquipmentCount} awaiting stock verification</p>
         </>
@@ -100,20 +109,8 @@ export function DashboardView({ user, summary, accessDenied = false }: {
     <div className="lab-dashboard space-y-7 sm:space-y-8">
       {accessDenied ? <UnauthorizedState role={user.role} /> : null}
 
-      <section className="lab-dashboard-hero relative overflow-hidden rounded-[26px] border border-border px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="dashboard-title">
-        <div className="lab-dashboard-hero__art" aria-hidden="true">
-          <svg viewBox="0 0 260 180" fill="none">
-            <circle cx="161" cy="90" r="76" stroke="currentColor" strokeOpacity=".26" strokeDasharray="3 6" />
-            <circle cx="161" cy="90" r="60" stroke="currentColor" strokeOpacity=".25" />
-            <path d="M161 8v164M79 90h164M110 39l102 102m0-102L110 141" stroke="currentColor" strokeOpacity=".16" />
-            <rect x="132" y="61" width="58" height="58" rx="13" stroke="currentColor" strokeWidth="2" />
-            <rect x="143" y="72" width="36" height="36" rx="7" fill="currentColor" fillOpacity=".12" stroke="currentColor" />
-            <path d="M132 75H98l-17-17H38m94 45H98l-17 17H38m152-45h22l22-22h15m-59 50h22l22 22h15" stroke="currentColor" strokeOpacity=".68" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M143 61V44m18 17V33m18 28V44m-36 75v17m18-17v28m18-28v17" stroke="currentColor" strokeOpacity=".65" strokeWidth="2" strokeLinecap="round" />
-            {[ [38,58], [38,120], [249,53], [249,125] ].map(([x,y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill="currentColor" />)}
-          </svg>
-        </div>
-        <div className="relative z-10 max-w-2xl">
+      <section className="lab-dashboard-hero lab-dashboard-hero--robot relative overflow-hidden rounded-[26px] border border-border px-5 py-6 sm:px-7 sm:py-7" aria-labelledby="dashboard-title">
+        <div className="lab-dashboard-hero__copy relative z-10 min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-accent">Lab workspace</span>
             <Badge variant="accent" className="bg-surface/80"><ShieldCheck className="size-3.5" aria-hidden="true" />{ROLE_LABELS[user.role]}</Badge>
@@ -129,6 +126,7 @@ export function DashboardView({ user, summary, accessDenied = false }: {
                 : "Stay on top of equipment, storage, requests and active borrowings."}
           </p>
         </div>
+        <RobotArmDemo />
       </section>
 
       {summary.kind === "member" ? (
@@ -212,9 +210,10 @@ export function DashboardView({ user, summary, accessDenied = false }: {
                   <ul className="divide-y divide-border">
                     {summary.attentionItems.map(item => (
                       <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                        <div className="min-w-0">
-                          <Link href={`/inventory/${item.id}`} className="break-words font-medium hover:text-accent hover:underline">{item.name}</Link>
-                          <p className="mt-1 text-xs text-muted">{item.categoryName} · {item.trackingType === "QUANTITY" ? "Quantity-based" : "Individual asset"}</p>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} compact/>
+                          <div className="min-w-0"><Link href={`/inventory/${item.id}`} className="break-words font-medium hover:text-accent hover:underline">{item.name}</Link>
+                          <p className="mt-1 text-xs text-muted">{item.categoryName} · {item.trackingType === "QUANTITY" ? "Quantity-based" : "Individual asset"}</p></div>
                         </div>
                         {!item.stockVerified ? <Badge variant="warning">Unverified stock</Badge> : <Badge variant="danger">Low: {item.availableQty} {item.unit}</Badge>}
                       </li>
