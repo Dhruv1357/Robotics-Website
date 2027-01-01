@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Distinct Dashboard Fabrication Scene (2027-01-02)
+- Replaced the dashboard's duplicate articulated arm with an original animated 3D printer. The nozzle traverses six alternating layer passes, retracts and parks; the finite cycle plays on entry and on pointer re-entry without a replay button. Matte light/dark materials and reduced-motion support are retained. The original public and sign-in arm remains unchanged.
+- Verified real isolated test dashboard in both themes, entry/hover motion, successive deposited layers, absence of the replay button and sign-out. 117 tests, lint, typecheck and isolated production build passed. Local UI-only change pending review.
+
 ## [Unreleased] - Matte Arm & Shared Workbench (2027-01-01)
 - Replaced angle-sensitive metallic SVG stroke gradients with solid matte steel palettes for light and dark themes, preserving link contrast while moving. One continuous industrial workbench supports both the robot mount and the sample part; the dashboard and transfer gantry match.
 - Updated contact heights and retained all clearance and linkage geometry checks. Verified public and sign-in artwork plus dashboard in-browser, including identical computed light-mode link colors while carrying and at rest. 113 tests, typecheck, lint and isolated production build passed. New local changes only.

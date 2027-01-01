@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { PICKUP_GEOMETRY, pickupPose } from "@/lib/robot-pickup";
-import { useRobotPickupMotion } from "./useRobotPickupMotion";
+import { useIllustrationMotion } from "./useIllustrationMotion";
 
 /** Decorative, original technical illustration; never presents fabricated inventory data. */
 export function LabIllustration({ id = "lab" }: { id?: string }) {
@@ -11,7 +11,7 @@ export function LabIllustration({ id = "lab" }: { id?: string }) {
 }
 
 function LabIllustrationScene({id}:{id:string}) {
-  const {progress,replay}=useRobotPickupMotion(900);
+  const {progress,replay}=useIllustrationMotion(900);
   const pose=pickupPose("public",progress);
   const segment=(a: {x:number;y:number},b: {x:number;y:number})=>`M${a.x} ${a.y} ${b.x} ${b.y}`;
   const ref = (suffix: string) => `url(#${id}-${suffix})`;

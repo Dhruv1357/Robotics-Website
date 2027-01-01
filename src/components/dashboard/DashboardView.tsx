@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnauthorizedState } from "@/components/layout/UnauthorizedState";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
-import { RobotArmDemo } from "@/components/layout/RobotArmDemo";
+import { DashboardPrinterDemo } from "@/components/layout/DashboardPrinterDemo";
 import { equipmentArtKind, equipmentArtVariant } from "@/lib/equipment-art";
 import type { CSSProperties } from "react";
 
@@ -126,7 +126,7 @@ export function DashboardView({ user, summary, accessDenied = false }: {
                 : "Stay on top of equipment, storage, requests and active borrowings."}
           </p>
         </div>
-        <RobotArmDemo />
+        <DashboardPrinterDemo />
       </section>
 
       {summary.kind === "member" ? (

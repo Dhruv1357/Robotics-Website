@@ -14,6 +14,10 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
+## Distinct dashboard fabrication scene (2027-01-02)
+- Dhruv requested a different illustration on the dashboard and no replay button. Added an original matte 3D printer with filament spool, print bed, moving rail/nozzle and six successive layers. A single finite animation plays on entry and mouse/pen hover; resting and completed scenes match, with no replay button or continuous looping. Shared motion respects reduced-motion/forced-colors; the public and sign-in arm are unchanged.
+- Actual isolated Admin dashboard confirmed the entry animation, hover cycle, layer accumulation, both themes, no replay control, and sign-out. 117 tests, lint, typecheck and isolated production build passed. No push, database or authentication changes.
+
 ## Matte arm and shared workbench (2027-01-01)
 - Dhruv's recording identified a bright/dark flash as a link neared horizontal; removed object-bounding-box stroke gradients and used solid theme-specific matte materials with stronger light-mode outlines. A single bench now physically supports the arm and part at the same contact plane, including dashboard and the transfer gantry.
 - Browser verified light and dark designs, unchanged computed link stroke colors in light mode at rest and during movement, actual sign-in and dashboard return. 113 tests, typecheck, lint and isolated production build passed. No data, production, or GitHub changes.
