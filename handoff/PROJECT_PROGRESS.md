@@ -14,6 +14,10 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
+## Tabletop pick-and-place correction (2027-01-01)
+- Dhruv requested the part start on a table and never clip below it on any arm illustration. The home/auth and dashboard scenes now share staged, geometry-based pickup choreography with a fixed tabletop, attached part only during grip, and a full return to rest. Auth routes replay on entry; hover and dashboard replay remain finite; the inventory-transfer gantry uses matching lift/carry/place on supported platforms.
+- Verified home, sign-in and dashboard pickup and return in the local browser; 111 tests across 21 files, including 2,002 sampled poses validating linkage lengths and clearance. Typecheck, lint and isolated production build passed. No push or data changes.
+
 ## Distinct schematics & articulated hover motion (2027-01-01)
 - Pushed the previous reviewed checkpoint `516d437` to `origin/Dhruv` at Dhruv's request; verified `main` remained `58ed875`. No PR created.
 - All 13 current demonstration equipment and six storage records now have distinct original schematic silhouettes; motion-specific hover action plus a full illustration scanner, noticeably elevated cards and a sidebar circuit sweep. Original homepage and sign-in arms articulate using nested joints, complete a three-second cycle and replay on re-entry; dashboard arm similarly replays on hover or the button.

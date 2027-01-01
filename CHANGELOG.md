@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Realistic Tabletop Pick-and-Place (2027-01-01)
+- Replaced moving target artwork with a fixed tabletop and physical sample part. The illustrated arm descends to its part, closes its gripper, lifts and returns the part before releasing and retracting. Shared homepage, sign-in/onboarding and dashboard motion keeps rigid link lengths and the gripper above the table in every sampled pose; transfer gantry also uses source and destination platforms.
+- One finite replayable cycle, with reduced-motion and forced-color support and no changes to actual inventory or authentication. Verified 111 unit tests, including 2,002 sampled arm poses, typecheck, lint, isolated production build and live browser pickup/place scenes.
+
 ## [Unreleased] - Distinct Schematics & Articulated Hover Motion (2027-01-01)
 - All 13 existing demo equipment types and six storage boxes now have distinct vector silhouettes, retained on detail pages. Added record-specific decorative marks and category fallback for unfamiliar records.
 - Hover/focus raises and illuminates cards, sweeps a visible scanner across the schematic, and actuates rotors, drawers, lids or traces where applicable. Sidebar navigation gains an animated circuit sweep and icon movement.

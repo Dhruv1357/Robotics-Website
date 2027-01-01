@@ -1,6 +1,7 @@
 import { EQUIPMENT_ART_LABEL, VARIANT_LABEL, type ArtVariant, type EquipmentArtKind } from "@/lib/equipment-art";
 
 import { RoboticsVariant } from "./RoboticsVariants";
+import { pickupPose, type PickupPose } from "@/lib/robot-pickup";
 
 /** Original simplified, generic robotics schematics, not representations of actual models. */
 export function RoboticsArtwork({ kind, variant, recordMark, className = "", compact = false, indicator }: {
@@ -80,7 +81,8 @@ export function RoboticsArtwork({ kind, variant, recordMark, className = "", com
   </div>;
 }
 
-export function RobotArmScene() {
+export function RobotArmScene({pose=pickupPose("dashboard",0)}: {pose?: PickupPose} = {}) {
+  const segment=(a: {x:number;y:number},b: {x:number;y:number})=>`M${a.x} ${a.y} ${b.x} ${b.y}`;
   return <div className="robot-arm-scene" aria-hidden="true">
     <svg viewBox="0 0 320 190" fill="none" focusable="false">
       <g stroke="currentColor" strokeOpacity=".24" strokeWidth="1">
@@ -90,21 +92,33 @@ export function RobotArmScene() {
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
         <path d="M63 152h98l8 11H55z" strokeWidth="1.8" fill="var(--bg-surface)"/>
         <rect x="83" y="140" width="58" height="13" rx="4" fill="var(--bg-elevated)" strokeWidth="1.5"/>
-        <g className="robot-arm-scene__shoulder" style={{transformOrigin:"111px 140px"}}>
-          <path d="M111 140 93 70" strokeWidth="23" opacity=".9"/><path d="M111 140 93 70" stroke="var(--bg-elevated)" strokeWidth="19"/><path d="M111 140 93 70" strokeWidth="1.8" strokeDasharray="4 5"/>
-          <g className="robot-arm-scene__elbow" style={{transformOrigin:"93px 70px"}}>
-            <path d="m93 70 80-30" strokeWidth="22" opacity=".9"/><path d="m93 70 80-30" stroke="var(--bg-surface)" strokeWidth="18"/><path d="m93 70 80-30" strokeWidth="1.6" strokeDasharray="5 5"/>
-            <circle cx="173" cy="40" r="13" fill="var(--bg-elevated)" strokeWidth="1.7"/><circle cx="173" cy="40" r="7" strokeDasharray="2 3"/>
-            <g className="robot-arm-scene__tool" style={{transformOrigin:"173px 40px"}}><path d="M173 53v22" strokeWidth="7"/><path d="M173 53v22" stroke="var(--bg-surface)" strokeWidth="4"/>
-            <rect x="162" y="72" width="22" height="9" rx="3" fill="var(--bg-surface)" strokeWidth="1.5"/>
-            <g className="robot-arm-scene__claw-left" style={{transformOrigin:"166px 81px"}}><path d="M166 81v9l6 6" strokeWidth="2.5"/></g><g className="robot-arm-scene__claw-right" style={{transformOrigin:"180px 81px"}}><path d="M180 81v9l-6 6" strokeWidth="2.5"/></g>
-            <path className="robot-arm-scene__beam" d="m173 97-17 29h34z" strokeDasharray="4 3" fill="currentColor" fillOpacity=".08" opacity=".55"/></g>
-          </g>
-          <circle cx="93" cy="70" r="15" fill="var(--bg-surface)" strokeWidth="1.8"/><circle cx="93" cy="70" r="9" strokeDasharray="3 4"/>
+        {/* Fixed workbench, with its top and legs visible beneath the part. */}
+        <g strokeWidth="1.4" strokeLinejoin="round">
+          <path d="M194 157v19h5v-19m67 0v19h5v-19" fill="var(--bg-elevated)"/>
+          <path d="M185 143h81l10 12h-81z" fill="var(--bg-elevated)"/>
+          <path d="M195 155h81v6h-81zM185 143l10 12v6l-10-12z" fill="var(--bg-surface)"/>
         </g>
-        <circle cx="111" cy="140" r="16" fill="var(--bg-elevated)" strokeWidth="1.7"/><circle cx="111" cy="140" r="8" strokeDasharray="2 3"/>
-        <path d="m208 126 20-9 20 9v20l-20 8-20-8z" fill="currentColor" fillOpacity=".1" strokeWidth="1.4"/><path d="m208 126 20 8 20-8m-20 8v20" strokeWidth="1.3"/>
-        <path d="M176 164h101" strokeWidth="3" strokeOpacity=".55"/><path d="M180 170h93" strokeWidth="1" strokeDasharray="5 5"/>
+        <g className="robot-arm-scene__motion" data-phase={pose.phase} data-carrying={pose.carrying}>
+          <g className="robot-arm-scene__shoulder">
+            <path d={segment(pose.base,pose.elbow)} strokeWidth="23" opacity=".9"/><path d={segment(pose.base,pose.elbow)} stroke="var(--bg-elevated)" strokeWidth="19"/><path d={segment(pose.base,pose.elbow)} strokeWidth="1.8" strokeDasharray="4 5"/>
+          </g>
+          <g className="robot-arm-scene__elbow">
+            <path d={segment(pose.elbow,pose.wrist)} strokeWidth="22" opacity=".9"/><path d={segment(pose.elbow,pose.wrist)} stroke="var(--bg-surface)" strokeWidth="18"/><path d={segment(pose.elbow,pose.wrist)} strokeWidth="1.6" strokeDasharray="5 5"/>
+          </g>
+          <circle cx={pose.elbow.x} cy={pose.elbow.y} r="15" fill="var(--bg-surface)" strokeWidth="1.8"/><circle cx={pose.elbow.x} cy={pose.elbow.y} r="9" strokeDasharray="3 4"/>
+          <circle cx={pose.wrist.x} cy={pose.wrist.y} r="13" fill="var(--bg-elevated)" strokeWidth="1.7"/><circle cx={pose.wrist.x} cy={pose.wrist.y} r="7" strokeDasharray="2 3"/>
+          <circle cx="111" cy="140" r="16" fill="var(--bg-elevated)" strokeWidth="1.7"/><circle cx="111" cy="140" r="8" strokeDasharray="2 3"/>
+          <g className="robot-arm-scene__cargo" transform={`translate(${pose.cargo.x} ${pose.cargo.y})`} strokeWidth="1.3" strokeLinejoin="round">
+            <path d="M-8 -6 0 -10 8 -6V7L0 11l-8-4z" fill="var(--bg-elevated)"/>
+            <path d="M-8 -6 0 -2 8 -6M0 -2v13" fill="none"/>
+          </g>
+          <g className="robot-arm-scene__tool" transform={`translate(${pose.wrist.x-173} ${pose.wrist.y-40})`}>
+            <path d="M173 53v22" strokeWidth="7"/><path d="M173 53v22" stroke="var(--bg-surface)" strokeWidth="4"/>
+            <rect x="158" y="72" width="30" height="9" rx="3" fill="var(--bg-surface)" strokeWidth="1.5"/>
+            <g className="robot-arm-scene__claw-left" transform={`translate(${-4*(1-pose.closed)} 0)`}><path d="M162 81v13l3 2" strokeWidth="2.5"/></g>
+            <g className="robot-arm-scene__claw-right" transform={`translate(${4*(1-pose.closed)} 0)`}><path d="M184 81v13l-3 2" strokeWidth="2.5"/></g>
+          </g>
+        </g>
         <path d="M34 49h22l13 12M245 31h31l12 12m-35 100h23l12-12" strokeOpacity=".45"/>
         <g className="robot-arm-scene__pulse" fill="currentColor"><circle cx="34" cy="49" r="3"/><circle cx="288" cy="43" r="3"/><circle cx="288" cy="131" r="3"/></g>
       </g>
