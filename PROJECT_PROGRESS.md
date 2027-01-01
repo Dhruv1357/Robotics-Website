@@ -14,6 +14,10 @@ A modular monolithic inventory and equipment management platform for a college r
 
 ---
 
+## Device-specific interactions and printer reset (2027-01-02)
+- Reviewed Dhruv’s filter/hover and printer reload recordings. Equipment/storage toolbar controls now have proper padding, inset chevrons, consistent height and responsive wrapping. Removed the uniform scanning line from card artwork, replaced with function-specific motion in all 13 equipment and six storage illustrations; wheel/tyre and LED types supported for later records. Status indicators stay tied to actual stock, not the presentation animations. Verified every current variant in-browser individually; filtering, both themes and actual records remain intact.
+- Corrected the printer's initial scene so SSR, refresh and route entry contain no model. It deposits eleven layers of a recognizable robot head (eyes, mouth, base and antenna), parks after completion, and on hover resets to empty and prints again. Verified real reload and hover progression from zero to eleven drawn layers. 139 unit tests, typecheck, lint and isolated production build passed. No database, production, or GitHub changes.
+
 ## Distinct dashboard fabrication scene (2027-01-02)
 - Dhruv requested a different illustration on the dashboard and no replay button. Added an original matte 3D printer with filament spool, print bed, moving rail/nozzle and six successive layers. A single finite animation plays on entry and mouse/pen hover; resting and completed scenes match, with no replay button or continuous looping. Shared motion respects reduced-motion/forced-colors; the public and sign-in arm are unchanged.
 - Actual isolated Admin dashboard confirmed the entry animation, hover cycle, layer accumulation, both themes, no replay control, and sign-out. 117 tests, lint, typecheck and isolated production build passed. No push, database or authentication changes.

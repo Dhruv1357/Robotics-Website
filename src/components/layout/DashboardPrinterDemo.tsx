@@ -1,6 +1,6 @@
 "use client";
 
-import { PRINT_DURATION, PRINT_GEOMETRY, printerIllustrationPose } from "@/lib/printer-illustration";
+import { PRINT_DURATION, PRINT_GEOMETRY, printerIllustrationPose, printedSegments } from "@/lib/printer-illustration";
 import { useIllustrationMotion } from "./useIllustrationMotion";
 
 const g = PRINT_GEOMETRY;
@@ -41,14 +41,12 @@ export function DashboardPrinterScene({ progress = 0 }: { progress?: number }) {
           <circle cx="264" cy="50" r="4" fill="var(--arm-metal)"/>
           <path d={`M251 39Q235 7 196 21Q${pose.x} 29 ${pose.x} ${pose.y-34}`} stroke="var(--arm-detail)" strokeWidth="1.6"/>
           {/* Deposited layers alternate direction and never extend below the build bed. */}
-          <g data-printed-part="" opacity={pose.partOpacity} strokeLinecap="butt">
+          <g data-printed-part="robot-head" strokeLinecap="butt">
             {pose.layers.map((fraction,i)=>{
-              const y=g.bedY-(i+.5)*g.layerHeight;
-              const start=i%2===0?g.left:g.right;
-              const end=start+(i%2===0?1:-1)*(g.right-g.left)*fraction;
-              return fraction>0?<g key={i} data-print-layer={i}>
-                <path d={`M${start} ${y}H${end}`} stroke="var(--arm-outline)" strokeWidth="5"/>
-                <path d={`M${start} ${y}H${end}`} stroke="var(--arm-cargo)" strokeWidth="3.6"/>
+              const y=g.bedY-(i+1)*g.layerHeight;
+              const segments=printedSegments(i,fraction);
+              return segments.length>0?<g key={i} data-print-layer={i}>
+                {segments.map(({x,width},j)=><rect key={j} x={x} y={y} width={width} height={g.layerHeight} fill="var(--arm-cargo)" stroke="var(--arm-cargo-line)" strokeWidth=".55"/>)}
               </g>:null;
             })}
           </g>

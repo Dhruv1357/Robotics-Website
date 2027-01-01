@@ -88,3 +88,26 @@ describe("shared tabletop and matte arm finish", () => {
     expect(dashboardHtml).toContain(`data-contact-y="${PICKUP_GEOMETRY.dashboard.tableSurface}"`);
   });
 });
+
+describe("equipment-specific mechanical motion",()=>{
+  it.each([
+    ["Arduino Uno R3","pcb-current"],["ESP32 development board","wifi"],["Motor driver module","driver-pulse"],
+    ["HC-SR04 distance sensor","sonar"],["IR line-tracking module","infrared-beam"],["SG90 micro servo","servo-sweep"],
+    ["DC geared motor","motor-spin"],["Solderless breadboard","breadboard-flow"],["Jumper wire set","jumper-current"],
+    ["USB-C programming cable","usb-packets"],["Digital multimeter","meter-dial"],["Digital oscilloscope","scope-wave"],
+    ["Bench power supply","supply-knob"],["Rubber tyre","spin"],["LED 5mm","led-light"],
+  ])("depicts %s with its own functional motion", (name,motion)=>{
+    const html=renderToStaticMarkup(<RoboticsArtwork kind={equipmentArtKind(name,"")} variant={equipmentArtVariant(name)} indicator="verified"/>);
+    expect(html).toContain(`data-art-motion="${motion}"`);
+    expect(html).not.toContain("robotics-art__scan");
+    expect(html).not.toMatch(/class="robotics-art__led"[^>]*data-art-motion/);
+  });
+  it.each([
+    ["Controller cabinet","cabinet-left"],["Sensor drawers","drawer-slide"],["Motor and servo storage","rack-spin"],
+    ["Project assembly bins","bin-lift"],["Bench instruments","case-lid"],["Power and repair shelf","repair-tool"],
+  ])("animates %s according to its storage arrangement",(name,motion)=>{
+    const html=renderToStaticMarkup(<RoboticsArtwork kind="storage" variant={storageArtVariant(name,"A1")} indicator="unknown"/>);
+    expect(html).toContain(`data-art-motion="${motion}"`);
+    expect(html).not.toContain("robotics-art__scan");
+  });
+});

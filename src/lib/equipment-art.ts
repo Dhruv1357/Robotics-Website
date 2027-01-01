@@ -7,7 +7,7 @@ export function equipmentArtKind(name: string, category: string): EquipmentArtKi
   if (/multimeter|oscilloscope|logic analy[sz]er|instrument|caliper|meter\b/.test(item)) return "instrument";
   if (/motor driver|controller|arduino|esp32|raspberry pi|microcontroller|development board|pcb\b/.test(item)) return "controller";
   if (/sensor|ultrasonic|lidar|line.track|encoder|camera/.test(item)) return "sensor";
-  if (/motor|servo|gear|actuator|wheel|bearing/.test(item)) return "motor";
+  if (/motor|servo|gear|actuator|wheel|tyre|tire|bearing/.test(item)) return "motor";
   if (/breadboard|prototyp|resistor|capacitor|led\b/.test(item)) return "prototype";
   if (/power|battery|cable|wire|charger|connector|supply/.test(item)) return "power";
   if (/instrument|test equipment/.test(group)) return "instrument";
@@ -25,10 +25,12 @@ export const EQUIPMENT_ART_LABEL: Record<EquipmentArtKind, string> = {
 };
 
 /** More specific, still illustrative silhouettes. Unknown devices retain their category artwork. */
-export type ArtVariant = "uno" | "esp32" | "driver" | "infrared" | "servo" | "jumper" | "usb" | "multimeter" | "supply" | "cabinet" | "drawers" | "motor-rack" | "bins" | "instrument-case" | "repair-shelf";
+export type ArtVariant = "wheel" | "led" | "uno" | "esp32" | "driver" | "infrared" | "servo" | "jumper" | "usb" | "multimeter" | "supply" | "cabinet" | "drawers" | "motor-rack" | "bins" | "instrument-case" | "repair-shelf";
 
 export function equipmentArtVariant(name: string): ArtVariant | undefined {
   const n = name.toLowerCase();
+  if (/\b(?:wheel|tyre|tire)s?\b/.test(n)) return "wheel";
+  if (/\bleds?\b|light.emitting diode/.test(n)) return "led";
   if (/arduino|\buno\b/.test(n)) return "uno";
   if (/esp32|esp8266/.test(n)) return "esp32";
   if (/motor driver/.test(n)) return "driver";
@@ -53,6 +55,7 @@ export function storageArtVariant(name: string, code: string): ArtVariant {
 }
 
 export const VARIANT_LABEL: Record<ArtVariant, string> = {
+  wheel: "ROBOT WHEEL", led: "LIGHT EMITTING DIODE",
   uno: "MICROCONTROLLER", esp32: "WIRELESS BOARD", driver: "MOTOR DRIVER",
   infrared: "OPTICAL SENSOR", servo: "SERVO ACTUATOR", jumper: "JUMPER LEADS",
   usb: "USB CONNECTION", multimeter: "DIGITAL METER", supply: "BENCH SUPPLY",

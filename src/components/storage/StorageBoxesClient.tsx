@@ -240,8 +240,8 @@ export function StorageBoxesClient({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
+      <div className="catalog-toolbar">
+        <div className="catalog-toolbar__storage-search relative">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
@@ -252,13 +252,13 @@ export function StorageBoxesClient({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by box code, name, or location..."
             aria-label="Search storage boxes"
-            className="pl-10"
+            className="catalog-toolbar__search"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="catalog-toolbar__actions">
           {canManage ? (
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
+            <label className="catalog-toolbar__check">
               <input
                 type="checkbox"
                 checked={showInactive}
@@ -270,7 +270,7 @@ export function StorageBoxesClient({
           ) : null}
 
           {canManage ? (
-            <Button type="button" onClick={openCreateForm}>
+            <Button type="button" className="catalog-toolbar__add" onClick={openCreateForm}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add Storage Box</span>
             </Button>

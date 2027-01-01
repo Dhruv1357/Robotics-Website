@@ -840,8 +840,6 @@ html { scrollbar-gutter: stable; }
   .robotics-catalog-card:hover,.robotics-catalog-card:focus-within { border-color:color-mix(in srgb,var(--accent) 42%,var(--border-subtle)); box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 7%,transparent); transform:translateY(-2px); }
   .robotics-art svg { transition:transform 350ms cubic-bezier(.22,.72,.24,1); }
   .robotics-catalog-card:hover .robotics-art svg,.robotics-catalog-card:focus-within .robotics-art svg { transform:scale(1.045); }
-  .robotics-catalog-card:hover .robotics-art__gear { animation:robot-gear-turn 1200ms cubic-bezier(.25,.7,.3,1) both; }
-  .robotics-catalog-card:hover .robotics-art__signal,.robotics-catalog-card:hover .robotics-art__led { animation:robot-signal-pulse 1000ms ease-out both; }
   .robot-verification-progress__fill { animation:robot-progress-fill 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
   .robot-verification-progress__carrier { animation:robot-progress-probe 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
   .robot-operation-feedback { animation:robot-feedback-in 240ms cubic-bezier(.22,.7,.3,1) both; }
@@ -852,7 +850,6 @@ html { scrollbar-gutter: stable; }
   .robot-operation-art__scan { animation:robot-feedback-scan 820ms ease-in-out 100ms both; }
   .robot-operation-art__complete { animation:robot-feedback-complete 350ms ease-out 850ms both; }
   .lab-feature:hover .lab-feature-schematic { animation:robot-signal-pulse 800ms ease-out both; }
-  @keyframes robot-gear-turn { from { transform:rotate(0); } to { transform:rotate(180deg); } }
   @keyframes robot-signal-pulse { 0%,100% { opacity:1; } 40% { opacity:.38; } 60% { opacity:1; } }
   @keyframes robot-progress-fill { from { transform:scaleX(0); } to { transform:scaleX(var(--verification-fraction)); } }
   @keyframes robot-progress-probe { from { transform:translateX(0); } to { transform:translateX(var(--verification-progress)); } }
@@ -888,23 +885,12 @@ html { scrollbar-gutter: stable; }
 }
 
 /* Noticeable, finite mechanical interactions; status colors remain unchanged. */
-.robotics-art__scan { opacity:0; pointer-events:none; }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .robotics-catalog-card { transition:transform 260ms cubic-bezier(.2,.8,.2,1),border-color 220ms ease,box-shadow 240ms ease; }
   .robotics-catalog-card:is(:hover,:focus-within) { transform:translateY(-5px); border-color:color-mix(in srgb,var(--accent) 78%,var(--border-subtle)); box-shadow:0 12px 32px color-mix(in srgb,var(--accent) 17%,transparent),inset 0 1px 0 color-mix(in srgb,var(--accent) 30%,transparent); }
   .robotics-art { transition:background-color 220ms ease,box-shadow 250ms ease; }
   .robotics-catalog-card:is(:hover,:focus-within) .robotics-art,.robotics-art--detail:hover { box-shadow:inset 0 0 38px color-mix(in srgb,var(--accent) 17%,transparent); }
-  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art svg { transform:scale(1.09); }
-  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__scan,.robotics-art--detail:hover .robotics-art__scan { animation:schematic-scan 1050ms cubic-bezier(.3,0,.25,1) both; }
-  .robotics-catalog-card:is(:hover,:focus-within) :is(.robotics-art__rotor,.robotics-art__gear),.robotics-art--detail:hover :is(.robotics-art__rotor,.robotics-art__gear) { animation:schematic-rotor 1250ms cubic-bezier(.3,.1,.25,1) both; }
-  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__drawer,.robotics-art--detail:hover .robotics-art__drawer { animation:schematic-drawer 1250ms ease-in-out both; }
-  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__lid,.robotics-art--detail:hover .robotics-art__lid { animation:schematic-lid 1250ms ease-in-out both; }
-  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__trace,.robotics-art--detail:hover .robotics-art__trace { animation:schematic-trace 1050ms ease-in-out both; }
-  @keyframes schematic-scan { 0% { transform:translateX(0); opacity:0; } 12% { opacity:.9; } 85% { opacity:.85; } 100% { transform:translateX(200px); opacity:0; } }
-  @keyframes schematic-rotor { 0%,100% { transform:rotate(0); } 50% { transform:rotate(70deg); } }
-  @keyframes schematic-drawer { 0%,100% { translate:0 0; } 45%,60% { translate:4px -7px; } }
-  @keyframes schematic-lid { 0%,100% { transform:rotate(0); } 45%,60% { transform:rotate(-12deg); } }
-  @keyframes schematic-trace { 0%,100% { stroke-opacity:.8; } 40% { stroke-opacity:1; stroke-width:4; } }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art svg { transform:scale(1.045); }
   .lab-nav-link { isolation:isolate; overflow:hidden; transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,box-shadow 240ms ease; }
   .lab-nav-link:is(:hover,:focus-visible) { border-color:color-mix(in srgb,var(--accent) 48%,var(--border-subtle)); box-shadow:inset 0 0 20px color-mix(in srgb,var(--accent) 13%,transparent); color:var(--accent); }
   .lab-nav-link::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; background:linear-gradient(110deg,transparent 18%,color-mix(in srgb,var(--accent) 24%,transparent) 49%,transparent 75%); }
@@ -947,4 +933,92 @@ html { scrollbar-gutter: stable; }
     --arm-table-front: Canvas; --arm-cargo: Canvas; --arm-cargo-line: CanvasText;
     --arm-shadow: transparent;
   }
+}
+
+
+/* Catalog filters use a real native select with a reserved inset for its arrow.
+   Wrap instead of shrinking controls until their labels collide. */
+.catalog-toolbar { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; justify-content:space-between; }
+.catalog-toolbar__filters { flex:1 1 710px; min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:12px; }
+.catalog-toolbar__storage-search { flex:1 1 280px; min-width:0; max-width:448px; }
+.catalog-toolbar__select { position:relative; min-width:0; }
+.catalog-toolbar__select select { appearance:none; display:block; padding:0 38px 0 16px; min-height:48px; font-size:14px; text-overflow:ellipsis; }
+.catalog-toolbar__chevron { position:absolute; width:16px; height:16px; right:13px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
+.catalog-toolbar__search { min-height:48px; padding-inline:42px 16px; font-size:14px; }
+.catalog-toolbar__actions { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+.catalog-toolbar__check { display:inline-flex; align-items:center; min-height:48px; gap:8px; padding:0 4px; cursor:pointer; color:var(--text-muted); font-size:12px; white-space:nowrap; }
+.catalog-toolbar__add { min-height:48px; padding-inline:16px; white-space:nowrap; }
+.robotics-view-switch { padding:4px; gap:4px; }
+.robotics-view-switch__button { min-height:38px; justify-content:center; padding:0 14px; }
+@media (forced-colors:active) {
+  .catalog-toolbar__select select { appearance:auto; padding-inline-end:16px; }
+  .catalog-toolbar__chevron { display:none; }
+}
+
+/* Each SVG animates its own mechanical or electrical part. These are purely
+   decorative demonstrations; the record-state badge/LED is never animated. */
+.robotics-art [data-motion-fx] { opacity:0; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :is(.robotics-catalog-card:is(:hover,:focus-within) .robotics-art,.robotics-art--detail:hover) [data-art-motion] {
+    animation:var(--art-motion,none) 1750ms cubic-bezier(.25,.65,.28,1) both;
+  }
+  [data-art-motion="spin"] { --art-motion:art-wheel-spin; }
+  [data-art-motion="motor-spin"] { --art-motion:art-motor-spin; }
+  [data-art-motion="led-light"] { --art-motion:art-led-light; }
+  [data-art-motion="led-halo"] { --art-motion:art-soft-emit; }
+  [data-art-motion="chip"] { --art-motion:art-chip-power; }
+  [data-art-motion="pcb-current"] { --art-motion:art-current; stroke-dasharray:.2 .8; }
+  [data-art-motion="wifi"] { --art-motion:art-wifi; transform-origin:120px 64px; }
+  [data-art-motion="driver-pulse"] { --art-motion:art-terminal; }
+  [data-art-motion="infrared-beam"] { --art-motion:art-infrared; transform-origin:120px 94px; }
+  [data-art-motion="servo-sweep"] { --art-motion:art-servo; }
+  [data-art-motion="jumper-current"] { --art-motion:art-current; stroke-dasharray:.15 .85; }
+  [data-art-motion="usb-packets"] { --art-motion:art-usb; stroke-dasharray:.07 .16; }
+  [data-art-motion="meter-dial"] { --art-motion:art-meter-dial; }
+  [data-art-motion="meter-display"] { --art-motion:art-display; }
+  [data-art-motion="supply-knob"] { --art-motion:art-supply-dial; }
+  [data-art-motion="supply-display"] { --art-motion:art-display; }
+  [data-art-motion="sonar"] { --art-motion:art-sonar; }
+  [data-art-motion="scope-wave"] { --art-motion:art-scope-wave; }
+  [data-art-motion="scope-sweep"] { --art-motion:art-current; stroke-dasharray:.3 .7; }
+  [data-art-motion="breadboard-flow"] { --art-motion:art-current; stroke-dasharray:.22 .78; }
+  [data-art-motion="breadboard-node"] { --art-motion:art-node; }
+  [data-art-motion="power-charge"] { --art-motion:art-led-light; }
+  [data-art-motion="power-flow"] { --art-motion:art-usb; }
+  [data-art-motion="cabinet-left"],[data-art-motion="cabinet-right"] { --art-motion:art-door; }
+  [data-art-motion="drawer-slide"] { --art-motion:art-drawer; }
+  [data-art-motion="rack-spin"] { --art-motion:art-rack; }
+  [data-art-motion="bin-lift"] { --art-motion:art-bin; }
+  [data-art-motion="case-lid"] { --art-motion:art-case; }
+  [data-art-motion="case-tools"] { --art-motion:art-reveal; }
+  [data-art-motion="repair-tool"] { --art-motion:art-tool; }
+  [data-art-motion="box-lid"] { --art-motion:art-box; }
+  [data-art-motion="component-cap"] { --art-motion:art-cap; }
+
+  @keyframes art-wheel-spin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
+  @keyframes art-motor-spin { from { transform:rotate(0); } to { transform:rotate(720deg); } }
+  @keyframes art-led-light { 0%,100% { fill-opacity:.12; } 28%,70% { fill-opacity:.95; } }
+  @keyframes art-soft-emit { 0%,100% { opacity:0; } 28%,70% { opacity:1; } }
+  @keyframes art-chip-power { 0%,100% { opacity:0; } 22%,58% { opacity:.65; } 39% { opacity:.35; } }
+  @keyframes art-current { 0% { stroke-dashoffset:1; opacity:0; } 12%,82% { opacity:1; } 100% { stroke-dashoffset:-1; opacity:0; } }
+  @keyframes art-usb { 0% { stroke-dashoffset:1; opacity:0; } 12%,80% { opacity:1; } 100% { stroke-dashoffset:-1; opacity:0; } }
+  @keyframes art-wifi { 0%,100% { opacity:0; transform:scale(.75); } 30%,65% { opacity:1; transform:scale(1.12); } }
+  @keyframes art-terminal { 0%,100% { opacity:0; } 20%,55% { opacity:1; } }
+  @keyframes art-infrared { 0%,100% { opacity:0; transform:scaleY(.5); } 25%,65% { opacity:1; transform:scaleY(1); } }
+  @keyframes art-servo { 0%,100% { transform:rotate(0); } 28% { transform:rotate(38deg); } 65% { transform:rotate(-32deg); } }
+  @keyframes art-meter-dial { 0%,100% { transform:rotate(0); } 30%,65% { transform:rotate(95deg); } }
+  @keyframes art-display { 0%,100% { opacity:0; } 26%,78% { opacity:1; } }
+  @keyframes art-supply-dial { 0%,100% { transform:rotate(0); } 38%,67% { transform:rotate(125deg); } }
+  @keyframes art-sonar { 0% { transform:scale(.78); opacity:0; } 15% { opacity:1; } 78%,100% { transform:scale(1.27); opacity:0; } }
+  @keyframes art-scope-wave { 0%,100% { opacity:0; } 26%,65% { opacity:1; } 42% { opacity:.25; } }
+  @keyframes art-node { 0%,100% { opacity:0; } 25%,62% { opacity:1; } }
+  @keyframes art-door { 0%,100% { transform:scaleX(1); } 35%,68% { transform:scaleX(.16); } }
+  @keyframes art-drawer { 0%,100% { transform:translate(0,0); } 32%,65% { transform:translate(10px,7px); } }
+  @keyframes art-rack { 0% { transform:rotate(0); } 100% { transform:rotate(360deg); } }
+  @keyframes art-bin { 0%,100% { transform:translateY(0); } 30%,65% { transform:translateY(-10px); } }
+  @keyframes art-case { 0%,100% { transform:scaleY(1); } 30%,67% { transform:scaleY(.38) translateY(-12px); } }
+  @keyframes art-reveal { 0%,100% { opacity:0; } 35%,65% { opacity:1; } }
+  @keyframes art-tool { 0%,100% { transform:translate(0,0) rotate(0); } 35%,65% { transform:translate(0,-12px) rotate(-15deg); } }
+  @keyframes art-box { 0%,100% { transform:translateY(0); } 35%,65% { transform:translateY(-14px); } }
+  @keyframes art-cap { 0%,100% { transform:translateY(0); } 35%,65% { transform:translateY(-12px); } }
 }

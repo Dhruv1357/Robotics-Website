@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Device-Specific Hover & Robot Model Printing (2027-01-02)
+- Inset native filter arrows, consistent 48px control height and responsive filter wrapping; aligned equipment/storage searches and card/list controls. No filtering or access behavior changed.
+- Removed the shared artwork scan. All 13 demo equipment and six storage schematics now animate relevant components: rotating motor/servo shafts, board/cable signal flows, sensor emission, dial/waveform/measurement motion, doors, drawers, racks, bins, cases and repair tools. Wheel and LED variants also support rotation and illumination for matching future records. Actual stock status LEDs remain static.
+- Dashboard printer now initializes with a completely empty plate on page entry/reload, prints an eleven-layer robot-head model with eye/mouth cutouts and antenna, parks, and clears/reprints on pointer re-entry. Verified reload and hover with live zero-to-eleven layer samples, all 19 current card animations and tracking filter in the isolated app. 139 tests, lint and typecheck passed. Local only.
+
 ## [Unreleased] - Distinct Dashboard Fabrication Scene (2027-01-02)
 - Replaced the dashboard's duplicate articulated arm with an original animated 3D printer. The nozzle traverses six alternating layer passes, retracts and parks; the finite cycle plays on entry and on pointer re-entry without a replay button. Matte light/dark materials and reduced-motion support are retained. The original public and sign-in arm remains unchanged.
 - Verified real isolated test dashboard in both themes, entry/hover motion, successive deposited layers, absence of the replay button and sign-out. 117 tests, lint, typecheck and isolated production build passed. Local UI-only change pending review.
