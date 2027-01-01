@@ -795,3 +795,97 @@ html { scrollbar-gutter: stable; }
   .lab-signin-progress__track { border: 1px solid ButtonText; background: Canvas; }
   .lab-signin-progress__fill { forced-color-adjust: none; background: Highlight; }
 }
+
+/* Robotics identity: local original vector schematics, not exact product images. */
+.robotics-view-switch { display:flex; align-items:center; padding:3px; gap:3px; border:1px solid var(--border-subtle); border-radius:13px; background:var(--bg-elevated); }
+.robotics-view-switch__button { display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 12px; font-size:12px; font-weight:600; color:var(--text-muted); border:1px solid transparent; border-radius:10px; cursor:pointer; }
+.robotics-view-switch__button[aria-pressed="true"] { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 32%,var(--border-subtle)); background:var(--bg-surface); box-shadow:0 2px 8px rgb(0 0 0 / .1); }
+.robotics-catalog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,278px),1fr)); gap:16px; align-items:stretch; }
+.robotics-catalog-card { display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid var(--border-subtle); border-radius:21px; background:linear-gradient(145deg,color-mix(in srgb,var(--bg-elevated) 32%,var(--bg-surface)),var(--bg-surface)); box-shadow:inset 0 1px 0 rgb(255 255 255 / .06); }
+.robotics-catalog-card__link { display:block; }
+.robotics-catalog-card > div:last-child { margin-top:auto; }
+.robotics-catalog-card__link:hover h2 { color:var(--accent); }
+.robotics-catalog-card__stock { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; min-height:49px; margin-top:11px; }
+.robotics-storage-card__entries { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; padding:9px 12px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-canvas); }
+.robotics-storage-card__entries span { font-family:var(--font-mono,monospace); font-size:20px; font-weight:650; color:var(--text-primary); }
+.robotics-storage-card__entries p { font-size:11px; color:var(--text-muted); }
+.robotics-art { display:grid; place-items:center; position:relative; isolation:isolate; min-height:146px; padding:5px 12px 8px; border-bottom:1px solid var(--border-subtle); color:var(--accent); overflow:hidden; background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--accent) 14%,var(--bg-elevated)),var(--bg-canvas) 76%); }
+.robotics-art::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.25; background-image:linear-gradient(to right,color-mix(in srgb,var(--accent) 22%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--accent) 22%,transparent) 1px,transparent 1px); background-size:24px 24px; mask-image:radial-gradient(ellipse at center,black,transparent 84%); }
+.robotics-art svg { display:block; width:min(100%,260px); height:128px; overflow:visible; }
+.robotics-art__caption { display:flex; align-items:center; justify-content:center; gap:6px; font-family:var(--font-mono,monospace); font-size:9px; font-weight:600; letter-spacing:.12em; color:var(--accent); }
+.robotics-art__caption span { color:var(--text-muted); }
+.robotics-art--detail { min-height:185px; border:1px solid var(--border-subtle); border-radius:16px; }
+.robotics-art--detail svg { width:min(100%,340px); height:158px; }
+.robotics-art--compact { width:52px; min-height:43px; height:43px; flex-shrink:0; border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border-subtle)); border-radius:10px; padding:0; }
+.robotics-art--compact svg { width:100%; height:100%; }
+.lab-dashboard-hero--robot { display:grid; align-items:center; gap:12px; grid-template-columns:minmax(0,1fr); min-height:200px; }
+.robot-arm-scene { position:relative; isolation:isolate; color:var(--accent); min-width:0; width:100%; max-width:300px; justify-self:center; background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%); }
+.robot-arm-scene svg { display:block; width:100%; height:auto; max-height:180px; }
+.robot-arm-scene__caption { display:flex; justify-content:space-between; gap:5px; font:600 9px/1.3 var(--font-mono,monospace); letter-spacing:.11em; color:var(--text-muted); padding:0 12px; }
+@media (min-width:768px) { .lab-dashboard-hero--robot { grid-template-columns:minmax(0,1fr) minmax(205px,300px); min-height:190px; } .robot-arm-scene { justify-self:end; } }
+@media (max-width:767px) { .robot-arm-scene { max-width:226px; } .robot-arm-scene svg { max-height:133px; } .robot-arm-scene__caption { font-size:8px; } }
+.robot-verification-progress { padding:0 13px; margin-top:7px; }
+.robot-verification-progress__lane { position:relative; padding-top:29px; }
+.robot-verification-progress__track { height:9px; overflow:hidden; border:1px solid var(--border-subtle); border-radius:99px; background:var(--bg-elevated); }
+.robot-verification-progress__fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent-hover),var(--accent)); transform-origin:left center; transform:scaleX(var(--verification-fraction)); }
+.robot-verification-progress__carrier { position:absolute; left:0; width:100%; bottom:7px; transform:translateX(var(--verification-progress)); height:28px; pointer-events:none; color:var(--accent); }
+.robot-verification-progress__probe { width:36px; height:28px; position:absolute; left:-18px; }
+.robot-operation-feedback { position:fixed; display:flex; align-items:center; gap:12px; z-index:80; right:18px; bottom:18px; max-width:min(430px,calc(100vw - 36px)); border:1px solid color-mix(in srgb,var(--accent) 48%,var(--border-subtle)); border-radius:19px; background:var(--bg-surface); color:var(--accent); box-shadow:0 18px 55px rgb(0 0 0 / .24),inset 0 1px 0 rgb(255 255 255 / .10); padding:12px; }
+.robot-operation-art { width:116px; height:auto; flex-shrink:0; }
+.robot-operation-feedback__close { border-radius:10px; padding:5px; color:var(--text-muted); align-self:flex-start; cursor:pointer; }
+.robot-operation-feedback__close:hover { background:var(--bg-elevated); color:var(--text-primary); }
+@media (max-width:480px) { .robot-operation-feedback { right:12px; bottom:12px; max-width:calc(100vw - 24px); gap:7px; } .robot-operation-art { width:90px; } }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .robotics-catalog-card { transition:transform 210ms ease,border-color 210ms ease,box-shadow 210ms ease; }
+  .robotics-catalog-card:hover,.robotics-catalog-card:focus-within { border-color:color-mix(in srgb,var(--accent) 42%,var(--border-subtle)); box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 7%,transparent); transform:translateY(-2px); }
+  .robotics-art svg { transition:transform 350ms cubic-bezier(.22,.72,.24,1); }
+  .robotics-catalog-card:hover .robotics-art svg,.robotics-catalog-card:focus-within .robotics-art svg { transform:scale(1.045); }
+  .robotics-catalog-card:hover .robotics-art__gear { animation:robot-gear-turn 1200ms cubic-bezier(.25,.7,.3,1) both; }
+  .robotics-catalog-card:hover .robotics-art__signal,.robotics-catalog-card:hover .robotics-art__led { animation:robot-signal-pulse 1000ms ease-out both; }
+  .robot-arm-scene__shoulder { animation:robot-arm-shoulder 2.7s cubic-bezier(.35,.05,.3,1) 620ms both; }
+  .robot-arm-scene__elbow { animation:robot-arm-elbow 2.7s cubic-bezier(.35,.05,.3,1) 620ms both; }
+  .robot-arm-scene__beam,.robot-arm-scene__pulse { animation:robot-signal-pulse 2.7s ease-in-out 620ms both; }
+  .robot-verification-progress__fill { animation:robot-progress-fill 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
+  .robot-verification-progress__carrier { animation:robot-progress-probe 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
+  .robot-operation-feedback { animation:robot-feedback-in 240ms cubic-bezier(.22,.7,.3,1) both; }
+  .robot-operation-art__carriage { animation:robot-feedback-transfer 1050ms cubic-bezier(.25,.1,.25,1) 100ms both; }
+  .robot-operation-art__scan { animation:robot-feedback-scan 820ms ease-in-out 100ms both; }
+  .robot-operation-art__complete { animation:robot-feedback-complete 350ms ease-out 850ms both; }
+  .lab-feature:hover .lab-feature-schematic { animation:robot-signal-pulse 800ms ease-out both; }
+  @keyframes robot-gear-turn { from { transform:rotate(0); } to { transform:rotate(180deg); } }
+  @keyframes robot-signal-pulse { 0%,100% { opacity:1; } 40% { opacity:.38; } 60% { opacity:1; } }
+  @keyframes robot-arm-shoulder { 0%,100% { transform:rotate(0); } 45%,65% { transform:rotate(13deg); } }
+  @keyframes robot-arm-elbow { 0%,100% { transform:rotate(0); } 45%,65% { transform:rotate(11deg); } }
+  @keyframes robot-progress-fill { from { transform:scaleX(0); } to { transform:scaleX(var(--verification-fraction)); } }
+  @keyframes robot-progress-probe { from { transform:translateX(0); } to { transform:translateX(var(--verification-progress)); } }
+  @keyframes robot-feedback-in { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes robot-feedback-transfer { from { transform:translateX(0); } to { transform:translateX(111px); } }
+  @keyframes robot-feedback-scan { 0% { transform:translateX(0); opacity:.2; } 15% { opacity:1; } 85% { opacity:1; } 100% { transform:translateX(77px); opacity:0; } }
+  @keyframes robot-feedback-complete { from { opacity:0; } to { opacity:1; } }
+}
+@media (forced-colors:active) {
+  .robotics-art::before { display:none; }
+  .robotics-view-switch__button[aria-pressed="true"] { background:Highlight; color:HighlightText; }
+  .robot-verification-progress__fill { background:Highlight; forced-color-adjust:none; }
+  .robot-operation-feedback { background:Canvas; color:CanvasText; border-color:ButtonText; }
+}
+
+
+/* These indicator colors are tied to actual record state; text badges remain the source of truth. */
+.robotics-art[data-indicator="verified"] .robotics-art__led { fill:var(--success); stroke:var(--success); }
+.robotics-art[data-indicator="unknown"] .robotics-art__led { fill:var(--warning); stroke:var(--warning); }
+.robotics-art[data-indicator="attention"] .robotics-art__led { fill:var(--danger); stroke:var(--danger); }
+.robotics-art[data-indicator="inactive"] .robotics-art__led { fill:var(--text-muted); stroke:var(--text-muted); }
+.robot-arm-demo { display:flex; flex-direction:column; align-items:center; min-width:0; }
+.robot-arm-demo__replay { display:inline-flex; align-items:center; gap:6px; font-size:11px; line-height:1.1; font-weight:600; color:var(--text-muted); padding:6px 10px; border-radius:9px; cursor:pointer; }
+.robot-arm-demo__replay:hover { color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.robot-page-loading { display:flex; align-items:center; gap:16px; min-width:0; padding:14px 18px; border:1px solid var(--border-subtle); background:var(--bg-surface); border-radius:18px; }
+.robot-page-loading__graphic { display:block; flex-shrink:0; width:95px; height:auto; color:var(--accent); }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .robot-page-loading__scan { animation:robot-page-scan 1400ms ease-in-out 3 alternate both; }
+  @keyframes robot-page-scan { from { transform:translateX(0); opacity:.5; } to { transform:translateX(48px); opacity:1; } }
+}
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .robot-arm-demo__replay { display:none; }
+  .robot-page-loading__scan { display:none; }
+}

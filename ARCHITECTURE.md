@@ -51,3 +51,9 @@ For the deferred Notifications phase, automated email delivery will follow `ADR-
   - *Do Not Fail Over:* Permanent recipient or content errors (invalid/bounced/suppressed addresses, malformed payloads, policy rejections) stop immediately and are never retried through another provider.
 - **Idempotency & Delivery Tracking:** Deterministic idempotency keys and database-backed delivery state prevent duplicate emails during retries or failover, while per-attempt, provider-specific delivery logs capture provider name, message ID, error classification, sanitized failure details, and timestamps.
 - **Secret Handling:** All provider API keys stay strictly in server-side environment variables and are never exposed to the browser or committed to Git.
+
+
+## Phase 3 inventory and audit boundary
+- `stock.service` validates complete quantity verification, absolute location corrections and box transfers; `stock-plan` reconciles location sums and conservation before/after each transaction. `asset.service` manages physical serialized asset registration, verification, condition/status and placement. `box-verification.service` certifies whole-box bulk counts and count changes invalidate certification. No schema migration required.
+- Each stock/asset mutation and its immutable ledger/audit event commit together in Serializable PostgreSQL transactions, with expected-state conflict rejection and actor-scoped idempotency. History readers are coordinator+, audit reader is admin-only. Lost/retired/unavailable units are excluded from available stock, and issued/allocated status remains reserved for Phase 4.
+- Test-only seed and live HTTP regression commands enforce the dedicated localhost PostgreSQL/role guard; production remains empty until real data is entered.

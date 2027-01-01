@@ -6,6 +6,11 @@ import { hasMinRole } from "@/lib/auth/rbac";
 import { requirePageSession } from "@/lib/auth/session";
 import { NotFoundError } from "@/lib/errors";
 import { getEquipmentById } from "@/services/equipment.service";
+import { listStorageBoxes } from "@/services/storage-box.service";
+import { StockOperations } from "@/components/inventory/StockOperations";
+import { AssetOperations } from "@/components/inventory/AssetOperations";
+import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
+import { equipmentArtKind } from "@/lib/equipment-art";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -39,6 +44,9 @@ export default async function EquipmentDetailPage({
     }
     throw error;
   }
+
+  const canManageStock = includeInactive && item.isActive;
+  const boxes = canManageStock ? await listStorageBoxes() : [];
 
   return (
     <div className="space-y-6">
@@ -90,8 +98,7 @@ export default async function EquipmentDetailPage({
               </p>
               <p className="mt-0.5 text-muted">
                 This item is recorded as unknown stock rather than zero
-                available stock. Physical verification and box assignments will
-                be managed in Phase 3.
+                available stock. A coordinator can record the complete physical count or verify every registered individual asset.
               </p>
             </div>
           </CardContent>
@@ -107,6 +114,7 @@ export default async function EquipmentDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
+            <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} className="robotics-art--detail" />
             <div>
               <p className="text-xs uppercase tracking-wider text-muted">
                 Description
@@ -196,6 +204,8 @@ export default async function EquipmentDetailPage({
         </Card>
       </div>
 
+      {canManageStock ? item.trackingType === "QUANTITY" ? <StockOperations key={item.updatedAt} item={item} boxes={boxes} /> : <AssetOperations key={item.updatedAt} item={item} boxes={boxes} /> : null}
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -211,8 +221,7 @@ export default async function EquipmentDetailPage({
           {item.trackingType === "QUANTITY" ? (
             item.locations.length === 0 ? (
               <p>
-                No storage box quantities recorded yet. Location stock
-                verification arrives in Phase 3.
+                No verified storage quantities recorded yet.
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -243,8 +252,7 @@ export default async function EquipmentDetailPage({
             )
           ) : item.assets.length === 0 ? (
             <p>
-              No individual serialized assets registered yet. Asset registration
-              arrives in Phase 3.
+              No individual serialized assets registered yet.
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -261,10 +269,11 @@ export default async function EquipmentDetailPage({
                       {asset.serialNumber || "No serial number"}
                       {asset.boxCode ? ` · ${asset.boxCode}` : ""}
                     </p>
+                    {asset.notes && includeInactive ? <p className="mt-1 text-xs text-muted">{asset.notes}</p> : null}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant="neutral">{asset.condition}</Badge>
-                    <Badge variant="accent">{asset.status}</Badge>
+                    <Badge variant={asset.condition === "DAMAGED" ? "danger" : "neutral"}>{asset.condition}</Badge>
+                    <Badge variant={asset.status === "AVAILABLE" ? "success" : asset.status === "DAMAGED" || asset.status === "LOST" ? "danger" : asset.status === "UNDER_REPAIR" || asset.status === "UNVERIFIED" ? "warning" : "neutral"}>{asset.status.replaceAll("_", " ")}</Badge>
                   </div>
                 </li>
               ))}

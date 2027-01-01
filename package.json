@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:test": "node scripts/local-test.mjs start",
+    "dev:test:check-phase3": "node scripts/local-test.mjs check-phase3",
+    "dev:test:seed-demo": "node scripts/local-test.mjs seed-demo",
     "dev:test:stop-db": "node scripts/local-test.mjs stop-db",
     "build": "next build",
     "start": "next start",

@@ -142,11 +142,28 @@ async function start() {
 const command = process.argv[2];
 try {
   if (command === "start") await start();
+  else if (command === "check-phase3") {
+    ensureDocker();
+    const config = localSettings();
+    if (!ownedContainer()?.running) throw new Error("Start the isolated test app before running Phase 3 checks.");
+    await waitForDatabase();
+    run(process.execPath, ["--import", "tsx", "scripts/test-local-phase3.ts"], appEnv(config));
+  }
+  else if (command === "seed-demo") {
+    ensureDocker();
+    const config = localSettings();
+    ensureDatabase(config);
+    await waitForDatabase();
+    const env = appEnv(config);
+    run(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy"], env);
+    run(process.execPath, ["--import", "tsx", "scripts/seed-local-test.ts"], env);
+    run(process.execPath, ["--import", "tsx", "scripts/seed-local-demo.ts"], env);
+  }
   else if (command === "stop-db") {
     ensureDocker();
     if (ownedContainer()?.running) docker("stop", container);
     console.log("Local test database stopped; its test data is preserved.");
-  } else throw new Error("Usage: npm run dev:test or npm run dev:test:stop-db");
+  } else throw new Error("Usage: npm run dev:test, npm run dev:test:seed-demo, npm run dev:test:check-phase3, or npm run dev:test:stop-db");
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Local test startup failed.");
   process.exitCode = 1;

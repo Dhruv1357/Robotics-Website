@@ -16,6 +16,9 @@ import {
 import type { CategoryDto } from "@/services/category.service";
 import type { EquipmentDto } from "@/services/equipment.service";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
+import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
+import { equipmentArtKind } from "@/lib/equipment-art";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +47,7 @@ export function EquipmentCatalogClient({
 }: EquipmentCatalogClientProps) {
   const router = useRouter();
   const [items, setItems] = React.useState<EquipmentDto[]>(initialEquipment);
+  const [view, setView] = React.useState<CatalogView>("cards");
   const [query, setQuery] = React.useState("");
   const [categoryFilter, setCategoryFilter] = React.useState("all");
   const [trackingFilter, setTrackingFilter] = React.useState("all");
@@ -234,6 +238,18 @@ export function EquipmentCatalogClient({
     verificationFilter,
     showInactive,
   ]);
+
+  const renderActions = (item: EquipmentDto) => (
+    <div className="inline-flex flex-wrap items-center gap-2">
+      <Link href={`/inventory/${item.id}`} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-elevated">
+        <ExternalLink className="size-3.5" aria-hidden="true" /> View
+      </Link>
+      {canManage && <>
+        <Button type="button" size="sm" variant="outline" onClick={() => startEdit(item)}><Pencil className="size-3.5" aria-hidden="true" /> Edit</Button>
+        <Button type="button" size="sm" variant={item.isActive ? "destructive" : "secondary"} onClick={() => setConfirmToggle(item)}>{item.isActive ? "Deactivate" : "Reactivate"}</Button>
+      </>}
+    </div>
+  );
 
   return (
     <div className="space-y-5">
@@ -496,6 +512,10 @@ export function EquipmentCatalogClient({
         </Card>
       ) : null}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><p className="text-xs uppercase tracking-widest text-accent font-semibold">Equipment index</p><p className="mt-1 text-sm text-muted">{filtered.length} of {items.length} catalog records · Illustrative schematics</p></div>
+        <CatalogViewSwitch label="Equipment catalog display" value={view} onChange={setView} />
+      </div>
       {filtered.length === 0 ? (
         <EmptyState
           icon={Cpu}
@@ -506,6 +526,32 @@ export function EquipmentCatalogClient({
               : "No catalog items match your active search or filters."
           }
         />
+      ) : view === "cards" ? (
+        <div className="robotics-catalog-grid" role="region" aria-label="Equipment image cards">
+          {filtered.map(item => (
+            <article key={item.id} className="robotics-catalog-card">
+              <Link href={`/inventory/${item.id}`} aria-label={item.name} className="robotics-catalog-card__link">
+                <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} indicator={!item.isActive ? "inactive" : !item.stockVerified ? "unknown" : item.availableQty <= item.minStockThreshold ? "attention" : "verified"} />
+                <div className="min-w-0 px-4 pt-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-accent truncate">{item.categoryName}</p>
+                  <h2 className="mt-1 break-words font-semibold leading-snug group-hover:text-accent">{item.name}</h2>
+                  <p className="mt-1 min-h-9 line-clamp-2 text-xs leading-relaxed text-muted">{item.description || "No description recorded."}</p>
+                </div>
+              </Link>
+              <div className="px-4 pb-4 pt-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant="neutral">{item.trackingType === "QUANTITY" ? "Quantity tracked" : "Serial tracked"}</Badge>
+                  {!item.isActive && <Badge variant="neutral">Inactive</Badge>}
+                </div>
+                <div className="robotics-catalog-card__stock">
+                  {!item.stockVerified ? <><span className="text-sm font-semibold text-warning">Unknown stock</span><span className="text-xs text-muted">Awaiting physical count</span></> :
+                    <><span className="text-2xl font-mono font-semibold tracking-tight">{item.availableQty} <span className="text-xs text-muted">{item.unit}</span></span><Badge variant={item.availableQty <= item.minStockThreshold ? "danger" : "success"}>{item.availableQty <= item.minStockThreshold ? "Low stock" : "Available"}</Badge></>}
+                </div>
+                <div className="mt-3 border-t border-border pt-3">{renderActions(item)}</div>
+              </div>
+            </article>
+          ))}
+        </div>
       ) : (
         <div
           tabIndex={0}
@@ -584,42 +630,7 @@ export function EquipmentCatalogClient({
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <Link
-                        href={`/inventory/${item.id}`}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-elevated"
-                      >
-                        <ExternalLink
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                        <span>View</span>
-                      </Link>
-                      {canManage ? (
-                        <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => startEdit(item)}
-                          >
-                            <Pencil
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            <span>Edit</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={item.isActive ? "destructive" : "secondary"}
-                            onClick={() => setConfirmToggle(item)}
-                          >
-                            {item.isActive ? "Deactivate" : "Reactivate"}
-                          </Button>
-                        </>
-                      ) : null}
-                    </div>
+                    {renderActions(item)}
                   </td>
                 </tr>
               ))}

@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Robotics Command-Center Identity (2027-01-01)
+- Original equipment and storage schematics, responsive card/list layouts, detail illustrations, actual stock state indicators and hovering motor/sensor details.
+- Replayable animated arm on dashboard, verification probe uses actual stock verification ratio; circuit scanner appears only during real route loading.
+- Successful inventory transfers animate a gantry carrying a package; actual asset saves, box verifications and counts display nonblocking scanner confirmation. No artificial wait, reduced-motion support and no backend or authentication changes.
+- Browser-verified actual synthetic transfer, filtering, cards/list parity and read-only member permissions, replay motion, light/dark and mobile. 103 unit tests, lint, typecheck and isolated production build passed. No push.
+
+## [Unreleased] - Phase 3 Inventory Management (2027-01-01)
+- Multi-location physical verification, absolute stock corrections and transactional transfers; whole-box quantity certification; serialized asset registration, full verification, placement, maintenance/lost/damaged/retired lifecycle status and reconciled totals.
+- Append-only inventory history and admin audit viewer; Serializable changes, idempotency, expected-state checks, audit pairing and safe deactivation guards. No schema migration or production writes.
+- Optional real-service synthetic seed for isolated local test app: 13 equipment types, 6 boxes, 6 categories, 7 tagged assets, clear sample labels; no borrowing mock records.
+- Verified 91 unit tests, 63 live HTTP/DB assertions including concurrency and rollback, real Coordinator transfer and asset edit, Member read-only and Admin audit access. Typecheck, lint and isolated production build passed.
+- Rollback checkpoint: merged `58ed875` plus local tags and private isolated database archive. Local changes only; user review before push.
+
 ## [Unreleased] - Smooth Sign-in & Dashboard Motion (2026-12-31)
 - Sequenced outgoing/incoming text, matched the complete artwork frame during the native morph and avoided duplicate theme snapshots.
 - Switched the rover and bar to fractional transform-only movement; added a bounded, real-dashboard-ready dissolve after 100%. Compact local test form avoids unnecessary scrolling.

@@ -1,18 +1,28 @@
 # Robotics Lab Management System — Development Progress
 
 ## 1. Project Overview
-A modular monolithic inventory and equipment management platform for a college robotics club built with Next.js App Router, strict TypeScript, Tailwind CSS v4, Prisma ORM, Neon PostgreSQL, and provider-independent OIDC authentication. Branding uses the configurable placeholder `"Robotics Lab"`, the intended college domain is `pwioi.com` (configurable), and inventory remains intentionally empty until real stock and storage box data are entered through the system.
+A modular monolithic inventory and equipment management platform for a college robotics club built with Next.js App Router, strict TypeScript, Tailwind CSS v4, Prisma ORM, Neon PostgreSQL, and provider-independent OIDC authentication. Branding uses the configurable placeholder `"Robotics Lab"`, the intended college domain is `pwioi.com` (configurable), and production inventory remains intentionally empty until real stock and storage box data are entered through the system. Synthetic fixtures are confined to the isolated local test database.
 
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 2 stabilization complete (2026-12-30); Phase 3 awaits explicit approval.
-- **Next Phase:** Phase 3 — Quantity Stock Locations, Individual Assets, Verification & Transactions *(awaiting explicit user approval)*
+- **Current Phase:** Phase 3 inventory management implemented locally (2027-01-01); review/push pending.
+- **Next Phase:** Phase 4 — Equipment Requests & Borrowing *(do not start until explicitly approved after review)*
 - **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, preserving `ADR-008` history)
 - **Handoff Folder:** `/Users/macair/Projects/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
 - **Status:** Phase 2 Units 1–5 were implemented and statically verified before stabilization. Latest macOS/Neon stabilization independently passed `typecheck`, `lint`, 11/11 unit test files / 45/45 tests, Prisma validation/migration status, isolated production build, and 62 authenticated/unauthenticated application HTTP and database assertions. Historical closeout: Recreated Neon `dev` branch (`br-noisy-glade-bijuncis`) from `production` (`br-fancy-wave-bifhrmjr`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), updated `.env.local`, applied `0001_init` (including `_prisma_migrations`) to `dev` only, verified `17` tables / `64` indexes / `34` FKs / `6` `CHECK` constraints / `BorrowingItem_active_asset_unique_idx`, executed live SQL CRUD + constraint violation tests with full cleanup (`0` rows left), and confirmed `production` remains untouched (`0` tables). Documented future multi-provider email architecture (`ADR-014`: Resend primary, Brevo fallback — deferred to Phase 6, not implemented).
 
 ---
+
+## Robotics command-center refinement (2027-01-01)
+- Dhruv requested more robotics identity throughout the website. Added original adaptive vector schematics for controllers, sensors, motors, instruments, prototyping, power, storage modules and generic equipment; illustrated card and original List options with exactly the same records, filters and role actions; detailed schematic panels. Added a replayable articulated arm to the dashboard, finite real-ratio verification probe and a scanner on genuine authenticated-route loading (no homepage-to-login loader). Existing artwork and golden lens unchanged.
+- Added nonblocking animated success feedback only after server success: a gantry moves a package along its rail for real box transfer; scanning micro-animation for verification, count correction and asset changes. Tested actual demo transfer (Arduino restored to 16/8, total unchanged 24), coordinator list/card actions and filtering, member read-only access, light/dark and 390px mobile, physical arm replay animation. All 103 tests across 20 files, typecheck, lint and isolated production build passed. Local UI-only change; retains prior Phase 3 commit `0e97c40` and earlier merged checkpoint. No PR/push.
+
+## Phase 3 review milestone (2027-01-01)
+- Dhruv approved the next major chunk and synthetic demo data. Fetched merged main `58ed875`, verified identical tree to `edd9089`, created local rollback tags `checkpoint/phase-2-merged-2027-01-01` and `checkpoint/pre-phase-3-2027-01-01`. Verified a private custom PostgreSQL test backup outside the repo before changes.
+- Implemented full verification/correction of quantity stock per box, transactional transfers conserving available totals, explicit whole-box verification, individual asset registration/full verification/status/placement, inventory ledger with before/after details and admin audit viewer. Serialized writes, optimistic expected values, idempotency keys, atomic history and occupied box/equipment deactivation protection. All use existing Prisma schema.
+- Guarded local-only demo seed: 13 equipment types (10 bulk, 3 individual), 6 boxes, 6 categories, 7 serialized assets, 12 verified types, 156 available units (mixed units/sets), low-stock, unknown, damaged and maintenance samples. Browser recorded an additional simulated transfer and inspection on sample records; counts stayed reconciled. No fabricated loans, no writes to Neon or production.
+- 91 unit tests, 63 live authenticated HTTP/database assertions (including real two-request contention, one winner, rollback/no partial records, role denial and audit pairing). Cleaned only QA fixtures. Browser checked Coordinator actual transfer/inspection and ledger, Member read-only inventory, Admin audit logs, mobile 390px audit viewer. Typecheck, ESLint and isolated production build without database credentials passed. Final checks: 24 demo ledger entries, no leftover QA equipment/boxes/categories, zero inconsistent bulk quantities. Local branch only, no PR or push.
 
 ## 3. Completed Work
 - **Database & Schema (`prisma/`):**
@@ -161,8 +171,8 @@ A modular monolithic inventory and equipment management platform for a college r
 | :--- | :--- | :--- |
 | **Phase 0** | Repository & Architecture Audit | **Complete** |
 | **Phase 1** | Neon PostgreSQL, Prisma, OIDC Foundation & CLI Bootstrap | **Complete & Verified** *(new `dev` branch `br-noisy-glade-bijuncis` migrated)* |
-| **Phase 2** | Application Shell Polish, Dashboards, Users, Categories, Equipment & Storage Boxes | **Stabilized & Verified** *(62 application/DB checks, 45 unit tests; real college SSO pending; awaiting Phase 3 approval)* |
-| **Phase 3** | Quantity Stock Locations, Individual Assets, Verification & Transactions | **Not Started (Awaiting Approval)** |
+| **Phase 2** | Application Shell Polish, Dashboards, Users, Categories, Equipment & Storage Boxes | **Stabilized & Merged** *(62 application/DB checks; real college SSO pending)* |
+| **Phase 3** | Quantity Stock Locations, Individual Assets, Verification & Transactions | **Implemented & Locally Verified (Review Pending)** |
 | **Phase 4** | Equipment Requests, Approve & Issue, Direct Checkout & Dashboards | **Not Started** |
 | **Phase 5** | Returns, Partial/Damaged/Lost, Project Allocations & Policy Overrides | **Not Started** |
 | **Phase 6** | Future Enhancements (Multi-Provider Email `ADR-014`, Reminders, CSV, QR, Analytics, Storage, Deployment) | **Deferred** |

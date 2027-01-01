@@ -10,6 +10,9 @@ export function mapPrismaError(
   } = {}
 ): never {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2034") {
+      throw new ConflictError("The record changed concurrently. Refresh and try again.");
+    }
     if (error.code === "P2002") {
       throw new ConflictError(
         messages.unique || "A record with this unique identifier already exists."

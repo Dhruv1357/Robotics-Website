@@ -182,3 +182,13 @@
 - **Reason:** Prevent duplicate first-admin provisioning, accidental development auth exposure, ambiguous identity linking, and fail-open policy behavior while keeping provider independence and the existing architecture.
 - **Verification:** Two concurrent CLI provisioning attempts yielded exactly one Admin; subsequent provisioning was refused. 62 live Phase 2 HTTP/database assertions passed against verified Neon `dev` `br-noisy-glade-bijuncis`; temporary records cleaned. Mock provider regression tests and the built standalone production server's 403 dev-login response passed.
 - **Consequences:** College OIDC issuer/client/credential and identity claims must still be confirmed. Real first-admin setup is deferred until authorized; local env secret and safe defaults remain Git-ignored. Work on `Dhruv` and do not push without explicit approval. This extends ADR-011 and ADR-012 without removing their history.
+
+
+---
+
+## ADR-017: Inventory integrity, physical verification and local-only demo fixtures
+- **Date:** 2027-01-01
+- **Context:** Dhruv approved Phase 3 and requested realistic mock data plus a rollback checkpoint before changes.
+- **Chosen solution:** Preserve merged Phase 2 at `58ed875` and prior identical code at `edd9089` using local tags. Private custom-format archive of isolated PostgreSQL outside Git. All stock/asset writes use existing schema and Serializable Prisma transaction, expected counts/versions, bounded retry and unique idempotency key; append-only inventory history and actor audit written within the transaction. Bulk count verification requires all locations; box transfers conserve totals; corrections set absolute physical counts. Explicit box certification is invalidated on quantity changes. Individual assets start UNVERIFIED until complete physical verification, use uppercase normalized tags/serial IDs, count non-retired verified statuses separately, prevent issued/allocated changes until borrowing workflow, and retain retired records. No public destructive stock/log APIs. Administrator/Coordinator mutate, Member reads catalog/boxes, inventory ledger Coordinator+, audit Administrative only.
+- **Demo isolation:** The optional seed command reuses actual services and fails closed unless all dedicated local test environment/DB constraints hold; names marked Demo, no mocked borrowing records, no production/Neon writes; completed seed never overwrites prior changes.
+- **Consequences:** Code rollback uses recorded commits; database restore is independent and requires explicit authorization. Phase 4 must integrate the same invariants, including distinct issued/project allocation accounting, without bypassing the stock and asset checks.

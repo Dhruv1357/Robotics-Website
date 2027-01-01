@@ -87,7 +87,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
     minRole: "coordinator",
     section: "operations",
     iconName: "history",
-    badgePhase: "Phase 3",
   },
   {
     id: "reports",
@@ -113,6 +112,9 @@ export const NAV_ITEMS: NavItemConfig[] = [
     minRole: "admin",
     section: "administration",
     iconName: "shield-check",
+  },
+  {
+    id: "admin-audit-logs", label: "Audit Logs", href: "/admin/audit-logs", minRole: "admin", section: "administration", iconName: "history",
   },
   {
     id: "admin-settings",

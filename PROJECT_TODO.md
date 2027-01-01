@@ -73,22 +73,21 @@
 - [x] Add original robotics schematics and circuit styling. (Loading on navigation was superseded by the credential-only requirement.)
 - [x] Restore the original immediate sign-in artwork morph; use a 2-second synchronized rover, percentage and progress bar only after credential submission, with real verification and failure handling.
 - [x] Smooth the recorded artwork morph, rover motion and real dashboard reveal; reduce local test form scrolling, preserve reduced-motion fallback and verified route timeout.
-- [ ] Review the latest sign-in/robotics refinement with Dhruv before pushing it or starting Phase 3.
+- [x] Dhruv reviewed and merged PRs #3 and #4; latest merged Phase 2 checkpoint `58ed875`.
 - [x] Set up separately isolated localhost-only test database and explicitly approved disposable Member/Coordinator/Admin identities. Verified real dashboard and role permissions; keep production auth protected.
 - [ ] Test active workflows with Dhruv in the isolated local test app before integrating real college SSO.
 
 ---
 
-## Phase 3: Inventory Management (Awaiting Approval — Do Not Start Yet)
-- [ ] **Quantity-Based Stock Locations (`StorageLocation`)**
-  - [ ] Initial stock verification and adjustments (`POST /api/equipment/[id]/adjust-stock`) enforcing `sum(StorageLocation.quantityAvailable) === Equipment.availableQty`
-  - [ ] Transactional box-to-box transfers (`POST /api/storage-boxes/transfer`)
-- [ ] **Individual Asset Tracking (`Asset`)**
-  - [ ] Asset CRUD (`POST /api/assets`, `PATCH /api/assets/[id]`) restricted to `INDIVIDUAL` equipment
-- [ ] **Append-Only Inventory Ledger & Audit Logs**
-  - [ ] `InventoryTransaction` created inside every stock-changing transaction
-  - [ ] Inventory correction workflow & `/inventory-history` / `/admin/audit-logs` viewer
-- [ ] Phase 3 concurrency, invariant, and rollback tests
+## Phase 3: Inventory Management (Implemented Locally — Awaiting Review)
+- [x] Preserve merged Phase 2 checkpoint as local tags, and back up isolated local PostgreSQL before seeding. No production changes.
+- [x] **Quantity-Based Stock Locations (`StorageLocation`)** — initial complete physical verification, absolute count correction, checked arithmetic, atomic box-to-box transfers, stale/duplicate protection.
+- [x] **Individual Asset Tracking (`Asset`)** — unique registration, full asset verification, condition/location/status updates, explicit retirement, consistent aggregate counts.
+- [x] **Whole-box quantity verification** — confirms current recorded physical contents and invalidates on changes.
+- [x] **Append-Only Inventory Ledger & Audit Logs** — stock and asset transaction + audit in one Serializable write, history and admin audit viewers with role enforcement.
+- [x] **Concurrency and rollback:** 91 unit tests, 63 live isolated PostgreSQL/API assertions, browser role checks, typecheck, lint and isolated production build. Idempotent sample data installed; QA artifacts cleaned.
+- [x] Robotics command-center UI follow-up: illustrated card/list catalogs, replayable arm, actual verification probe, nonblocking mechanical stock/asset feedback, responsive and accessible motion.
+- [ ] Dhruv to review locally and authorize GitHub push; Dhruv creates and merges PR. Phase 4 awaits explicit approval.
 
 ---
 
