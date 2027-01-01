@@ -18,7 +18,7 @@ import type { EquipmentDto } from "@/services/equipment.service";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
-import { equipmentArtKind } from "@/lib/equipment-art";
+import { equipmentArtKind, equipmentArtVariant } from "@/lib/equipment-art";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -531,7 +531,7 @@ export function EquipmentCatalogClient({
           {filtered.map(item => (
             <article key={item.id} className="robotics-catalog-card">
               <Link href={`/inventory/${item.id}`} aria-label={item.name} className="robotics-catalog-card__link">
-                <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} indicator={!item.isActive ? "inactive" : !item.stockVerified ? "unknown" : item.availableQty <= item.minStockThreshold ? "attention" : "verified"} />
+                <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} variant={equipmentArtVariant(item.name)} recordMark={item.id} indicator={!item.isActive ? "inactive" : !item.stockVerified ? "unknown" : item.availableQty <= item.minStockThreshold ? "attention" : "verified"} />
                 <div className="min-w-0 px-4 pt-4">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-accent truncate">{item.categoryName}</p>
                   <h2 className="mt-1 break-words font-semibold leading-snug group-hover:text-accent">{item.name}</h2>

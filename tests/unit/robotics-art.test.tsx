@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { equipmentArtKind } from "@/lib/equipment-art";
+import { equipmentArtKind, equipmentArtVariant, storageArtVariant } from "@/lib/equipment-art";
 import { RoboticsArtwork, RobotArmScene } from "@/components/layout/RoboticsArtwork";
 import { RobotActionIllustration } from "@/components/layout/RobotOperationFeedback";
+import { LabIllustration } from "@/components/layout/LabIllustration";
 import { PageLoading } from "@/components/layout/PageLoading";
 
 describe("robotics visual identity", () => {
@@ -37,5 +38,29 @@ describe("robotics visual identity", () => {
     const html=renderToStaticMarkup(<PageLoading title="Loading dashboard workspace..."/>);
     expect(html).toContain("Loading dashboard workspace...");
     expect(html).not.toContain("aria-valuenow");
+  });
+});
+
+describe("record-specific robotics artwork", () => {
+  it("renders thirteen distinct silhouettes for the current demo equipment", () => {
+    const names = ["Arduino Uno R3", "ESP32 development board", "HC-SR04 distance sensor", "IR line-tracking module", "SG90 micro servo", "DC geared motor", "Solderless breadboard", "Jumper wire set", "USB-C programming cable", "Motor driver module", "Digital multimeter", "Digital oscilloscope", "Bench power supply"];
+    const art = names.map(name => renderToStaticMarkup(<RoboticsArtwork kind={equipmentArtKind(name, "")} variant={equipmentArtVariant(name)}/>));
+    expect(new Set(art).size).toBe(names.length);
+    expect(new Set(art.map(html => html.match(/data-robotics-variant="([^"]+)"/)?.[1])).size).toBe(names.length);
+  });
+  it("renders six different storage arrangements", () => {
+    const names = ["Controller cabinet", "Sensor drawers", "Motor and servo storage", "Project assembly bins", "Bench instruments", "Power and repair shelf"];
+    const variants = names.map((name,i) => storageArtVariant(name,String(i)));
+    expect(new Set(variants).size).toBe(6);
+    expect(new Set(variants.map(variant => renderToStaticMarkup(<RoboticsArtwork kind="storage" variant={variant}/>))).size).toBe(6);
+  });
+  it("keeps a stable illustrative variant for unfamiliar storage records", () => {
+    expect(storageArtVariant("Unknown", "A01")).toBe(storageArtVariant("Unknown", "A01"));
+    expect(equipmentArtVariant("Unknown")).toBeUndefined();
+  });
+  it("preserves the public artwork while articulating all three rigid links and the gripper", () => {
+    const html = renderToStaticMarkup(<LabIllustration id="test-arm"/>);
+    for (const part of ["shoulder","elbow","wrist","tool","claw-left","claw-right"]) expect(html).toContain("lab-arm-"+part);
+    expect(html).toContain("ARTICULATED ROBOTICS");
   });
 });

@@ -889,3 +889,57 @@ html { scrollbar-gutter: stable; }
   .robot-arm-demo__replay { display:none; }
   .robot-page-loading__scan { display:none; }
 }
+
+/* Noticeable, finite mechanical interactions; status colors remain unchanged. */
+.robotics-art__scan { opacity:0; pointer-events:none; }
+.robot-arm-demo__artwork { width:100%; max-width:300px; }
+@media (max-width:767px) { .robot-arm-demo__artwork { max-width:226px; } }
+.lab-arm-cycle { --arm-delay:900ms; }
+.lab-arm-cycle[data-replay="true"], .robot-arm-demo__artwork[data-replay="true"] { --arm-delay:0ms; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .robotics-catalog-card { transition:transform 260ms cubic-bezier(.2,.8,.2,1),border-color 220ms ease,box-shadow 240ms ease; }
+  .robotics-catalog-card:is(:hover,:focus-within) { transform:translateY(-5px); border-color:color-mix(in srgb,var(--accent) 78%,var(--border-subtle)); box-shadow:0 12px 32px color-mix(in srgb,var(--accent) 17%,transparent),inset 0 1px 0 color-mix(in srgb,var(--accent) 30%,transparent); }
+  .robotics-art { transition:background-color 220ms ease,box-shadow 250ms ease; }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art,.robotics-art--detail:hover { box-shadow:inset 0 0 38px color-mix(in srgb,var(--accent) 17%,transparent); }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art svg { transform:scale(1.09); }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__scan,.robotics-art--detail:hover .robotics-art__scan { animation:schematic-scan 1050ms cubic-bezier(.3,0,.25,1) both; }
+  .robotics-catalog-card:is(:hover,:focus-within) :is(.robotics-art__rotor,.robotics-art__gear),.robotics-art--detail:hover :is(.robotics-art__rotor,.robotics-art__gear) { animation:schematic-rotor 1250ms cubic-bezier(.3,.1,.25,1) both; }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__drawer,.robotics-art--detail:hover .robotics-art__drawer { animation:schematic-drawer 1250ms ease-in-out both; }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__lid,.robotics-art--detail:hover .robotics-art__lid { animation:schematic-lid 1250ms ease-in-out both; }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art__trace,.robotics-art--detail:hover .robotics-art__trace { animation:schematic-trace 1050ms ease-in-out both; }
+  @keyframes schematic-scan { 0% { transform:translateX(0); opacity:0; } 12% { opacity:.9; } 85% { opacity:.85; } 100% { transform:translateX(200px); opacity:0; } }
+  @keyframes schematic-rotor { 0%,100% { transform:rotate(0); } 50% { transform:rotate(70deg); } }
+  @keyframes schematic-drawer { 0%,100% { translate:0 0; } 45%,60% { translate:4px -7px; } }
+  @keyframes schematic-lid { 0%,100% { transform:rotate(0); } 45%,60% { transform:rotate(-12deg); } }
+  @keyframes schematic-trace { 0%,100% { stroke-opacity:.8; } 40% { stroke-opacity:1; stroke-width:4; } }
+  .lab-nav-link { isolation:isolate; overflow:hidden; transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,box-shadow 240ms ease; }
+  .lab-nav-link:is(:hover,:focus-visible) { border-color:color-mix(in srgb,var(--accent) 48%,var(--border-subtle)); box-shadow:inset 0 0 20px color-mix(in srgb,var(--accent) 13%,transparent); color:var(--accent); }
+  .lab-nav-link::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; background:linear-gradient(110deg,transparent 18%,color-mix(in srgb,var(--accent) 24%,transparent) 49%,transparent 75%); }
+  .lab-nav-link:is(:hover,:focus-visible)::after { animation:nav-circuit-sweep 650ms ease-out both; }
+  .lab-nav-link > svg:first-child { transition:transform 260ms cubic-bezier(.2,.8,.2,1); }
+  .lab-nav-link:is(:hover,:focus-visible) > svg:first-child { transform:rotate(-8deg) scale(1.2); }
+  @keyframes nav-circuit-sweep { from { transform:translateX(-85%); opacity:0; } 20%,70% { opacity:1; } to { transform:translateX(85%); opacity:0; } }
+  /* Rest -> reach -> grip -> return. Joint origins stay fixed in the SVG coordinate system. */
+  .lab-arm-cycle :is(.lab-arm-shoulder,.lab-arm-elbow,.lab-arm-wrist,.lab-arm-tool,.lab-arm-claw-left,.lab-arm-claw-right,.lab-arm-target) { animation-duration:3s; animation-delay:var(--arm-delay); animation-timing-function:cubic-bezier(.38,.08,.25,1); animation-fill-mode:both; }
+  .lab-arm-shoulder { animation-name:lab-arm-shoulder; }
+  .lab-arm-elbow { animation-name:lab-arm-elbow; }
+  .lab-arm-wrist { animation-name:lab-arm-wrist; }
+  .lab-arm-tool { animation-name:lab-arm-tool; }
+  .lab-arm-claw-left,.robot-arm-scene__claw-left { animation-name:lab-arm-claw-left; }
+  .lab-arm-claw-right,.robot-arm-scene__claw-right { animation-name:lab-arm-claw-right; }
+  .lab-arm-target { animation-name:lab-arm-target; }
+  @keyframes lab-arm-shoulder { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(24deg); } 82% { transform:rotate(-5deg); } }
+  @keyframes lab-arm-elbow { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(18deg); } 82% { transform:rotate(4deg); } }
+  @keyframes lab-arm-wrist { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(-25deg); } }
+  @keyframes lab-arm-tool { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(-17deg); } }
+  @keyframes lab-arm-claw-left { 0%,100% { transform:rotate(0); } 32% { transform:rotate(20deg); } 52%,60% { transform:rotate(-9deg); } }
+  @keyframes lab-arm-claw-right { 0%,100% { transform:rotate(0); } 32% { transform:rotate(-20deg); } 52%,60% { transform:rotate(9deg); } }
+  @keyframes lab-arm-target { 0%,100% { opacity:1; } 38%,60% { opacity:.9; stroke-width:2.5; } }
+  .robot-arm-scene :is(.robot-arm-scene__shoulder,.robot-arm-scene__elbow,.robot-arm-scene__tool,.robot-arm-scene__claw-left,.robot-arm-scene__claw-right,.robot-arm-scene__beam,.robot-arm-scene__pulse) { animation-duration:3s; animation-delay:var(--arm-delay,620ms); animation-timing-function:cubic-bezier(.38,.08,.25,1); animation-fill-mode:both; }
+  .robot-arm-scene__shoulder { animation-name:dashboard-shoulder; }
+  .robot-arm-scene__elbow { animation-name:dashboard-elbow; }
+  .robot-arm-scene__tool { animation-name:dashboard-tool; }
+  @keyframes dashboard-shoulder { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(25deg); } 82% { transform:rotate(-8deg); } }
+  @keyframes dashboard-elbow { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(18deg); } }
+  @keyframes dashboard-tool { 0%,100% { transform:rotate(0); } 32%,60% { transform:rotate(-43deg); } }
+}

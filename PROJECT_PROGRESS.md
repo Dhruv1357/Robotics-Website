@@ -6,13 +6,18 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 3 inventory management implemented locally (2027-01-01); review/push pending.
+- **Current Phase:** Phase 3 inventory management pushed to Dhruv for PR review (2027-01-01); new UI refinements local.
 - **Next Phase:** Phase 4 — Equipment Requests & Borrowing *(do not start until explicitly approved after review)*
 - **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, preserving `ADR-008` history)
 - **Handoff Folder:** `/Users/macair/Projects/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
 - **Status:** Phase 2 Units 1–5 were implemented and statically verified before stabilization. Latest macOS/Neon stabilization independently passed `typecheck`, `lint`, 11/11 unit test files / 45/45 tests, Prisma validation/migration status, isolated production build, and 62 authenticated/unauthenticated application HTTP and database assertions. Historical closeout: Recreated Neon `dev` branch (`br-noisy-glade-bijuncis`) from `production` (`br-fancy-wave-bifhrmjr`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), updated `.env.local`, applied `0001_init` (including `_prisma_migrations`) to `dev` only, verified `17` tables / `64` indexes / `34` FKs / `6` `CHECK` constraints / `BorrowingItem_active_asset_unique_idx`, executed live SQL CRUD + constraint violation tests with full cleanup (`0` rows left), and confirmed `production` remains untouched (`0` tables). Documented future multi-provider email architecture (`ADR-014`: Resend primary, Brevo fallback — deferred to Phase 6, not implemented).
 
 ---
+
+## Distinct schematics & articulated hover motion (2027-01-01)
+- Pushed the previous reviewed checkpoint `516d437` to `origin/Dhruv` at Dhruv's request; verified `main` remained `58ed875`. No PR created.
+- All 13 current demonstration equipment and six storage records now have distinct original schematic silhouettes; motion-specific hover action plus a full illustration scanner, noticeably elevated cards and a sidebar circuit sweep. Original homepage and sign-in arms articulate using nested joints, complete a three-second cycle and replay on re-entry; dashboard arm similarly replays on hover or the button.
+- Browser verified real login rover, homepage and sign-in arm movement, dashboard motion, unique variants and hover in both themes. 107 unit tests, lint, typecheck and isolated production build passed. Changes local for review, no backend or database changes.
 
 ## Robotics command-center refinement (2027-01-01)
 - Dhruv requested more robotics identity throughout the website. Added original adaptive vector schematics for controllers, sensors, motors, instruments, prototyping, power, storage modules and generic equipment; illustrated card and original List options with exactly the same records, filters and role actions; detailed schematic panels. Added a replayable articulated arm to the dashboard, finite real-ratio verification probe and a scanner on genuine authenticated-route loading (no homepage-to-login loader). Existing artwork and golden lens unchanged.

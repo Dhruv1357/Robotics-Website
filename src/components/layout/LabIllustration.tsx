@@ -1,9 +1,31 @@
+"use client";
+
+import { useState } from "react";
+
 /** Decorative, original technical illustration; never presents fabricated inventory data. */
 export function LabIllustration({ id = "lab" }: { id?: string }) {
+  const [cycle, setCycle] = useState(0);
   const ref = (suffix: string) => `url(#${id}-${suffix})`;
 
+  const link = (d: string) => (
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke={ref("edge")} strokeWidth="47" />
+      <path d={d} stroke={ref("metal")} strokeWidth="43" />
+      <path d={d} stroke="var(--bg-surface)" strokeWidth="25" />
+      <path d={d} stroke="var(--accent)" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 8" />
+    </g>
+  );
+  const joint = (x: number, y: number, r: number) => (
+    <g>
+      <circle cx={x} cy={y} r={r} fill={ref("metal")} stroke={ref("edge")} strokeWidth="1.5" />
+      <circle cx={x} cy={y} r={r-6} fill="var(--bg-surface)" stroke="var(--text-muted)" strokeOpacity=".4" strokeWidth="1.2" />
+      <circle cx={x} cy={y} r={r-12} stroke="var(--accent)" strokeOpacity=".65" strokeDasharray="13 5" strokeWidth="1.7" />
+      <circle cx={x} cy={y} r={Math.max(3,r-17)} fill="var(--accent)" fillOpacity=".18" stroke="var(--accent)" strokeOpacity=".45" />
+    </g>
+  );
+
   return (
-    <div className="lab-illustration" aria-hidden="true">
+    <div className="lab-illustration" aria-hidden="true" onPointerEnter={event => { if (event.pointerType !== "mouse" && event.pointerType !== "pen") return; const joint = event.currentTarget.querySelector(".lab-arm-shoulder"); if (joint?.getAnimations().some(animation => animation.playState === "running" && !animation.pending)) return; setCycle(value => value + 1); }}>
       <svg viewBox="0 0 560 420" fill="none" className="lab-illustration__svg" focusable="false">
         <defs>
           <pattern id={`${id}-grid`} width="26" height="26" patternUnits="userSpaceOnUse">
@@ -48,29 +70,34 @@ export function LabIllustration({ id = "lab" }: { id?: string }) {
         <rect x="196" y="316" width="168" height="39" rx="13" fill={ref("base")} stroke={ref("edge")} strokeWidth="1.4" />
         <rect x="219" y="307" width="122" height="16" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeOpacity=".5" />
         <path d="M219 342h39m44 0h39" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeOpacity=".55" />
-        {/* Mechanical arms, with layered metal edges and cyan trace lines. */}
-        <g strokeLinecap="round" strokeLinejoin="round">
-          <path d="M280 309 186 183 320 98 395 164" stroke={ref("edge")} strokeWidth="47" />
-          <path d="M280 309 186 183 320 98 395 164" stroke={ref("metal")} strokeWidth="43" />
-          <path d="M280 309 186 183 320 98 395 164" stroke="var(--bg-surface)" strokeWidth="25" />
-          <path d="M280 309 186 183 320 98 395 164" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="2" strokeDasharray="8 8" />
-        </g>
-        {[{ x: 280, y: 309, r: 31 }, { x: 186, y: 183, r: 31 }, { x: 320, y: 98, r: 28 }, { x: 395, y: 164, r: 21 }].map(({ x, y, r }) => (
-          <g key={`${x}-${y}`}>
-            <circle cx={x} cy={y} r={r} fill={ref("metal")} stroke={ref("edge")} strokeWidth="1.5" />
-            <circle cx={x} cy={y} r={r - 6} fill="var(--bg-surface)" stroke="var(--text-muted)" strokeOpacity=".4" strokeWidth="1.2" />
-            <circle cx={x} cy={y} r={r - 12} stroke="var(--accent)" strokeOpacity=".65" strokeDasharray="13 5" strokeWidth="1.7" />
-            <circle cx={x} cy={y} r={r - 17 > 3 ? r - 17 : 3} fill="var(--accent)" fillOpacity=".18" stroke="var(--accent)" strokeOpacity=".45" />
-          </g>
-        ))}
+        {/* Each rigid link pivots at the illustrated joint; the resting artwork is unchanged. */}
+        <g key={cycle} className="lab-arm-cycle" data-replay={cycle > 0 ? "true" : undefined}>
+          <g className="lab-arm-shoulder" style={{transformOrigin:"280px 309px"}}>
+            {link("M280 309 186 183")}
+            <g className="lab-arm-elbow" style={{transformOrigin:"186px 183px"}}>
+              {link("M186 183 320 98")}
+              <g className="lab-arm-wrist" style={{transformOrigin:"320px 98px"}}>
+                {link("M320 98 395 164")}
+                <g className="lab-arm-tool" style={{transformOrigin:"395px 164px"}}>
         <path d="M395 185v29" stroke="var(--text-muted)" strokeOpacity=".75" strokeWidth="17" strokeLinecap="round" />
         <path d="M395 188v23" stroke="var(--bg-elevated)" strokeWidth="12" strokeLinecap="round" />
         <path d="M395 189v20" stroke="var(--accent)" strokeOpacity=".5" strokeWidth="1.5" strokeLinecap="round" />
         <rect x="379" y="208" width="32" height="17" rx="5" fill={ref("metal")} stroke="var(--accent)" strokeOpacity=".6" />
-        <path d="M383 225v22l10 10m14-32v22l-10 10" stroke={ref("edge")} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <g stroke="var(--accent)" strokeOpacity=".55" strokeWidth="1.2">
-          <path d="M395 263v25M381 280h28" strokeDasharray="3 4" />
-          <circle cx="395" cy="280" r="17" strokeDasharray="4 5" />
+        <g className="lab-arm-claw-left" style={{transformOrigin:"383px 225px"}}><path d="M383 225v22l10 10" stroke={ref("edge")} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>
+        <g className="lab-arm-claw-right" style={{transformOrigin:"407px 225px"}}><path d="M407 225v22l-10 10" stroke={ref("edge")} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></g>
+
+                  <g className="lab-arm-target" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="1.2">
+                    <path d="M395 263v25M381 280h28" strokeDasharray="3 4" />
+                    <circle cx="395" cy="280" r="17" strokeDasharray="4 5" />
+                  </g>
+                </g>
+                {joint(395,164,21)}
+              </g>
+              {joint(320,98,28)}
+            </g>
+            {joint(186,183,31)}
+          </g>
+          {joint(280,309,31)}
         </g>
         <g fill="var(--text-muted)" fontSize="10" fontFamily="ui-monospace, monospace" letterSpacing="1.7">
           <text x="42" y="43">LAB / SYSTEMS</text>

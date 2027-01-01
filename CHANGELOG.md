@@ -2,11 +2,17 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Distinct Schematics & Articulated Hover Motion (2027-01-01)
+- All 13 existing demo equipment types and six storage boxes now have distinct vector silhouettes, retained on detail pages. Added record-specific decorative marks and category fallback for unfamiliar records.
+- Hover/focus raises and illuminates cards, sweeps a visible scanner across the schematic, and actuates rotors, drawers, lids or traces where applicable. Sidebar navigation gains an animated circuit sweep and icon movement.
+- Original homepage and sign-in robot arms now articulate at the depicted shoulder, elbow, wrist and gripper, returning to their resting pose after one finite cycle. Dashboard arm likewise replays on pointer entry or its existing button. Retains the home-to-login morph and credential-only rover, respects reduced motion.
+- Prior reviewed checkpoint `516d437` was pushed to `Dhruv` before the new changes; main was not touched. Verified 107 unit tests, lint, typecheck, isolated production build and browser entry/replay motion, all 19 distinct silhouettes, hover and both themes. New changes remain local.
+
 ## [Unreleased] - Robotics Command-Center Identity (2027-01-01)
 - Original equipment and storage schematics, responsive card/list layouts, detail illustrations, actual stock state indicators and hovering motor/sensor details.
 - Replayable animated arm on dashboard, verification probe uses actual stock verification ratio; circuit scanner appears only during real route loading.
 - Successful inventory transfers animate a gantry carrying a package; actual asset saves, box verifications and counts display nonblocking scanner confirmation. No artificial wait, reduced-motion support and no backend or authentication changes.
-- Browser-verified actual synthetic transfer, filtering, cards/list parity and read-only member permissions, replay motion, light/dark and mobile. 103 unit tests, lint, typecheck and isolated production build passed. No push.
+- Browser-verified actual synthetic transfer, filtering, cards/list parity and read-only member permissions, replay motion, light/dark and mobile. 103 unit tests, lint, typecheck and isolated production build passed. Subsequently pushed reviewed checkpoint 516d437 on 2027-01-01.
 
 ## [Unreleased] - Phase 3 Inventory Management (2027-01-01)
 - Multi-location physical verification, absolute stock corrections and transactional transfers; whole-box quantity certification; serialized asset registration, full verification, placement, maintenance/lost/damaged/retired lifecycle status and reconciled totals.

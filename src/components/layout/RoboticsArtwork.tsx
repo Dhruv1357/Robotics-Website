@@ -1,10 +1,12 @@
-import { EQUIPMENT_ART_LABEL, type EquipmentArtKind } from "@/lib/equipment-art";
+import { EQUIPMENT_ART_LABEL, VARIANT_LABEL, type ArtVariant, type EquipmentArtKind } from "@/lib/equipment-art";
+
+import { RoboticsVariant } from "./RoboticsVariants";
 
 /** Original simplified, generic robotics schematics, not representations of actual models. */
-export function RoboticsArtwork({ kind, className = "", compact = false, indicator }: {
-  kind: EquipmentArtKind; className?: string; compact?: boolean; indicator?: "verified" | "attention" | "unknown" | "inactive";
+export function RoboticsArtwork({ kind, variant, recordMark, className = "", compact = false, indicator }: {
+  kind: EquipmentArtKind; variant?: ArtVariant; recordMark?: string; className?: string; compact?: boolean; indicator?: "verified" | "attention" | "unknown" | "inactive";
 }) {
-  return <div className={`robotics-art ${compact ? "robotics-art--compact" : ""} ${className}`} data-robotics-kind={kind} data-indicator={indicator} aria-hidden="true">
+  return <div className={`robotics-art ${compact ? "robotics-art--compact" : ""} ${className}`} data-robotics-kind={kind} data-robotics-variant={variant ?? kind} data-indicator={indicator} aria-hidden="true">
     <svg viewBox="0 0 240 128" fill="none" focusable="false">
       <g stroke="currentColor" strokeWidth="1" opacity=".19">
         <path d="M13 25V13h12M215 13h12v12M13 103v12h12M215 115h12v-12"/>
@@ -13,7 +15,7 @@ export function RoboticsArtwork({ kind, className = "", compact = false, indicat
         <path d="M9 41h28l10 10M9 87h28l10-10m184-36h-28l-10 10m38 36h-28l-10-10"/>
       </g>
       <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.65">
-        {kind === "controller" ? <>
+        {variant ? <RoboticsVariant variant={variant}/> : kind === "controller" ? <>
           <rect x="63" y="21" width="114" height="86" rx="9" fill="var(--bg-elevated)"/>
           <rect x="76" y="29" width="88" height="70" rx="4" fill="currentColor" fillOpacity=".07" strokeOpacity=".45"/>
           <rect x="100" y="43" width="40" height="42" rx="5" fill="var(--bg-surface)"/>
@@ -71,8 +73,10 @@ export function RoboticsArtwork({ kind, className = "", compact = false, indicat
           <path d="m135 68 20-8m-20 18 20-8m-20 18 20-8"/>
         </>}
       </g>
+      {!compact && <g className="robotics-art__scan" stroke="currentColor" strokeLinecap="round"><path d="M20 15v98" strokeWidth="1.8"/><path d="M14 15h12m-12 98h12" strokeWidth="2.5"/></g>}
+      {!compact && recordMark && <g transform="translate(190 101)" fill="currentColor" opacity=".55">{Array.from(recordMark).slice(-12).map((ch,i)=><rect key={i} x={i*2.5} y={0} width="1.5" height={3+ch.charCodeAt(0)%10}/>)}</g>}
     </svg>
-    {!compact && <span className="robotics-art__caption">{EQUIPMENT_ART_LABEL[kind]} <span>· SCHEMATIC</span></span>}
+    {!compact && <span className="robotics-art__caption">{variant ? VARIANT_LABEL[variant] : EQUIPMENT_ART_LABEL[kind]} <span>· SCHEMATIC</span></span>}
   </div>;
 }
 
@@ -91,10 +95,10 @@ export function RobotArmScene() {
           <g className="robot-arm-scene__elbow" style={{transformOrigin:"93px 70px"}}>
             <path d="m93 70 80-30" strokeWidth="22" opacity=".9"/><path d="m93 70 80-30" stroke="var(--bg-surface)" strokeWidth="18"/><path d="m93 70 80-30" strokeWidth="1.6" strokeDasharray="5 5"/>
             <circle cx="173" cy="40" r="13" fill="var(--bg-elevated)" strokeWidth="1.7"/><circle cx="173" cy="40" r="7" strokeDasharray="2 3"/>
-            <path d="M173 53v22" strokeWidth="7"/><path d="M173 53v22" stroke="var(--bg-surface)" strokeWidth="4"/>
+            <g className="robot-arm-scene__tool" style={{transformOrigin:"173px 40px"}}><path d="M173 53v22" strokeWidth="7"/><path d="M173 53v22" stroke="var(--bg-surface)" strokeWidth="4"/>
             <rect x="162" y="72" width="22" height="9" rx="3" fill="var(--bg-surface)" strokeWidth="1.5"/>
-            <path d="M166 81v9l6 6m8-15v9l-6 6" strokeWidth="2.5"/>
-            <path className="robot-arm-scene__beam" d="m173 97-17 29h34z" strokeDasharray="4 3" fill="currentColor" fillOpacity=".08" opacity=".55"/>
+            <g className="robot-arm-scene__claw-left" style={{transformOrigin:"166px 81px"}}><path d="M166 81v9l6 6" strokeWidth="2.5"/></g><g className="robot-arm-scene__claw-right" style={{transformOrigin:"180px 81px"}}><path d="M180 81v9l-6 6" strokeWidth="2.5"/></g>
+            <path className="robot-arm-scene__beam" d="m173 97-17 29h34z" strokeDasharray="4 3" fill="currentColor" fillOpacity=".08" opacity=".55"/></g>
           </g>
           <circle cx="93" cy="70" r="15" fill="var(--bg-surface)" strokeWidth="1.8"/><circle cx="93" cy="70" r="9" strokeDasharray="3 4"/>
         </g>

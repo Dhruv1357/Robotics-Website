@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { StorageBoxDto } from "@/services/storage-box.service";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { storageArtVariant } from "@/lib/equipment-art";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
 import { Badge } from "@/components/ui/badge";
@@ -399,7 +400,7 @@ export function StorageBoxesClient({
           {filtered.map(box => (
             <article key={box.id} className="robotics-catalog-card">
               <Link href={`/storage/${box.id}`} aria-label={`${box.code} — ${box.name}`} className="robotics-catalog-card__link">
-                <RoboticsArtwork kind="storage" indicator={!box.isActive ? "inactive" : box.quantityVerificationStatus === "VERIFIED" ? "verified" : "unknown"} />
+                <RoboticsArtwork kind="storage" variant={storageArtVariant(box.name, box.code)} recordMark={box.code} indicator={!box.isActive ? "inactive" : box.quantityVerificationStatus === "VERIFIED" ? "verified" : "unknown"} />
                 <div className="px-4 pt-4">
                   <p className="font-mono text-xs font-semibold text-accent">{box.code}</p>
                   <h2 className="mt-1 break-words font-semibold leading-snug">{box.name}</h2>

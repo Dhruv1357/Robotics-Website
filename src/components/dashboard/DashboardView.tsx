@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UnauthorizedState } from "@/components/layout/UnauthorizedState";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { RobotArmDemo } from "@/components/layout/RobotArmDemo";
-import { equipmentArtKind } from "@/lib/equipment-art";
+import { equipmentArtKind, equipmentArtVariant } from "@/lib/equipment-art";
 import type { CSSProperties } from "react";
 
 function SectionHeading({ id, title, description }: { id: string; title: string; description: string }) {
@@ -211,7 +211,7 @@ export function DashboardView({ user, summary, accessDenied = false }: {
                     {summary.attentionItems.map(item => (
                       <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div className="flex min-w-0 items-center gap-2">
-                          <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} compact/>
+                          <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} variant={equipmentArtVariant(item.name)} recordMark={item.id} compact/>
                           <div className="min-w-0"><Link href={`/inventory/${item.id}`} className="break-words font-medium hover:text-accent hover:underline">{item.name}</Link>
                           <p className="mt-1 text-xs text-muted">{item.categoryName} · {item.trackingType === "QUANTITY" ? "Quantity-based" : "Individual asset"}</p></div>
                         </div>
