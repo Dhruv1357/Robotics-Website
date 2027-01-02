@@ -6,13 +6,34 @@ A modular monolithic inventory and equipment management platform for a college r
 ---
 
 ## 2. Current Development Phase
-- **Current Phase:** Phase 3 inventory management implemented locally (2027-01-01); review/push pending.
+- **Current Phase:** Phase 3 inventory management pushed to Dhruv for PR review (2027-01-01); new UI refinements local.
 - **Next Phase:** Phase 4 — Equipment Requests & Borrowing *(do not start until explicitly approved after review)*
 - **Project Root:** `/Users/macair/Projects/Robotics Website/` (`ADR-015`, preserving `ADR-008` history)
 - **Handoff Folder:** `/Users/macair/Projects/Robotics Website/handoff/` (tracked in Git; synchronized copies of `PROJECT_PROGRESS.md`, `PROJECT_STATE.md`, `PROJECT_TODO.md`, `DECISIONS.md`, `ROADMAP.md`)
 - **Status:** Phase 2 Units 1–5 were implemented and statically verified before stabilization. Latest macOS/Neon stabilization independently passed `typecheck`, `lint`, 11/11 unit test files / 45/45 tests, Prisma validation/migration status, isolated production build, and 62 authenticated/unauthenticated application HTTP and database assertions. Historical closeout: Recreated Neon `dev` branch (`br-noisy-glade-bijuncis`) from `production` (`br-fancy-wave-bifhrmjr`) after `br-gentle-unit-bify8t0g` expired (`2026-12-24`), updated `.env.local`, applied `0001_init` (including `_prisma_migrations`) to `dev` only, verified `17` tables / `64` indexes / `34` FKs / `6` `CHECK` constraints / `BorrowingItem_active_asset_unique_idx`, executed live SQL CRUD + constraint violation tests with full cleanup (`0` rows left), and confirmed `production` remains untouched (`0` tables). Documented future multi-provider email architecture (`ADR-014`: Resend primary, Brevo fallback — deferred to Phase 6, not implemented).
 
 ---
+
+## Device-specific interactions and printer reset (2027-01-02)
+- Reviewed Dhruv’s filter/hover and printer reload recordings. Equipment/storage toolbar controls now have proper padding, inset chevrons, consistent height and responsive wrapping. Removed the uniform scanning line from card artwork, replaced with function-specific motion in all 13 equipment and six storage illustrations; wheel/tyre and LED types supported for later records. Status indicators stay tied to actual stock, not the presentation animations. Verified every current variant in-browser individually; filtering, both themes and actual records remain intact.
+- Corrected the printer's initial scene so SSR, refresh and route entry contain no model. It deposits eleven layers of a recognizable robot head (eyes, mouth, base and antenna), parks after completion, and on hover resets to empty and prints again. Verified real reload and hover progression from zero to eleven drawn layers. 139 unit tests, typecheck, lint and isolated production build passed. No database, production, or GitHub changes.
+
+## Distinct dashboard fabrication scene (2027-01-02)
+- Dhruv requested a different illustration on the dashboard and no replay button. Added an original matte 3D printer with filament spool, print bed, moving rail/nozzle and six successive layers. A single finite animation plays on entry and mouse/pen hover; resting and completed scenes match, with no replay button or continuous looping. Shared motion respects reduced-motion/forced-colors; the public and sign-in arm are unchanged.
+- Actual isolated Admin dashboard confirmed the entry animation, hover cycle, layer accumulation, both themes, no replay control, and sign-out. 117 tests, lint, typecheck and isolated production build passed. No push, database or authentication changes.
+
+## Matte arm and shared workbench (2027-01-01)
+- Dhruv's recording identified a bright/dark flash as a link neared horizontal; removed object-bounding-box stroke gradients and used solid theme-specific matte materials with stronger light-mode outlines. A single bench now physically supports the arm and part at the same contact plane, including dashboard and the transfer gantry.
+- Browser verified light and dark designs, unchanged computed link stroke colors in light mode at rest and during movement, actual sign-in and dashboard return. 113 tests, typecheck, lint and isolated production build passed. No data, production, or GitHub changes.
+
+## Tabletop pick-and-place correction (2027-01-01)
+- Dhruv requested the part start on a table and never clip below it on any arm illustration. The home/auth and dashboard scenes now share staged, geometry-based pickup choreography with a fixed tabletop, attached part only during grip, and a full return to rest. Auth routes replay on entry; hover and dashboard replay remain finite; the inventory-transfer gantry uses matching lift/carry/place on supported platforms.
+- Verified home, sign-in and dashboard pickup and return in the local browser; 111 tests across 21 files, including 2,002 sampled poses validating linkage lengths and clearance. Typecheck, lint and isolated production build passed. No push or data changes.
+
+## Distinct schematics & articulated hover motion (2027-01-01)
+- Pushed the previous reviewed checkpoint `516d437` to `origin/Dhruv` at Dhruv's request; verified `main` remained `58ed875`. No PR created.
+- All 13 current demonstration equipment and six storage records now have distinct original schematic silhouettes; motion-specific hover action plus a full illustration scanner, noticeably elevated cards and a sidebar circuit sweep. Original homepage and sign-in arms articulate using nested joints, complete a three-second cycle and replay on re-entry; dashboard arm similarly replays on hover or the button.
+- Browser verified real login rover, homepage and sign-in arm movement, dashboard motion, unique variants and hover in both themes. 107 unit tests, lint, typecheck and isolated production build passed. Changes local for review, no backend or database changes.
 
 ## Robotics command-center refinement (2027-01-01)
 - Dhruv requested more robotics identity throughout the website. Added original adaptive vector schematics for controllers, sensors, motors, instruments, prototyping, power, storage modules and generic equipment; illustrated card and original List options with exactly the same records, filters and role actions; detailed schematic panels. Added a replayable articulated arm to the dashboard, finite real-ratio verification probe and a scanner on genuine authenticated-route loading (no homepage-to-login loader). Existing artwork and golden lens unchanged.

@@ -22,14 +22,27 @@ export function RobotActionIllustration({ kind }: { kind: RobotOperationKind }) 
     <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8 67h158M11 72h152M12 12v-5h5m140 0h5v5" strokeOpacity=".25"/>
       {kind === "transfer" ? <>
-        <g fill="var(--bg-elevated)"><path d="M8 42 25 36l17 6v20l-17 6-17-6z"/><path d="M132 42l17-6 17 6v20l-17 6-17-6z"/></g>
-        <path d="M8 42l17 7 17-7m-17 7v19m107-26 17 7 17-7m-17 7v19"/>
-        <path d="M24 20h126" strokeWidth="2.3" strokeOpacity=".5"/><path d="M22 25h131" strokeDasharray="3 4" strokeOpacity=".55"/>
-        <g className="robot-operation-art__carriage">
+        {/* Both landing positions are on the same bench that supports the rail. */}
+        <g className="robot-shared-bench" data-workbench="shared" stroke="var(--arm-outline)" strokeLinejoin="round">
+          <path d="M8 59h155l6 5H14z" fill="var(--arm-table-top)"/>
+          <path d="M14 64h155v4H14zM8 59l6 5v4l-6-5zM19 68v5h4v-5m136 0v5h4v-5" fill="var(--arm-table-front)"/>
+          <path d="M15 60V20h144v40" strokeWidth="3" fill="none"/>
+          <path d="M22 25h131" strokeDasharray="3 4" strokeOpacity=".55"/>
+          <path d="M29 64h18m93 0h18" strokeDasharray="2 2"/>
+        </g>
+        <g className="robot-operation-art__package" transform="translate(111 0)">
+          <path d="M31 49 38 45l7 4v11l-7 4-7-4z" fill="var(--bg-surface)" />
+          <path d="M31 49l7 4 7-4m-7 4v11"/>
+        </g>
+        <g className="robot-operation-art__carriage" transform="translate(111 0)">
           <rect x="27" y="14" width="22" height="15" rx="3" fill="var(--bg-surface)" strokeWidth="1.7"/>
           <circle cx="33" cy="18" r="2" fill="currentColor"/><circle cx="43" cy="18" r="2" fill="currentColor"/>
-          <path d="M38 29v8m-6 0v7l5 4m7-11v7l-5 4"/>
-          <path d="M31 46 38 43l7 3v10l-7 3-7-3z" fill="currentColor" fillOpacity=".25"/>
+          <path d="M38 29v15" strokeOpacity=".35" strokeDasharray="2 2"/>
+          <g className="robot-operation-art__hoist" transform="translate(0 -12)">
+            <path d="M38 44v-15" strokeWidth="2.4"/>
+            <rect x="28" y="42" width="20" height="5" rx="2" fill="var(--bg-elevated)"/>
+            <path d="M28 47v10l3 2m17-12v10l-3 2" strokeWidth="1.8"/>
+          </g>
         </g>
         <path className="robot-operation-art__complete" d="m143 30 4 4 8-10" stroke="var(--success)" strokeWidth="2.4"/>
       </> : <>

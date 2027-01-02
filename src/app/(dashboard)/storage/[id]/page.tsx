@@ -7,6 +7,7 @@ import { requirePageSession } from "@/lib/auth/session";
 import { NotFoundError } from "@/lib/errors";
 import { getStorageBoxById } from "@/services/storage-box.service";
 import { VerifyBoxForm } from "@/components/storage/VerifyBoxForm";
+import { storageArtVariant } from "@/lib/equipment-art";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -110,7 +111,7 @@ export default async function StorageBoxDetailPage({
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 text-sm sm:grid-cols-2">
-          <RoboticsArtwork kind="storage" className="robotics-art--detail sm:col-span-2" />
+          <RoboticsArtwork kind="storage" variant={storageArtVariant(box.name, box.code)} recordMark={box.code} className="robotics-art--detail sm:col-span-2" />
           <div>
             <p className="text-xs uppercase tracking-wider text-muted">
               Description

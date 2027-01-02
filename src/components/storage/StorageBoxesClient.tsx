@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { StorageBoxDto } from "@/services/storage-box.service";
 import { EmptyState } from "@/components/layout/EmptyState";
+import { storageArtVariant } from "@/lib/equipment-art";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
 import { Badge } from "@/components/ui/badge";
@@ -239,8 +240,8 @@ export function StorageBoxesClient({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
+      <div className="catalog-toolbar">
+        <div className="catalog-toolbar__storage-search relative">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
             aria-hidden="true"
@@ -251,13 +252,13 @@ export function StorageBoxesClient({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by box code, name, or location..."
             aria-label="Search storage boxes"
-            className="pl-10"
+            className="catalog-toolbar__search"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="catalog-toolbar__actions">
           {canManage ? (
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
+            <label className="catalog-toolbar__check">
               <input
                 type="checkbox"
                 checked={showInactive}
@@ -269,7 +270,7 @@ export function StorageBoxesClient({
           ) : null}
 
           {canManage ? (
-            <Button type="button" onClick={openCreateForm}>
+            <Button type="button" className="catalog-toolbar__add" onClick={openCreateForm}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add Storage Box</span>
             </Button>
@@ -399,7 +400,7 @@ export function StorageBoxesClient({
           {filtered.map(box => (
             <article key={box.id} className="robotics-catalog-card">
               <Link href={`/storage/${box.id}`} aria-label={`${box.code} — ${box.name}`} className="robotics-catalog-card__link">
-                <RoboticsArtwork kind="storage" indicator={!box.isActive ? "inactive" : box.quantityVerificationStatus === "VERIFIED" ? "verified" : "unknown"} />
+                <RoboticsArtwork kind="storage" variant={storageArtVariant(box.name, box.code)} recordMark={box.code} indicator={!box.isActive ? "inactive" : box.quantityVerificationStatus === "VERIFIED" ? "verified" : "unknown"} />
                 <div className="px-4 pt-4">
                   <p className="font-mono text-xs font-semibold text-accent">{box.code}</p>
                   <h2 className="mt-1 break-words font-semibold leading-snug">{box.name}</h2>

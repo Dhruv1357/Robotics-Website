@@ -2,11 +2,34 @@
 
 All notable changes to this project are documented per phase.
 
+## [Unreleased] - Device-Specific Hover & Robot Model Printing (2027-01-02)
+- Inset native filter arrows, consistent 48px control height and responsive filter wrapping; aligned equipment/storage searches and card/list controls. No filtering or access behavior changed.
+- Removed the shared artwork scan. All 13 demo equipment and six storage schematics now animate relevant components: rotating motor/servo shafts, board/cable signal flows, sensor emission, dial/waveform/measurement motion, doors, drawers, racks, bins, cases and repair tools. Wheel and LED variants also support rotation and illumination for matching future records. Actual stock status LEDs remain static.
+- Dashboard printer now initializes with a completely empty plate on page entry/reload, prints an eleven-layer robot-head model with eye/mouth cutouts and antenna, parks, and clears/reprints on pointer re-entry. Verified reload and hover with live zero-to-eleven layer samples, all 19 current card animations and tracking filter in the isolated app. 139 tests, lint and typecheck passed. Local only.
+
+## [Unreleased] - Distinct Dashboard Fabrication Scene (2027-01-02)
+- Replaced the dashboard's duplicate articulated arm with an original animated 3D printer. The nozzle traverses six alternating layer passes, retracts and parks; the finite cycle plays on entry and on pointer re-entry without a replay button. Matte light/dark materials and reduced-motion support are retained. The original public and sign-in arm remains unchanged.
+- Verified real isolated test dashboard in both themes, entry/hover motion, successive deposited layers, absence of the replay button and sign-out. 117 tests, lint, typecheck and isolated production build passed. Local UI-only change pending review.
+
+## [Unreleased] - Matte Arm & Shared Workbench (2027-01-01)
+- Replaced angle-sensitive metallic SVG stroke gradients with solid matte steel palettes for light and dark themes, preserving link contrast while moving. One continuous industrial workbench supports both the robot mount and the sample part; the dashboard and transfer gantry match.
+- Updated contact heights and retained all clearance and linkage geometry checks. Verified public and sign-in artwork plus dashboard in-browser, including identical computed light-mode link colors while carrying and at rest. 113 tests, typecheck, lint and isolated production build passed. New local changes only.
+
+## [Unreleased] - Realistic Tabletop Pick-and-Place (2027-01-01)
+- Replaced moving target artwork with a fixed tabletop and physical sample part. The illustrated arm descends to its part, closes its gripper, lifts and returns the part before releasing and retracting. Shared homepage, sign-in/onboarding and dashboard motion keeps rigid link lengths and the gripper above the table in every sampled pose; transfer gantry also uses source and destination platforms.
+- One finite replayable cycle, with reduced-motion and forced-color support and no changes to actual inventory or authentication. Verified 111 unit tests, including 2,002 sampled arm poses, typecheck, lint, isolated production build and live browser pickup/place scenes.
+
+## [Unreleased] - Distinct Schematics & Articulated Hover Motion (2027-01-01)
+- All 13 existing demo equipment types and six storage boxes now have distinct vector silhouettes, retained on detail pages. Added record-specific decorative marks and category fallback for unfamiliar records.
+- Hover/focus raises and illuminates cards, sweeps a visible scanner across the schematic, and actuates rotors, drawers, lids or traces where applicable. Sidebar navigation gains an animated circuit sweep and icon movement.
+- Original homepage and sign-in robot arms now articulate at the depicted shoulder, elbow, wrist and gripper, returning to their resting pose after one finite cycle. Dashboard arm likewise replays on pointer entry or its existing button. Retains the home-to-login morph and credential-only rover, respects reduced motion.
+- Prior reviewed checkpoint `516d437` was pushed to `Dhruv` before the new changes; main was not touched. Verified 107 unit tests, lint, typecheck, isolated production build and browser entry/replay motion, all 19 distinct silhouettes, hover and both themes. New changes remain local.
+
 ## [Unreleased] - Robotics Command-Center Identity (2027-01-01)
 - Original equipment and storage schematics, responsive card/list layouts, detail illustrations, actual stock state indicators and hovering motor/sensor details.
 - Replayable animated arm on dashboard, verification probe uses actual stock verification ratio; circuit scanner appears only during real route loading.
 - Successful inventory transfers animate a gantry carrying a package; actual asset saves, box verifications and counts display nonblocking scanner confirmation. No artificial wait, reduced-motion support and no backend or authentication changes.
-- Browser-verified actual synthetic transfer, filtering, cards/list parity and read-only member permissions, replay motion, light/dark and mobile. 103 unit tests, lint, typecheck and isolated production build passed. No push.
+- Browser-verified actual synthetic transfer, filtering, cards/list parity and read-only member permissions, replay motion, light/dark and mobile. 103 unit tests, lint, typecheck and isolated production build passed. Subsequently pushed reviewed checkpoint 516d437 on 2027-01-01.
 
 ## [Unreleased] - Phase 3 Inventory Management (2027-01-01)
 - Multi-location physical verification, absolute stock corrections and transactional transfers; whole-box quantity certification; serialized asset registration, full verification, placement, maintenance/lost/damaged/retired lifecycle status and reconciled totals.

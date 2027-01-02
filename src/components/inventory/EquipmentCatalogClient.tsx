@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   Cpu,
   ExternalLink,
   Pencil,
@@ -18,7 +19,7 @@ import type { EquipmentDto } from "@/services/equipment.service";
 import { EmptyState } from "@/components/layout/EmptyState";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
 import { CatalogViewSwitch, type CatalogView } from "@/components/layout/CatalogViewSwitch";
-import { equipmentArtKind } from "@/lib/equipment-art";
+import { equipmentArtKind, equipmentArtVariant } from "@/lib/equipment-art";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -280,8 +281,8 @@ export function EquipmentCatalogClient({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="catalog-toolbar">
+        <div className="catalog-toolbar__filters">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -293,10 +294,11 @@ export function EquipmentCatalogClient({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search equipment..."
               aria-label="Search equipment"
-              className="pl-10"
+              className="catalog-toolbar__search"
             />
           </div>
 
+          <div className="catalog-toolbar__select">
           <Select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -310,7 +312,10 @@ export function EquipmentCatalogClient({
               </option>
             ))}
           </Select>
+          <ChevronDown className="catalog-toolbar__chevron" aria-hidden="true" />
+          </div>
 
+          <div className="catalog-toolbar__select">
           <Select
             value={trackingFilter}
             onChange={(e) => setTrackingFilter(e.target.value)}
@@ -320,7 +325,10 @@ export function EquipmentCatalogClient({
             <option value="QUANTITY">Quantity-based</option>
             <option value="INDIVIDUAL">Individual asset</option>
           </Select>
+          <ChevronDown className="catalog-toolbar__chevron" aria-hidden="true" />
+          </div>
 
+          <div className="catalog-toolbar__select">
           <Select
             value={verificationFilter}
             onChange={(e) => setVerificationFilter(e.target.value)}
@@ -330,11 +338,13 @@ export function EquipmentCatalogClient({
             <option value="verified">Verified stock</option>
             <option value="unverified">Unverified / unknown</option>
           </Select>
+          <ChevronDown className="catalog-toolbar__chevron" aria-hidden="true" />
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="catalog-toolbar__actions">
           {canManage ? (
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
+            <label className="catalog-toolbar__check">
               <input
                 type="checkbox"
                 checked={showInactive}
@@ -348,6 +358,7 @@ export function EquipmentCatalogClient({
           {canManage ? (
             <Button
               type="button"
+              className="catalog-toolbar__add"
               onClick={openCreateForm}
               disabled={activeCategories.length === 0}
             >
@@ -531,7 +542,7 @@ export function EquipmentCatalogClient({
           {filtered.map(item => (
             <article key={item.id} className="robotics-catalog-card">
               <Link href={`/inventory/${item.id}`} aria-label={item.name} className="robotics-catalog-card__link">
-                <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} indicator={!item.isActive ? "inactive" : !item.stockVerified ? "unknown" : item.availableQty <= item.minStockThreshold ? "attention" : "verified"} />
+                <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} variant={equipmentArtVariant(item.name)} recordMark={item.id} indicator={!item.isActive ? "inactive" : !item.stockVerified ? "unknown" : item.availableQty <= item.minStockThreshold ? "attention" : "verified"} />
                 <div className="min-w-0 px-4 pt-4">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-accent truncate">{item.categoryName}</p>
                   <h2 className="mt-1 break-words font-semibold leading-snug group-hover:text-accent">{item.name}</h2>

@@ -10,7 +10,7 @@ import { listStorageBoxes } from "@/services/storage-box.service";
 import { StockOperations } from "@/components/inventory/StockOperations";
 import { AssetOperations } from "@/components/inventory/AssetOperations";
 import { RoboticsArtwork } from "@/components/layout/RoboticsArtwork";
-import { equipmentArtKind } from "@/lib/equipment-art";
+import { equipmentArtKind, equipmentArtVariant } from "@/lib/equipment-art";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -114,7 +114,7 @@ export default async function EquipmentDetailPage({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} className="robotics-art--detail" />
+            <RoboticsArtwork kind={equipmentArtKind(item.name, item.categoryName)} variant={equipmentArtVariant(item.name)} recordMark={item.id} className="robotics-art--detail" />
             <div>
               <p className="text-xs uppercase tracking-wider text-muted">
                 Description

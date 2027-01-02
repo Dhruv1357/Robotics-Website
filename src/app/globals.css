@@ -819,11 +819,11 @@ html { scrollbar-gutter: stable; }
 .robotics-art--compact { width:52px; min-height:43px; height:43px; flex-shrink:0; border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border-subtle)); border-radius:10px; padding:0; }
 .robotics-art--compact svg { width:100%; height:100%; }
 .lab-dashboard-hero--robot { display:grid; align-items:center; gap:12px; grid-template-columns:minmax(0,1fr); min-height:200px; }
-.robot-arm-scene { position:relative; isolation:isolate; color:var(--accent); min-width:0; width:100%; max-width:300px; justify-self:center; background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%); }
-.robot-arm-scene svg { display:block; width:100%; height:auto; max-height:180px; }
-.robot-arm-scene__caption { display:flex; justify-content:space-between; gap:5px; font:600 9px/1.3 var(--font-mono,monospace); letter-spacing:.11em; color:var(--text-muted); padding:0 12px; }
-@media (min-width:768px) { .lab-dashboard-hero--robot { grid-template-columns:minmax(0,1fr) minmax(205px,300px); min-height:190px; } .robot-arm-scene { justify-self:end; } }
-@media (max-width:767px) { .robot-arm-scene { max-width:226px; } .robot-arm-scene svg { max-height:133px; } .robot-arm-scene__caption { font-size:8px; } }
+.robot-arm-scene,.dashboard-printer { position:relative; isolation:isolate; color:var(--accent); min-width:0; width:100%; max-width:300px; justify-self:center; background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%); }
+.robot-arm-scene svg,.dashboard-printer svg { display:block; width:100%; height:auto; max-height:180px; }
+.robot-arm-scene__caption,.dashboard-printer__caption { display:flex; justify-content:space-between; gap:5px; font:600 9px/1.3 var(--font-mono,monospace); letter-spacing:.11em; color:var(--text-muted); padding:0 12px; }
+@media (min-width:768px) { .lab-dashboard-hero--robot { grid-template-columns:minmax(0,1fr) minmax(205px,300px); min-height:190px; } .robot-arm-scene,.dashboard-printer { justify-self:end; } }
+@media (max-width:767px) { .robot-arm-scene,.dashboard-printer { max-width:226px; } .robot-arm-scene svg,.dashboard-printer svg { max-height:133px; } .robot-arm-scene__caption,.dashboard-printer__caption { font-size:8px; } }
 .robot-verification-progress { padding:0 13px; margin-top:7px; }
 .robot-verification-progress__lane { position:relative; padding-top:29px; }
 .robot-verification-progress__track { height:9px; overflow:hidden; border:1px solid var(--border-subtle); border-radius:99px; background:var(--bg-elevated); }
@@ -840,26 +840,23 @@ html { scrollbar-gutter: stable; }
   .robotics-catalog-card:hover,.robotics-catalog-card:focus-within { border-color:color-mix(in srgb,var(--accent) 42%,var(--border-subtle)); box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 7%,transparent); transform:translateY(-2px); }
   .robotics-art svg { transition:transform 350ms cubic-bezier(.22,.72,.24,1); }
   .robotics-catalog-card:hover .robotics-art svg,.robotics-catalog-card:focus-within .robotics-art svg { transform:scale(1.045); }
-  .robotics-catalog-card:hover .robotics-art__gear { animation:robot-gear-turn 1200ms cubic-bezier(.25,.7,.3,1) both; }
-  .robotics-catalog-card:hover .robotics-art__signal,.robotics-catalog-card:hover .robotics-art__led { animation:robot-signal-pulse 1000ms ease-out both; }
-  .robot-arm-scene__shoulder { animation:robot-arm-shoulder 2.7s cubic-bezier(.35,.05,.3,1) 620ms both; }
-  .robot-arm-scene__elbow { animation:robot-arm-elbow 2.7s cubic-bezier(.35,.05,.3,1) 620ms both; }
-  .robot-arm-scene__beam,.robot-arm-scene__pulse { animation:robot-signal-pulse 2.7s ease-in-out 620ms both; }
   .robot-verification-progress__fill { animation:robot-progress-fill 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
   .robot-verification-progress__carrier { animation:robot-progress-probe 1050ms cubic-bezier(.3,.06,.3,1) 100ms both; }
   .robot-operation-feedback { animation:robot-feedback-in 240ms cubic-bezier(.22,.7,.3,1) both; }
-  .robot-operation-art__carriage { animation:robot-feedback-transfer 1050ms cubic-bezier(.25,.1,.25,1) 100ms both; }
+  .robot-operation-art__carriage { animation:robot-feedback-transfer 2400ms ease-in-out 100ms both; }
+  .robot-operation-art__hoist { animation:robot-feedback-hoist 2400ms ease-in-out 100ms both; }
+  .robot-operation-art__package { animation:robot-feedback-package 2400ms ease-in-out 100ms both; }
+  .robot-operation-art[data-operation="transfer"] .robot-operation-art__complete { animation-delay:2320ms; }
   .robot-operation-art__scan { animation:robot-feedback-scan 820ms ease-in-out 100ms both; }
   .robot-operation-art__complete { animation:robot-feedback-complete 350ms ease-out 850ms both; }
   .lab-feature:hover .lab-feature-schematic { animation:robot-signal-pulse 800ms ease-out both; }
-  @keyframes robot-gear-turn { from { transform:rotate(0); } to { transform:rotate(180deg); } }
   @keyframes robot-signal-pulse { 0%,100% { opacity:1; } 40% { opacity:.38; } 60% { opacity:1; } }
-  @keyframes robot-arm-shoulder { 0%,100% { transform:rotate(0); } 45%,65% { transform:rotate(13deg); } }
-  @keyframes robot-arm-elbow { 0%,100% { transform:rotate(0); } 45%,65% { transform:rotate(11deg); } }
   @keyframes robot-progress-fill { from { transform:scaleX(0); } to { transform:scaleX(var(--verification-fraction)); } }
   @keyframes robot-progress-probe { from { transform:translateX(0); } to { transform:translateX(var(--verification-progress)); } }
   @keyframes robot-feedback-in { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
-  @keyframes robot-feedback-transfer { from { transform:translateX(0); } to { transform:translateX(111px); } }
+  @keyframes robot-feedback-transfer { 0%,40% { transform:translateX(0); } 70%,100% { transform:translateX(111px); } }
+  @keyframes robot-feedback-hoist { 0% { transform:translateY(-12px); } 20%,28% { transform:translateY(0); } 40%,70% { transform:translateY(-12px); } 85%,90% { transform:translateY(0); } 100% { transform:translateY(-12px); } }
+  @keyframes robot-feedback-package { 0%,28% { transform:translate(0,0); } 40% { transform:translate(0,-12px); } 70% { transform:translate(111px,-12px); } 85%,100% { transform:translate(111px,0); } }
   @keyframes robot-feedback-scan { 0% { transform:translateX(0); opacity:.2; } 15% { opacity:1; } 85% { opacity:1; } 100% { transform:translateX(77px); opacity:0; } }
   @keyframes robot-feedback-complete { from { opacity:0; } to { opacity:1; } }
 }
@@ -876,9 +873,7 @@ html { scrollbar-gutter: stable; }
 .robotics-art[data-indicator="unknown"] .robotics-art__led { fill:var(--warning); stroke:var(--warning); }
 .robotics-art[data-indicator="attention"] .robotics-art__led { fill:var(--danger); stroke:var(--danger); }
 .robotics-art[data-indicator="inactive"] .robotics-art__led { fill:var(--text-muted); stroke:var(--text-muted); }
-.robot-arm-demo { display:flex; flex-direction:column; align-items:center; min-width:0; }
-.robot-arm-demo__replay { display:inline-flex; align-items:center; gap:6px; font-size:11px; line-height:1.1; font-weight:600; color:var(--text-muted); padding:6px 10px; border-radius:9px; cursor:pointer; }
-.robot-arm-demo__replay:hover { color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.dashboard-printer-demo { display:flex; justify-content:center; min-width:0; width:100%; }
 .robot-page-loading { display:flex; align-items:center; gap:16px; min-width:0; padding:14px 18px; border:1px solid var(--border-subtle); background:var(--bg-surface); border-radius:18px; }
 .robot-page-loading__graphic { display:block; flex-shrink:0; width:95px; height:auto; color:var(--accent); }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
@@ -886,6 +881,144 @@ html { scrollbar-gutter: stable; }
   @keyframes robot-page-scan { from { transform:translateX(0); opacity:.5; } to { transform:translateX(48px); opacity:1; } }
 }
 @media (prefers-reduced-motion:reduce), (forced-colors:active) {
-  .robot-arm-demo__replay { display:none; }
   .robot-page-loading__scan { display:none; }
+}
+
+/* Noticeable, finite mechanical interactions; status colors remain unchanged. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .robotics-catalog-card { transition:transform 260ms cubic-bezier(.2,.8,.2,1),border-color 220ms ease,box-shadow 240ms ease; }
+  .robotics-catalog-card:is(:hover,:focus-within) { transform:translateY(-5px); border-color:color-mix(in srgb,var(--accent) 78%,var(--border-subtle)); box-shadow:0 12px 32px color-mix(in srgb,var(--accent) 17%,transparent),inset 0 1px 0 color-mix(in srgb,var(--accent) 30%,transparent); }
+  .robotics-art { transition:background-color 220ms ease,box-shadow 250ms ease; }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art,.robotics-art--detail:hover { box-shadow:inset 0 0 38px color-mix(in srgb,var(--accent) 17%,transparent); }
+  .robotics-catalog-card:is(:hover,:focus-within) .robotics-art svg { transform:scale(1.045); }
+  .lab-nav-link { isolation:isolate; overflow:hidden; transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease,box-shadow 240ms ease; }
+  .lab-nav-link:is(:hover,:focus-visible) { border-color:color-mix(in srgb,var(--accent) 48%,var(--border-subtle)); box-shadow:inset 0 0 20px color-mix(in srgb,var(--accent) 13%,transparent); color:var(--accent); }
+  .lab-nav-link::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:0; background:linear-gradient(110deg,transparent 18%,color-mix(in srgb,var(--accent) 24%,transparent) 49%,transparent 75%); }
+  .lab-nav-link:is(:hover,:focus-visible)::after { animation:nav-circuit-sweep 650ms ease-out both; }
+  .lab-nav-link > svg:first-child { transition:transform 260ms cubic-bezier(.2,.8,.2,1); }
+  .lab-nav-link:is(:hover,:focus-visible) > svg:first-child { transform:rotate(-8deg) scale(1.2); }
+  @keyframes nav-circuit-sweep { from { transform:translateX(-85%); opacity:0; } 20%,70% { opacity:1; } to { transform:translateX(85%); opacity:0; } }
+}
+
+/* Solid matte finishes are deliberately angle-independent. SVG object-bounding-box
+   stroke gradients can collapse or flash when a moving link becomes horizontal. */
+.lab-illustration, .robot-arm-scene, .dashboard-printer, .robot-operation-art {
+  --arm-outline: #637e95;
+  --arm-metal: #344b60;
+  --arm-inset: #203347;
+  --arm-joint: #526e84;
+  --arm-detail: #92b4c7;
+  --arm-table-top: #293e51;
+  --arm-table-front: #1b2d40;
+  --arm-cargo: #416781;
+  --arm-cargo-line: #b0d1df;
+  --arm-shadow: rgb(0 0 0 / .18);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) :is(.lab-illustration,.robot-arm-scene,.dashboard-printer,.robot-operation-art) {
+  --arm-outline: #344e64;
+  --arm-metal: #9fb4c5;
+  --arm-inset: #d0dce6;
+  --arm-joint: #7894aa;
+  --arm-detail: #3e617b;
+  --arm-table-top: #b9cbd8;
+  --arm-table-front: #889fb2;
+  --arm-cargo: #7298b3;
+  --arm-cargo-line: #234761;
+  --arm-shadow: rgb(52 78 100 / .12);
+}
+@media (forced-colors:active) {
+  .lab-illustration,.robot-arm-scene,.dashboard-printer,.robot-operation-art {
+    --arm-outline: CanvasText; --arm-metal: Canvas; --arm-inset: Canvas;
+    --arm-joint: Canvas; --arm-detail: CanvasText; --arm-table-top: Canvas;
+    --arm-table-front: Canvas; --arm-cargo: Canvas; --arm-cargo-line: CanvasText;
+    --arm-shadow: transparent;
+  }
+}
+
+
+/* Catalog filters use a real native select with a reserved inset for its arrow.
+   Wrap instead of shrinking controls until their labels collide. */
+.catalog-toolbar { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; justify-content:space-between; }
+.catalog-toolbar__filters { flex:1 1 710px; min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr)); gap:12px; }
+.catalog-toolbar__storage-search { flex:1 1 280px; min-width:0; max-width:448px; }
+.catalog-toolbar__select { position:relative; min-width:0; }
+.catalog-toolbar__select select { appearance:none; display:block; padding:0 38px 0 16px; min-height:48px; font-size:14px; text-overflow:ellipsis; }
+.catalog-toolbar__chevron { position:absolute; width:16px; height:16px; right:13px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
+.catalog-toolbar__search { min-height:48px; padding-inline:42px 16px; font-size:14px; }
+.catalog-toolbar__actions { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+.catalog-toolbar__check { display:inline-flex; align-items:center; min-height:48px; gap:8px; padding:0 4px; cursor:pointer; color:var(--text-muted); font-size:12px; white-space:nowrap; }
+.catalog-toolbar__add { min-height:48px; padding-inline:16px; white-space:nowrap; }
+.robotics-view-switch { padding:4px; gap:4px; }
+.robotics-view-switch__button { min-height:38px; justify-content:center; padding:0 14px; }
+@media (forced-colors:active) {
+  .catalog-toolbar__select select { appearance:auto; padding-inline-end:16px; }
+  .catalog-toolbar__chevron { display:none; }
+}
+
+/* Each SVG animates its own mechanical or electrical part. These are purely
+   decorative demonstrations; the record-state badge/LED is never animated. */
+.robotics-art [data-motion-fx] { opacity:0; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :is(.robotics-catalog-card:is(:hover,:focus-within) .robotics-art,.robotics-art--detail:hover) [data-art-motion] {
+    animation:var(--art-motion,none) 1750ms cubic-bezier(.25,.65,.28,1) both;
+  }
+  [data-art-motion="spin"] { --art-motion:art-wheel-spin; }
+  [data-art-motion="motor-spin"] { --art-motion:art-motor-spin; }
+  [data-art-motion="led-light"] { --art-motion:art-led-light; }
+  [data-art-motion="led-halo"] { --art-motion:art-soft-emit; }
+  [data-art-motion="chip"] { --art-motion:art-chip-power; }
+  [data-art-motion="pcb-current"] { --art-motion:art-current; stroke-dasharray:.2 .8; }
+  [data-art-motion="wifi"] { --art-motion:art-wifi; transform-origin:120px 64px; }
+  [data-art-motion="driver-pulse"] { --art-motion:art-terminal; }
+  [data-art-motion="infrared-beam"] { --art-motion:art-infrared; transform-origin:120px 94px; }
+  [data-art-motion="servo-sweep"] { --art-motion:art-servo; }
+  [data-art-motion="jumper-current"] { --art-motion:art-current; stroke-dasharray:.15 .85; }
+  [data-art-motion="usb-packets"] { --art-motion:art-usb; stroke-dasharray:.07 .16; }
+  [data-art-motion="meter-dial"] { --art-motion:art-meter-dial; }
+  [data-art-motion="meter-display"] { --art-motion:art-display; }
+  [data-art-motion="supply-knob"] { --art-motion:art-supply-dial; }
+  [data-art-motion="supply-display"] { --art-motion:art-display; }
+  [data-art-motion="sonar"] { --art-motion:art-sonar; }
+  [data-art-motion="scope-wave"] { --art-motion:art-scope-wave; }
+  [data-art-motion="scope-sweep"] { --art-motion:art-current; stroke-dasharray:.3 .7; }
+  [data-art-motion="breadboard-flow"] { --art-motion:art-current; stroke-dasharray:.22 .78; }
+  [data-art-motion="breadboard-node"] { --art-motion:art-node; }
+  [data-art-motion="power-charge"] { --art-motion:art-led-light; }
+  [data-art-motion="power-flow"] { --art-motion:art-usb; }
+  [data-art-motion="cabinet-left"],[data-art-motion="cabinet-right"] { --art-motion:art-door; }
+  [data-art-motion="drawer-slide"] { --art-motion:art-drawer; }
+  [data-art-motion="rack-spin"] { --art-motion:art-rack; }
+  [data-art-motion="bin-lift"] { --art-motion:art-bin; }
+  [data-art-motion="case-lid"] { --art-motion:art-case; }
+  [data-art-motion="case-tools"] { --art-motion:art-reveal; }
+  [data-art-motion="repair-tool"] { --art-motion:art-tool; }
+  [data-art-motion="box-lid"] { --art-motion:art-box; }
+  [data-art-motion="component-cap"] { --art-motion:art-cap; }
+
+  @keyframes art-wheel-spin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
+  @keyframes art-motor-spin { from { transform:rotate(0); } to { transform:rotate(720deg); } }
+  @keyframes art-led-light { 0%,100% { fill-opacity:.12; } 28%,70% { fill-opacity:.95; } }
+  @keyframes art-soft-emit { 0%,100% { opacity:0; } 28%,70% { opacity:1; } }
+  @keyframes art-chip-power { 0%,100% { opacity:0; } 22%,58% { opacity:.65; } 39% { opacity:.35; } }
+  @keyframes art-current { 0% { stroke-dashoffset:1; opacity:0; } 12%,82% { opacity:1; } 100% { stroke-dashoffset:-1; opacity:0; } }
+  @keyframes art-usb { 0% { stroke-dashoffset:1; opacity:0; } 12%,80% { opacity:1; } 100% { stroke-dashoffset:-1; opacity:0; } }
+  @keyframes art-wifi { 0%,100% { opacity:0; transform:scale(.75); } 30%,65% { opacity:1; transform:scale(1.12); } }
+  @keyframes art-terminal { 0%,100% { opacity:0; } 20%,55% { opacity:1; } }
+  @keyframes art-infrared { 0%,100% { opacity:0; transform:scaleY(.5); } 25%,65% { opacity:1; transform:scaleY(1); } }
+  @keyframes art-servo { 0%,100% { transform:rotate(0); } 28% { transform:rotate(38deg); } 65% { transform:rotate(-32deg); } }
+  @keyframes art-meter-dial { 0%,100% { transform:rotate(0); } 30%,65% { transform:rotate(95deg); } }
+  @keyframes art-display { 0%,100% { opacity:0; } 26%,78% { opacity:1; } }
+  @keyframes art-supply-dial { 0%,100% { transform:rotate(0); } 38%,67% { transform:rotate(125deg); } }
+  @keyframes art-sonar { 0% { transform:scale(.78); opacity:0; } 15% { opacity:1; } 78%,100% { transform:scale(1.27); opacity:0; } }
+  @keyframes art-scope-wave { 0%,100% { opacity:0; } 26%,65% { opacity:1; } 42% { opacity:.25; } }
+  @keyframes art-node { 0%,100% { opacity:0; } 25%,62% { opacity:1; } }
+  @keyframes art-door { 0%,100% { transform:scaleX(1); } 35%,68% { transform:scaleX(.16); } }
+  @keyframes art-drawer { 0%,100% { transform:translate(0,0); } 32%,65% { transform:translate(10px,7px); } }
+  @keyframes art-rack { 0% { transform:rotate(0); } 100% { transform:rotate(360deg); } }
+  @keyframes art-bin { 0%,100% { transform:translateY(0); } 30%,65% { transform:translateY(-10px); } }
+  @keyframes art-case { 0%,100% { transform:scaleY(1); } 30%,67% { transform:scaleY(.38) translateY(-12px); } }
+  @keyframes art-reveal { 0%,100% { opacity:0; } 35%,65% { opacity:1; } }
+  @keyframes art-tool { 0%,100% { transform:translate(0,0) rotate(0); } 35%,65% { transform:translate(0,-12px) rotate(-15deg); } }
+  @keyframes art-box { 0%,100% { transform:translateY(0); } 35%,65% { transform:translateY(-14px); } }
+  @keyframes art-cap { 0%,100% { transform:translateY(0); } 35%,65% { transform:translateY(-12px); } }
 }
